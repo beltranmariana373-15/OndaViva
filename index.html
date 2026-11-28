@@ -1,29 +1,2465 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hola</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Reemplazos de la radio — Emisora Digital Juvenil Onda Viva">
+  <title>Reemplazos de la radio | Onda Viva</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-     
-    <div class="container">
-        <h1>Hola</h1>
+
+  <!-- Barra de navegación principal -->
+  <header class="navbar">
+    <div class="navbar__container">
+      <a href="#" class="navbar__brand">
+        <span class="navbar__logo">OV</span>
+        <span class="navbar__title-group">
+          <span class="navbar__station">Onda Viva</span>
+          <span class="navbar__app-name">Reemplazos de la radio</span>
+        </span>
+      </a>
+      <button type="button" id="btn-menu-toggle" class="navbar__toggle" aria-expanded="false" aria-controls="navbar-menu" aria-label="Abrir menú">
+        <span class="navbar__hamburger"></span>
+      </button>
+      <nav id="navbar-menu" class="navbar__nav" aria-label="Secciones principales">
+        <ul class="navbar__list">
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-relevos">Reemplazos</button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-presentadores">Locutores y Programas</button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-canales">Canales y Horarios</button></li>
+          <li class="navbar__item navbar__item--more">
+            <button type="button" id="btn-more-options" class="navbar__link navbar__more-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="more-options-menu">Más opciones</button>
+            <ul class="navbar__more-menu" id="more-options-menu" hidden>
+              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-inicio">Inicio</button></li>
+              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-estadisticas">Estadísticas</button></li>
+              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-administracion">Respaldo y datos</button></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
     </div>
-    <div class ="container">
-        <h2>Formularios</h2>
-        <form>
-            <label for="name">Nombre:</label>
-            <input type="text" id="name" name="name">
-            <br>
-            <label for="Hora">Hora:</label>
-            <input type="time" id="hora" name="email">
-            <br>
-            <input type="submit" value="Enviar">
+  </header>
+
+  <!-- BOTON DE AYUDA Y RECORRIDO GUIADO -->
+  <button type="button" id="btn-tour-help" class="tour-help" aria-label="Abrir guía de ayuda">?</button>
+  <div id="tour-highlight" class="tour-highlight" style="display:none;"></div>
+  <div id="tour-tooltip" class="tour-tooltip" role="dialog" aria-live="polite" hidden>
+    <div class="tour-tooltip__head">
+      <span id="tour-step-counter" class="tour-tooltip__counter"></span>
+      <button type="button" id="btn-tour-close" class="tour-tooltip__close" aria-label="Cerrar guía">×</button>
+    </div>
+    <h3 id="tour-step-title" class="tour-tooltip__title"></h3>
+    <p id="tour-step-description" class="tour-tooltip__desc"></p>
+    <div class="tour-tooltip__actions">
+      <button type="button" id="btn-tour-prev" class="btn btn--secondary btn--sm">Anterior</button>
+      <button type="button" id="btn-tour-next" class="btn btn--primary btn--sm">Siguiente</button>
+      <button type="button" id="btn-tour-finish" class="btn btn--success btn--sm" hidden>Entendido</button>
+    </div>
+  </div>
+
+  <!-- Contenido principal -->
+  <main id="main-content" class="main-content">
+
+    <!-- Parte 0: Bienvenida -->
+    <section id="seccion-inicio" class="app-section is-active welcome-section" aria-labelledby="heading-inicio">
+      <div class="welcome-section__content">
+        <span class="welcome-section__eyebrow">Onda Viva · Web Challenge 2026</span>
+        <h1 id="heading-inicio" class="welcome-section__title">
+          Bienvenido a los Reemplazos de la radio de
+          <span class="welcome-section__brand">Onda Viva</span>
+        </h1>
+        <p class="welcome-section__description">
+          Organiza los reemplazos, consulta la programación y acompaña cada jornada de nuestra emisora.
+        </p>
+        <button type="button" class="btn btn--primary welcome-section__action" data-section-target="seccion-relevos">
+          Explorar los reemplazos
+        </button>
+      </div>
+      <figure class="welcome-section__visual">
+        <img src="image.png" alt="Micrófono y consola de audio en el estudio de Onda Viva" fetchpriority="high" loading="eager">
+      </figure>
+
+      <!-- Monitor en vivo (inicio) -->
+      <section class="live-monitor live-monitor--home" aria-live="polite">
+        <div id="home-live-monitor"></div>
+      </section>
+    </section>
+
+    <!-- Sección Principal: Relevos -->
+    <section id="seccion-relevos" class="app-section" aria-labelledby="heading-relevos" hidden>
+
+      <!-- Guía de bienvenida para primera vez -->
+      <div id="guiada-bienvenida-relevos" class="guiada-bienvenida" hidden>
+        <div class="guiada-bienvenida__contenido">
+          <h3 class="guiada-bienvenida__titulo">👋 Bienvenido a los Reemplazos</h3>
+           <p class="guiada-bienvenida__texto">Aquí puedes registrar cuándo un presentador no puede transmitir y quién lo cubre. Solo llena el formulario y guarda.</p>
+          <button type="button" id="btn-cerrar-guiada-relevos" class="btn btn--secondary btn--sm">Entendido</button>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda rápida -->
+        <section class="search-panel" aria-labelledby="search-panel-title">
+          <header class="search-panel__header">
+            <h1 id="heading-relevos" class="sr-only">Gestión y Consulta de Reemplazos</h1>
+            <button type="button" id="search-panel-title" class="search-panel__title" aria-expanded="false" aria-controls="form-search-relevos">
+              <h3 class="search-panel__title-text">Búsqueda rápida de reemplazos 🔎</h3>
+              <span class="search-panel__subtitle">(Toca aquí para filtrar y encontrar la información requerida)</span>
+            </button>
+          </header>
+
+          <form id="form-search-relevos" class="search-form" hidden>
+          <!-- Selector de modo de búsqueda -->
+          <div class="search-form__modes" role="radiogroup" aria-label="Tipo de búsqueda">
+            <label class="mode-option">
+              <input type="radio" name="searchMode" value="fecha" checked>
+              <span>Por Fecha</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="searchMode" value="nombre">
+              <span>Por Nombre</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="searchMode" value="hora">
+              <span>Por Hora</span>
+            </label>
+          </div>
+
+          <!-- Barra de búsqueda por fecha -->
+          <div id="search-fields-fecha" class="search-form__group is-visible" data-search-group="fecha">
+            <div class="field">
+              <label for="search-dia">Día</label>
+              <input type="number" id="search-dia" name="dia" min="1" max="31" placeholder="1 - 31">
+            </div>
+            <div class="field">
+              <label for="search-mes">Mes</label>
+              <select id="search-mes" name="mes">
+                <option value="">Todos los meses</option>
+                <option value="1">1 - Enero</option>
+                <option value="2">2 - Febrero</option>
+                <option value="3">3 - Marzo</option>
+                <option value="4">4 - Abril</option>
+                <option value="5">5 - Mayo</option>
+                <option value="6">6 - Junio</option>
+                <option value="7">7 - Julio</option>
+                <option value="8">8 - Agosto</option>
+                <option value="9">9 - Septiembre</option>
+                <option value="10">10 - Octubre</option>
+                <option value="11">11 - Noviembre</option>
+                <option value="12">12 - Diciembre</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="search-anio">Año</label>
+              <input type="number" id="search-anio" name="anio" placeholder="Ej. 2026">
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda por nombre -->
+          <div id="search-fields-nombre" class="search-form__group" data-search-group="nombre" hidden>
+            <div class="field field--wide">
+              <label for="search-nombre">Locutor principal o quien cubre</label>
+              <input type="search" id="search-nombre" name="nombre" placeholder="Escribe el nombre del presentador...">
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda por hora -->
+          <div id="search-fields-hora" class="search-form__group" data-search-group="hora" hidden>
+            <div class="field">
+              <label for="search-hora">Horario de transmisión</label>
+              <input type="time" id="search-hora" name="hora">
+            </div>
+          </div>
+
+          <!-- Acciones del buscador -->
+          <div class="search-form__actions">
+            <button type="submit" id="btn-buscar-relevo" class="btn btn--primary">Buscar</button>
+            <button type="button" id="btn-limpiar-busqueda" class="btn btn--secondary">Limpiar</button>
+          </div>
         </form>
+
+        <!-- Resultados detallados de búsqueda -->
+        <div id="search-results-container" class="search-results" hidden aria-live="polite">
+          <header class="search-results__header">
+            <h3>Resultados de búsqueda (<span id="search-results-count">0</span>)</h3>
+            <button type="button" id="btn-cerrar-resultados" class="btn btn--text">Cerrar resultados</button>
+          </header>
+          <div id="search-results-list" class="relevos-detail-list">
+            <!-- Tarjetas detalladas generadas dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Relevos de esta semana -->
+      <header class="weekly-reliefs__header" id="weekly-reliefs-header">
+        <h3 id="heading-weekly-reliefs" class="subsection-title">Reemplazos de esta semana</h3>
+        <p class="form-help">El registro semanal corresponde a la fecha actual. Al terminar la semana, esos datos quedan guardados y pueden consultarse desde la barra de búsqueda o en el calendario según el año.</p>
+        <select id="weekly-view-select" class="form-control form-control--sm" aria-label="Tipo de vista del registro semanal">
+          <option value="table">Tabla</option>
+          <option value="barras">Gráfica: Barras</option>
+          <option value="barras-horizontales">Gráfica: Barras horizontales</option>
+          <option value="pastel">Gráfica: Pastel</option>
+          <option value="lineas" selected>Gráfica: Líneas</option>
+        </select>
+      </header>
+      <section class="weekly-reliefs" aria-labelledby="heading-weekly-reliefs">
+        <p id="weekly-reliefs-range" class="form-help"></p>
+        <div id="weekly-reliefs-days" class="weekly-reliefs__days"></div>
+        <div id="weekly-reliefs-chart" class="hbar-chart" hidden></div>
+        <p id="weekly-reliefs-empty" class="empty-state" hidden>No hay reemplazos registrados esta semana.</p>
+      </section>
+
+      <!-- Navegacion Ano Mes Dia -->
+      <section class="hierarchy-section" aria-labelledby="hierarchy-title">
+
+        <!-- Ruta de navegación (Breadcrumbs) -->
+        <nav id="hierarchy-breadcrumbs" class="breadcrumbs" aria-label="Ruta de navegación de relevos">
+          <ol class="breadcrumbs__list" id="breadcrumbs-list">
+            <li class="breadcrumbs__item">
+              <button type="button" class="breadcrumbs__link is-current" data-level="years">Años</button>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Nivel 1: Selector de Años -->
+        <div id="view-years" class="hierarchy-view is-active" data-hierarchy-level="years">
+          <div id="years-grid" class="years-grid">
+            <!-- Tarjeta para agregar nuevo año -->
+            <button type="button" id="btn-add-year-card" class="year-card year-card--add" aria-label="Agregar nuevo año">
+              <span class="year-card__plus" aria-hidden="true">+</span>
+              <span class="year-card__add-label">Agregar año</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nivel 2: Meses del año -->
+        <div id="view-months" class="hierarchy-view" data-hierarchy-level="months" hidden>
+          <div id="months-grid" class="months-grid">
+            <!-- Meses del año seleccionado -->
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Sección independiente: Detalle del día -->
+    <section id="seccion-dia-detalle" class="app-section" aria-labelledby="heading-dia-detalle" hidden>
+      <header class="section-header">
+        <button type="button" id="btn-volver-dia-detalle" class="btn btn--text btn--sm" aria-label="Volver a relevos por año">&larr; Volver a reemplazos por año</button>
+        <h2 id="heading-dia-detalle" class="section-title">Detalle del día</h2>
+        <p class="section-subtitle">Consulta los reemplazos registrados para esta fecha, ver más detalles o gestionar reemplazos.</p>
+      </header>
+      <div id="dia-detalle-content">
+        <!-- Contenido generado dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Sección independiente: Detalle del año -->
+    <section id="seccion-anio-detalle" class="app-section anio-detalle-section" hidden>
+      <header class="section-header anio-detalle-header" id="anio-detalle-header">
+        <div class="anio-detalle-header__inner">
+          <button type="button" id="btn-volver-anio-detalle" class="btn btn--volver-anio btn--sm" aria-label="Volver a Relevos">← Volver a Reemplazos</button>
+          <button type="button" id="btn-desanclar-anio" class="btn btn--desanclar-anio" aria-label="Desanclar header">×</button>
+          <div class="anio-detalle-bienvenida">
+            <h3 class="anio-detalle-bienvenida__titulo">Bienvenido a reemplazos por año</h3>
+            <p class="anio-detalle-bienvenida__texto">Aca encontraras los reemplazos del año seleccionado, podrás ver y borrar los reemplazos creados antes de 1 mes de la fecha actual, los registros de reemplazos más recientes se podrán editar (NO PODRAS CREAR NUEVOS REEMPLAZOS ANTES DE 1 MES DE LA FECHA ACTUAL)</p>
+            <span id="anio-detalle-title" class="anio-detalle-anyo" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+      <div id="anio-detalle-content">
+        <!-- Meses y días generados dinámicamente -->
+      </div>
+    </section>
+
+<!-- Parte 4: Canales y Franja Horaria -->
+<section id="seccion-canales" class="app-section" aria-labelledby="heading-canales" hidden>
+  <header class="section-header">
+    <h2 id="heading-canales" class="section-title">Canales y Horario de Transmisión</h2>
+    <p class="section-subtitle">
+      Crea los canales de Onda Viva, define si se repite cada semana o cada mes, el día sin emisión y el horario de transmisión. La grilla de Lunes a Domingo usa la división configurada y se guarda al editar cada celda.
+    </p>
+    <div class="btn-group config-mode" role="group" aria-label="Modo de configuración">
+      <button type="button" id="p4cf-btn-default" class="btn btn--secondary config-mode-btn is-active">Configuración por defecto</button>
+      <button type="button" id="p4cf-open-config" class="btn btn--success config-mode-btn" aria-haspopup="dialog" aria-controls="p4cf-config-dialog">Nueva configuración</button>
     </div>
-    <div class="Listado de empleados"> </div>
-    <script src="script.js"></script>
+  </header>
+
+  <div id="p4cf-feedback" class="form-feedback" role="region" aria-live="polite" hidden>
+    <p id="p4cf-feedback-message" class="form-feedback__message"></p>
+  </div>
+
+  <dialog id="p4cf-config-dialog" class="modal modal--wide" aria-labelledby="heading-config-franja-inicial">
+    <div class="modal__content">
+      <header class="modal__header">
+        <h2 id="heading-config-franja-inicial">Nueva configuración</h2>
+        <p>Define la programación semanal predeterminada para los canales que aún no tienen una franja horaria fijada.</p>
+      </header>
+      <div class="franja-controls">
+        <div class="form-group">
+          <label for="p4cf-modality" class="form-label">Repetir</label>
+          <select id="p4cf-modality" class="form-control">
+            <option value="semanal" selected>Semanal (una semana)</option>
+            <option value="mensual">Mensual (Semana 1 a Semana 5)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="p4cf-off-day" class="form-label">Día sin transmisión (bloqueado)</label>
+          <select id="p4cf-off-day" class="form-control">
+            <option value="0" selected>Domingo</option>
+            <option value="1">Lunes</option>
+            <option value="2">Martes</option>
+            <option value="3">Miércoles</option>
+            <option value="4">Jueves</option>
+            <option value="5">Viernes</option>
+            <option value="6">Sábado</option>
+          </select>
+        </div>
+        <fieldset class="form-fieldset">
+          <legend class="form-legend">Horario entre semana (Lunes a Viernes)</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="p4cf-weekday-start" class="form-label">Hora de inicio</label>
+              <input type="time" id="p4cf-weekday-start" class="form-control" value="07:00">
+            </div>
+            <div class="form-group">
+              <label for="p4cf-weekday-end" class="form-label">Hora de fin</label>
+              <input type="time" id="p4cf-weekday-end" class="form-control" value="17:00">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="form-fieldset">
+          <legend class="form-legend">Horario fin de semana (Sábado)</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="p4cf-weekend-start" class="form-label">Hora de inicio</label>
+              <input type="time" id="p4cf-weekend-start" class="form-control" value="07:00">
+            </div>
+            <div class="form-group">
+              <label for="p4cf-weekend-end" class="form-label">Hora de fin</label>
+              <input type="time" id="p4cf-weekend-end" class="form-control" value="12:00">
+            </div>
+          </div>
+        </fieldset>
+        <div class="form-group">
+          <label for="p4cf-division" class="form-label">División de la tabla / horario de transmisión</label>
+          <select id="p4cf-division" class="form-control">
+            <option value="hora" selected>Horas (intervalos de 1 hora)</option>
+            <option value="media-hora">Cada media hora (intervalos de 30 minutos)</option>
+            <option value="cuarto-hora">Cada cuarto de hora (intervalos de 15 minutos)</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+          <small class="form-help">Personalizado no genera intervalos: define cada tramo manualmente, con inicio anterior al fin y sin solapamientos.</small>
+        </div>
+      </div>
+      <p id="p4cf-config-error" class="form-error" role="alert" hidden></p>
+      <p class="form-help">
+        El día marcado como sin emisión queda bloqueado en la grilla: no admite edición ni asignación de programación.
+      </p>
+      <div class="modal__actions">
+        <button type="button" id="p4cf-close-config" class="btn btn--secondary">Cerrar</button>
+        <button type="button" id="p4cf-apply-config" class="btn btn--primary">Aplicar a canales sin franja fijada</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Gestion de canales -->
+  <section class="channels-panel" aria-labelledby="heading-gestion-canales">
+    <header class="subsection-header">
+      <h3 id="heading-gestion-canales" class="subsection-title">Canales creados</h3>
+    </header>
+    <div class="canales-grid" id="p4cf-canales-grid">
+      <!-- Tarjetas de canales generadas dinamicamente -->
+    </div>
+    <form id="form-add-canal" class="channel-create-form form-fieldset" hidden novalidate>
+      <div class="form-grid form-grid--2">
+        <div class="form-group">
+          <label for="canal-nombre" class="form-label">Nombre del canal <span aria-hidden="true">*</span></label>
+          <input id="canal-nombre" class="form-control" maxlength="60" placeholder="Ej. Canal Juvenil" required>
+          <span id="canal-nombre-error" class="form-error" role="alert" hidden></span>
+        </div>
+        <div class="form-group">
+          <label for="canal-frecuencia" class="form-label">Frecuencia o identificador</label>
+          <input id="canal-frecuencia" class="form-control" maxlength="40" placeholder="Ej. 92.5 FM">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Crear canal</button>
+        <button type="button" id="btn-cancel-canal" class="btn btn--secondary">Cancelar</button>
+      </div>
+    </form>
+  </section>
+</section>
+
+<!-- Vista de detalle de un canal (seccion independiente) -->
+<section id="seccion-canal-detalle" class="app-section canal-detalle-panel" hidden aria-labelledby="p4cf-canal-title">
+    <header class="subsection-header">
+      <button type="button" id="p4cf-back-canales" class="btn btn--text btn--sm">&larr; Volver a canales</button>
+      <h3 id="p4cf-canal-title" class="subsection-title">Canal</h3>
+      <div class="p4cf-detalle-header-actions">
+        <!-- Boton horario semanal fijo -->
+        <button type="button" id="p4cf-btn-fijar-horario" class="btn btn--primary btn--fijar-horario">
+          Dejar horario semanal fijo
+        </button>
+        <span id="p4cf-sello-horario-fijo" class="badge badge--horario-fijo" hidden>Horario fijo</span>
+      </div>
+    </header>
+    <div class="canal-meta">
+      <span class="canal-meta__chip">Repetir: <span id="p4cf-meta-modality">Semanal</span></span>
+      <span class="canal-meta__chip">Dia bloqueado: <span id="p4cf-meta-offday">Domingo</span></span>
+      <span class="canal-meta__chip">Horario: <span id="p4cf-meta-range">07:00 - 21:00</span></span>
+    </div>
+    <div id="p4cf-week-selector" class="week-selector" role="group" aria-label="Semanas del mes" hidden>
+      <button type="button" class="week-selector__btn is-active" data-week="1">Semana 1</button>
+      <button type="button" class="week-selector__btn" data-week="2">Semana 2</button>
+      <button type="button" class="week-selector__btn" data-week="3">Semana 3</button>
+      <button type="button" class="week-selector__btn" data-week="4">Semana 4</button>
+      <button type="button" class="week-selector__btn" data-week="5">Semana 5</button>
+    </div>
+    <div id="p4cf-custom-toolbar" class="p4cf-custom-toolbar" hidden>
+      <p class="form-help">Personalizado: agrega tramos e ingresa manualmente sus horas de inicio y fin, en orden y sin solapamientos.</p>
+      <button type="button" id="p4cf-add-custom-interval" class="btn btn--secondary">+ Añadir tramo manual</button>
+    </div>
+    <p id="p4cf-custom-error" class="form-error" role="alert" hidden></p>
+    <div class="franja-grid-container" id="p4cf-grid-container">
+      <table class="franja-table" aria-label="Programación semanal por franjas horarias">
+        <thead>
+          <tr>
+            <th scope="col">Horario / intervalo</th>
+            <th scope="col">Lunes</th>
+            <th scope="col">Martes</th>
+            <th scope="col">Miercoles</th>
+            <th scope="col">Jueves</th>
+            <th scope="col">Viernes</th>
+            <th scope="col">Sabado</th>
+            <th scope="col">Domingo</th>
+          </tr>
+        </thead>
+        <tbody id="p4cf-grid-body"></tbody>
+      </table>
+    </div>
+    <div id="p4cf-autocomplete" class="autocomplete-list" hidden role="listbox" aria-label="Sugerencias de canales y presentadores"></div>
+  </section>
+
+  <!-- Modal para agregar nuevo año -->
+  <dialog id="modal-add-year" class="modal" aria-labelledby="add-year-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="add-year-title">Agregar año</h3>
+      </header>
+      <form id="form-add-year" class="form">
+        <div class="form__group">
+          <label for="input-new-year">Ingrese el año</label>
+          <input type="number" id="input-new-year" name="newYear" placeholder="Ej. 2025 o 2027" required>
+        </div>
+        <div class="modal__actions">
+          <button type="button" id="btn-cancel-add-year" class="btn btn--secondary">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar año</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal de confirmación de eliminación -->
+  <dialog id="modal-confirm-delete" class="modal" aria-labelledby="confirm-delete-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="confirm-delete-title">Confirmar eliminación</h3>
+        <p id="confirm-delete-message">¿Estás seguro de que deseas eliminar este registro?</p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-cancel-delete" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-confirm-delete" class="btn btn--danger">Eliminar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de confirmación para papelera -->
+  <dialog id="modal-papelera-confirm" class="modal" aria-labelledby="papelera-confirm-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="papelera-confirm-title">Confirmar eliminación</h3>
+        <p id="papelera-confirm-message">Se moverá a Eliminados. ¿Seguro que deseas hacerlo?</p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-papelera-cancel" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-papelera-confirm" class="btn btn--danger">Sí, mover a Eliminados</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de advertencia: choque de horario para suplente -->
+  <dialog id="modal-relevo-conflicto" class="modal" aria-labelledby="conflicto-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="conflicto-title">Choque de horario</h3>
+        <p id="conflicto-message"></p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-cerrar-conflicto" class="btn btn--primary">Entendido</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de sugerencia: equidad semanal -->
+  <dialog id="modal-relevo-sugerencia" class="modal" aria-labelledby="sugerencia-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="sugerencia-title">Sugerencia de equidad</h3>
+        <p id="sugerencia-message"></p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-rechazar-sugerencia" class="btn btn--secondary">Continuar</button>
+        <button type="button" id="btn-aceptar-sugerencia" class="btn btn--primary">Aceptar sugerencia</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal para asignar programa (existente o nuevo) -->
+  <dialog id="modal-asignar-programa" class="modal" aria-labelledby="asignar-programa-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="asignar-programa-title">Asignar programa</h3>
+        <p id="asignar-programa-mensaje">¿Qué programa deseas asignar?</p>
+      </header>
+      <div class="form-group">
+        <label for="asignar-programa-existente" class="form-label">Programa existente</label>
+        <select id="asignar-programa-existente" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label for="asignar-programa-nuevo" class="form-label">O crea un programa nuevo</label>
+        <input type="text" id="asignar-programa-nuevo" class="form-control" placeholder="Nombre del programa nuevo">
+      </div>
+       <p id="asignar-programa-error" class="form-error" role="alert" hidden></p>
+      <div class="modal__actions">
+        <button type="button" id="btn-asignar-programa-cancel" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-asignar-programa-confirm" class="btn btn--primary">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de decision al eliminar presentador -->
+  <dialog id="modal-eliminar-presentador" class="modal" aria-labelledby="eliminar-presentador-title">
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="eliminar-presentador-title">Eliminar presentador</h3>
+        <p id="eliminar-presentador-mensaje">¿Qué deseas hacer con los programas asociados?</p>
+      </header>
+      <p id="eliminar-presentador-programas" class="form-help"></p>
+
+      <fieldset class="form-fieldset">
+        <legend class="form-label">Decisión para el/los programa(s)</legend>
+        <div class="eliminar-presentador-opciones">
+          <label class="eliminar-presentador-opcion">
+            <input type="radio" name="eliminarPresentadorAccion" value="eliminar">
+            <span>Eliminar los programas junto con el presentador</span>
+          </label>
+          <label class="eliminar-presentador-opcion">
+            <input type="radio" name="eliminarPresentadorAccion" value="nuevo">
+            <span>Asignar un nuevo presentador</span>
+          </label>
+          <label class="eliminar-presentador-opcion">
+            <input type="radio" name="eliminarPresentadorAccion" value="suplente">
+            <span>Asignar un reemplazo</span>
+          </label>
+          <label class="eliminar-presentador-opcion">
+            <input type="radio" name="eliminarPresentadorAccion" value="ninguno">
+            <span>Dejar sin presentador</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="eliminar-presentador-nuevo-wrap" class="form-group" hidden>
+        <label for="eliminar-presentador-nuevo" class="form-label">Nombre del nuevo presentador</label>
+        <input type="text" id="eliminar-presentador-nuevo" class="form-control" list="eliminar-presentador-sugerencias" autocomplete="off" placeholder="Escribe o elige un presentador existente">
+        <datalist id="eliminar-presentador-sugerencias"></datalist>
+        <div id="eliminar-presentador-sugeridos" class="presenter-suggestions" aria-label="Presentadores sugeridos"></div>
+        <p id="eliminar-presentador-no-existe" class="form-help warning" hidden>Ese nombre no coincide con un presentador existente. Puedes crearlo nuevo con los datos disponibles.</p>
+        <button type="button" id="btn-crear-presentador-eliminar" class="btn btn--secondary btn--sm" hidden>Crear y asignar nuevo presentador</button>
+      </div>
+
+      <div id="eliminar-presentador-suplente-wrap" class="form-group" hidden>
+        <label for="eliminar-presentador-suplente" class="form-label">Reemplazo</label>
+        <input type="text" id="eliminar-presentador-suplente" class="form-control" list="eliminar-presentador-sugerencias-suplente" autocomplete="off" placeholder="Escribe o elige un reemplazo">
+        <datalist id="eliminar-presentador-sugerencias-suplente"></datalist>
+        <div id="eliminar-presentador-sugeridos-suplente" class="presenter-suggestions" aria-label="Suplentes sugeridos"></div>
+      </div>
+
+      <p id="eliminar-presentador-error" class="form-error" role="alert" hidden></p>
+      <div class="modal__actions">
+        <button type="button" id="btn-eliminar-presentador-cancel" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-eliminar-presentador-confirm" class="btn btn--danger">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal para registrar suplente no registrado -->
+  <dialog id="modal-registrar-suplente" class="modal" aria-labelledby="suplente-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="suplente-title">Registrar reemplazo</h3>
+        <p id="suplente-message">El reemplazo no está registrado. ¿Deseas registrarlo?</p>
+      </header>
+      <div class="form-group">
+        <label for="suplente-canal" class="form-label">Canal</label>
+        <select id="suplente-canal" class="form-control"></select>
+        <p id="suplente-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal__actions">
+        <button type="button" id="btn-suplente-cancel" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-suplente-confirm" class="btn btn--primary">Registrar y continuar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ventana flotante: día sin relevos -->
+  <dialog id="modal-dia-sin-relevos" class="modal" aria-labelledby="dia-sin-relevos-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="dia-sin-relevos-title">Sin reemplazos</h3>
+      </header>
+      <p id="dia-sin-relevos-message"></p>
+      <div class="modal__actions">
+        <button type="button" id="btn-dia-sin-relevos-add" class="btn btn--primary" hidden>Registrar reemplazo</button>
+        <button type="button" id="btn-dia-sin-relevos-close" class="btn btn--secondary">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+<!-- Parte 2: Agregar relevos -->
+    <section id="bloque-agregar-relevo" class="relevo-creation" aria-labelledby="heading-agregar-relevo" hidden>
+      <header class="relevo-creation__header">
+        <h2 class="relevo-creation__heading">Agregar un Reemplazo</h2>
+        <p class="relevo-creation__intro">En la parte de abajo, para agregar un reemplazo puedes hacerlo directamente con el siguiente botón, solo deberás llenar el formulario, recuerda que la información queda guardada</p>
+      </header>
+
+      <button
+        type="button"
+        id="btn-toggle-relevo-form"
+        class="btn btn--primary btn--add"
+        aria-expanded="false"
+        aria-controls="modal-agregar-relevo"
+        aria-label="Nuevo relevo"
+        title="Nuevo reemplazo"
+      >
+        <span class="btn__plus">+</span>
+        <span class="btn__label">Nuevo reemplazo</span>
+      </button>
+
+      <p id="weekly-reliefs-status" class="form-help" role="status" aria-live="polite" hidden></p>
+
+      <dialog id="modal-agregar-relevo" class="modal modal--wide" aria-labelledby="heading-agregar-relevo-modal">
+        <div class="modal__content">
+          <header class="modal__header relevo-modal__header">
+            <div>
+              <h2 id="heading-agregar-relevo-modal">Nuevo reemplazo</h2>
+              <p id="relevo-modal-date"></p>
+            </div>
+            <button type="button" id="btn-close-relevo-form" class="relevo-modal__close" aria-label="Cerrar formulario">×</button>
+          </header>
+
+          <!-- Retroalimentación y alertas -->
+          <div id="relevo-form-feedback" class="form-feedback" role="region" aria-live="polite" hidden>
+            <div id="relevo-feedback-message" class="form-feedback__message"></div>
+            <div id="relevo-suggestion-box" class="form-feedback__suggestion" hidden>
+              <span id="relevo-suggestion-text"></span>
+              <button type="button" id="btn-apply-relevo-suggestion" class="btn btn--secondary btn--sm">
+                Aplicar sugerencia
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario de registro de relevo (pasos) -->
+          <form id="form-agregar-relevo" class="relevo-form relevo-wizard" data-module="agregar-relevo" novalidate>
+
+            <!-- Indicador de pasos -->
+            <div class="wizard-steps" role="tablist" aria-label="Pasos del formulario de relevo">
+              <button type="button" class="wizard-step wizard-step--active" data-step="1" role="tab" aria-selected="true">
+                <span class="wizard-step__number">1</span>
+                <span class="wizard-step__label">Canal, fecha y horario</span>
+              </button>
+              <button type="button" class="wizard-step" data-step="2" role="tab" aria-selected="false" disabled>
+                <span class="wizard-step__number">2</span>
+                <span class="wizard-step__label">Programa y presentadores</span>
+              </button>
+              <button type="button" class="wizard-step" data-step="3" role="tab" aria-selected="false" disabled>
+                <span class="wizard-step__number">3</span>
+                <span class="wizard-step__label">Detalles del reemplazo</span>
+              </button>
+            </div>
+
+            <!-- Paso 1: Canal, fecha y horario -->
+            <fieldset class="form-fieldset wizard-panel wizard-panel--active" data-step="1">
+              <legend class="form-fieldset__legend">Canal, fecha y horario</legend>
+              <p class="form-help">Selecciona el canal, la fecha y el horario del reemplazo.</p>
+
+              <div class="form-grid form-grid--3">
+                <div class="form-group form-group--full">
+                  <label for="relevo-canal" class="form-label">Canal de la emisión <span aria-hidden="true">*</span></label>
+                  <select id="relevo-canal" name="canal" class="form-control" required>
+                    <option value="">Selecciona un canal</option>
+                  </select>
+                </div>
+
+                <div class="form-group" data-field-group="fecha">
+                  <label for="relevo-fecha" class="form-label">Fecha del reemplazo</label>
+                  <input
+                    type="date"
+                    id="relevo-fecha"
+                    name="fecha"
+                    class="form-control"
+                    data-date-rule="weekly-date"
+                    readonly
+                    required
+                  >
+                  <small id="relevo-date-range-help" class="form-help">Fecha permitida: desde 1 mes atrás hasta 2 meses adelante.</small>
+                  <div id="relevo-paso-desc-1" class="paso-desc">Elige el canal, la fecha y la hora de inicio del reemplazo.</div>
+                  <span id="relevo-fecha-error" class="form-error" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group" data-field-group="horaInicio">
+                  <label for="relevo-hora-inicio" class="form-label">Hora de inicio <span aria-hidden="true">*</span></label>
+                  <select
+                    id="relevo-hora-inicio"
+                    name="horaInicio"
+                    class="form-control"
+                    data-time-role="start"
+                    required
+                  >
+                    <option value="">Selecciona una hora</option>
+                  </select>
+                  <span id="relevo-hora-inicio-error" class="form-error" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group" data-field-group="horaFin">
+                  <label for="relevo-hora-fin" class="form-label">Hora de salida</label>
+                  <input
+                    type="time"
+                    id="relevo-hora-fin"
+                    name="horaFin"
+                    class="form-control"
+                    data-time-role="end"
+                    required
+                  >
+                  <small class="form-help form-help--verde">La hora de salida se configura con la información del horario de transmisión, pero puedes editarla</small>
+                  <span id="relevo-hora-fin-error" class="form-error" role="alert" hidden></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Paso 2: Programa y presentadores -->
+            <fieldset class="form-fieldset wizard-panel" data-step="2" hidden>
+              <legend class="form-fieldset__legend">Programa y presentadores</legend>
+              <p class="form-help">Selecciona el programa y quiénes participan en el reemplazo.</p>
+
+              <div id="relevo-paso-desc-2" class="paso-desc">Escoge quién reemplazará a la persona que falta.</div>
+
+              <div class="form-grid form-grid--3">
+                <div class="form-group" data-field-group="programa">
+                  <label for="relevo-programa" class="form-label">Programa <span aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="relevo-programa"
+                    name="programa"
+                    class="form-control"
+                    data-catalog="programas"
+                    list="catalogo-programas-relevo"
+                    autocomplete="off"
+                    readonly
+                    required
+                  >
+                  <datalist id="catalogo-programas-relevo"></datalist>
+                  <span id="relevo-programa-error" class="form-error" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group" data-field-group="titular">
+                  <label for="relevo-titular" class="form-label">Locutor principal <span class="rol-rojo">(quien falta)</span> <span aria-hidden="true">*</span></label>
+                  <select
+                    id="relevo-titular"
+                    name="titular"
+                    class="form-control"
+                    data-catalog="presentadores"
+                    data-presenter-role="titular"
+                    required
+                  >
+                    <option value="">Selecciona el titular</option>
+                  </select>
+                  <span id="relevo-titular-error" class="form-error" role="alert" hidden></span>
+                  <small id="relevo-titular-autofill-help" class="form-help" aria-live="polite"></small>
+                </div>
+
+                <div class="form-group" data-field-group="relevo">
+                  <label for="relevo-cubridor" class="form-label">Quien cubre <span class="rol-rojo">(reemplazo)</span></label>
+                  <input
+                    type="text"
+                    id="relevo-cubridor"
+                    name="relevo"
+                    class="form-control"
+                    data-catalog="presentadores"
+                    data-presenter-role="relevo"
+                    list="catalogo-presentadores-relevo"
+                    placeholder="Escribe quién cubre"
+                    autocomplete="off"
+                  >
+                  <datalist id="catalogo-presentadores-relevo"></datalist>
+                  <small class="form-help">No puede ser el mismo principal. Máximo 3 reemplazos por semana.</small>
+                  <span id="relevo-cubridor-error" class="form-error" role="alert" hidden></span>
+                  <small id="relevo-cubridor-autofill-help" class="form-help" aria-live="polite"></small>
+                </div>
+              </div>
+              <p id="relevo-live-conflict" class="live-conflict-notice" role="status" hidden></p>
+              <div id="relevo-sugerencia-paso2" class="sugerencia-verde" hidden>
+                <span id="relevo-sugerencia-texto-paso2"></span>
+              </div>
+            </fieldset>
+
+            <!-- Paso 3: Detalles del relevo -->
+            <fieldset class="form-fieldset wizard-panel" data-step="3" hidden>
+              <legend class="form-fieldset__legend">Detalles del reemplazo</legend>
+              <p class="form-help">Información adicional sobre el reemplazo.</p>
+              <div class="form-grid form-grid--2">
+                <div class="form-group" data-field-group="motivo">
+                  <label for="relevo-motivo" class="form-label">Motivo</label>
+                  <select id="relevo-motivo" name="motivo" class="form-control">
+                    <option value="">Selecciona un motivo</option>
+                    <option value="Enfermedad">Enfermedad</option>
+                    <option value="Cita médica">Cita médica</option>
+                    <option value="Permiso">Permiso</option>
+                    <option value="Calamidad">Calamidad</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                  <span id="relevo-motivo-error" class="form-error" role="alert" hidden></span>
+                </div>
+                <div class="form-group" data-field-group="estado">
+                  <label for="relevo-estado" class="form-label">Estado <span aria-hidden="true">*</span></label>
+                  <select id="relevo-estado" name="estado" class="form-control" required>
+                    <option value="">Selecciona un estado</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Cubierto">Cubierto</option>
+                    <option value="Sin cubrir">Sin cubrir</option>
+                  </select>
+                  <span id="relevo-estado-error" class="form-error" role="alert" hidden></span>
+                </div>
+              </div>
+              <div class="form-group form-group--full" data-field-group="observaciones">
+                <label for="relevo-observaciones" class="form-label">Observaciones</label>
+                <textarea
+                  id="relevo-observaciones"
+                  name="observaciones"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Ej. Avisó a las 6:30 a. m."
+                ></textarea>
+                <span id="relevo-observaciones-error" class="form-error" role="alert" hidden></span>
+              </div>
+            </fieldset>
+
+            <!-- Acciones del formulario -->
+            <div class="form-actions wizard-actions">
+              <button type="button" id="btn-anterior-relevo" class="btn btn--secondary btn--sm" hidden>Anterior</button>
+              <button type="button" id="btn-siguiente-relevo" class="btn btn--primary btn--sm">Siguiente</button>
+              <button type="button" id="btn-limpiar-relevo" class="btn btn--outline btn--sm">Limpiar formulario</button>
+              <button type="submit" id="btn-guardar-relevo" class="btn btn--success btn--sm" hidden>Guardar reemplazo</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- Modal editar relevo -->
+    <dialog id="modal-editar-relevo" class="modal modal--wide" aria-labelledby="heading-editar-relevo-modal">
+      <div class="modal__content">
+        <header class="modal__header relevo-modal__header">
+          <div>
+            <h2 id="heading-editar-relevo-modal">Editar reemplazo</h2>
+            <p id="relevo-edit-date"></p>
+          </div>
+          <button type="button" id="btn-close-editar-relevo" class="relevo-modal__close" aria-label="Cerrar formulario">×</button>
+        </header>
+
+        <div id="relevo-edit-feedback" class="form-feedback" role="region" aria-live="polite" hidden>
+          <div id="relevo-edit-message" class="form-feedback__message"></div>
+        </div>
+
+        <form id="form-editar-relevo" class="relevo-form" novalidate>
+          <input type="hidden" id="relevo-edit-id">
+
+          <fieldset class="form-fieldset">
+            <legend class="form-fieldset__legend">Canal, fecha y horario</legend>
+            <div class="form-grid form-grid--3">
+              <div class="form-group form-group--full">
+                <label for="relevo-edit-canal" class="form-label">Canal de la emisión <span aria-hidden="true">*</span></label>
+                <select id="relevo-edit-canal" name="canal" class="form-control" required>
+                  <option value="">Selecciona un canal</option>
+                </select>
+                <span id="relevo-edit-canal-error" class="form-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group" data-field-group="horaInicio">
+                <label for="relevo-edit-hora-inicio" class="form-label">Hora de inicio <span aria-hidden="true">*</span></label>
+                <select id="relevo-edit-hora-inicio" name="horaInicio" class="form-control" required>
+                  <option value="">Selecciona una hora</option>
+                </select>
+                <span id="relevo-edit-hora-inicio-error" class="form-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group" data-field-group="fecha">
+                <label for="relevo-edit-fecha" class="form-label">Fecha del reemplazo</label>
+                <input type="date" id="relevo-edit-fecha" name="fecha" class="form-control" readonly required>
+              </div>
+              <div class="form-group" data-field-group="horaFin">
+                <label for="relevo-edit-hora-fin" class="form-label">Hora de salida</label>
+                <input type="time" id="relevo-edit-hora-fin" name="horaFin" class="form-control" required>
+                <span id="relevo-edit-hora-fin-error" class="form-error" role="alert" hidden></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-fieldset">
+            <legend class="form-fieldset__legend">Programa y presentadores</legend>
+            <div class="form-grid form-grid--3">
+              <div class="form-group" data-field-group="programa">
+                <label for="relevo-edit-programa" class="form-label">Programa <span aria-hidden="true">*</span></label>
+                <input type="text" id="relevo-edit-programa" name="programa" class="form-control" readonly required>
+                <span id="relevo-edit-programa-error" class="form-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group" data-field-group="titular">
+                <label for="relevo-edit-titular" class="form-label">Locutor principal (quien falta) <span aria-hidden="true">*</span></label>
+                <select id="relevo-edit-titular" name="titular" class="form-control" required>
+                  <option value="">Selecciona el titular</option>
+                </select>
+                <span id="relevo-edit-titular-error" class="form-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group" data-field-group="relevo">
+                <label for="relevo-edit-cubridor" class="form-label">Quien cubre (reemplazo)</label>
+                <input type="text" id="relevo-edit-cubridor" name="relevo" class="form-control" placeholder="Escribe quién cubre">
+                <span id="relevo-edit-cubridor-error" class="form-error" role="alert" hidden></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-fieldset">
+            <legend class="form-fieldset__legend">Detalles del reemplazo</legend>
+            <div class="form-grid form-grid--2">
+              <div class="form-group" data-field-group="motivo">
+                <label for="relevo-edit-motivo" class="form-label">Motivo</label>
+                <select id="relevo-edit-motivo" name="motivo" class="form-control">
+                  <option value="">Selecciona un motivo</option>
+                  <option value="Enfermedad">Enfermedad</option>
+                  <option value="Cita médica">Cita médica</option>
+                  <option value="Permiso">Permiso</option>
+                  <option value="Calamidad">Calamidad</option>
+                  <option value="Otro">Otro</option>
+                </select>
+                <span id="relevo-edit-motivo-error" class="form-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group" data-field-group="estado">
+                <label for="relevo-edit-estado" class="form-label">Estado <span aria-hidden="true">*</span></label>
+                <select id="relevo-edit-estado" name="estado" class="form-control" required>
+                  <option value="">Selecciona un estado</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Cubierto">Cubierto</option>
+                  <option value="Sin cubrir">Sin cubrir</option>
+                </select>
+                <span id="relevo-edit-estado-error" class="form-error" role="alert" hidden></span>
+              </div>
+            </div>
+            <div class="form-group form-group--full" data-field-group="observaciones">
+              <label for="relevo-edit-observaciones" class="form-label">Observaciones</label>
+              <textarea id="relevo-edit-observaciones" name="observaciones" class="form-control" rows="3" placeholder="Ej. Avisó a las 6:30 a. m."></textarea>
+              <span id="relevo-edit-observaciones-error" class="form-error" role="alert" hidden></span>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="button" id="btn-limpiar-editar-relevo" class="btn btn--secondary">Limpiar formulario</button>
+            <button type="submit" id="btn-guardar-editar-relevo" class="btn btn--primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  <!-- Parte 3: Presentadores y programas -->
+  <section id="seccion-presentadores" class="app-section" aria-labelledby="heading-presentadores" hidden>
+    <header class="section-header">
+      <h2 id="heading-presentadores" class="section-title">Presentadores y Programas</h2>
+      <p class="section-subtitle">
+        Administra presentadores y programas, y vincula cada programa con sus canales y presentadores.
+      </p>
+      <p class="section-notice" role="note" data-default-notice="true">
+        Los registros de ejemplo se pueden editar o ampliar. Al borrar el historial de presentadores, el catálogo de programas se conserva para poder vincularlo de nuevo.
+      </p>
+    </header>
+
+    <div class="presenters-content-panel">
+    <!-- Retroalimentacion y alertas -->
+    <div id="presentadores-feedback" class="form-feedback" role="region" aria-live="polite" hidden>
+      <p id="presentadores-feedback-message" class="form-feedback__message"></p>
+    </div>
+
+    <!-- Modal agregar presentador -->
+    <div id="presenter-form-backdrop" class="presenter-modal-backdrop" hidden aria-hidden="true"></div>
+    <fieldset id="presenter-form-panel" class="form-fieldset presenter-modal" data-module="agregar-presentador" role="dialog" aria-modal="true" aria-labelledby="presenter-form-legend" hidden>
+      <legend id="presenter-form-legend" class="form-fieldset__legend">Agregar presentador y programa</legend>
+      <button type="button" id="btn-close-presenter-form" class="presenter-modal__close" aria-label="Cerrar formulario">×</button>
+
+      <form id="form-agregar-presentador" class="presenter-form" novalidate>
+        <input type="hidden" id="presentador-block-id" value="">
+
+        <!-- Opcion anadir varios presentadores -->
+        <div class="presenter-form__modes" role="tablist" aria-label="Modo de ingreso de presentadores">
+          <button type="button" role="tab" id="tab-individual" class="presenter-form__mode-btn is-active" aria-selected="true" aria-controls="panel-individual">Registro individual</button>
+          <button type="button" role="tab" id="tab-bulk" class="presenter-form__mode-btn" aria-selected="false" aria-controls="panel-bulk">Añadir varios presentadores a la vez</button>
+        </div>
+
+        <!-- Panel Registro individual -->
+        <div id="panel-individual" role="tabpanel" aria-labelledby="tab-individual" class="presenter-form__panel is-active">
+          <div class="form-grid form-grid--2">
+            <div class="form-group" data-field-group="nombre">
+              <label for="presentador-nombre" class="form-label">Nombre del presentador <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="presentador-nombre"
+                name="nombre"
+                class="form-control"
+                placeholder="Ej. Pepito"
+                required
+              >
+              <span id="presentador-nombre-error" class="form-error" role="alert" hidden></span>
+            </div>
+
+            <div class="form-group" data-field-group="programa">
+              <label for="presentador-programa" class="form-label">Programa asociado <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="presentador-programa"
+                name="programa"
+                class="form-control"
+                list="catalogo-programas-presentadores"
+                placeholder="Ej. Riendo con Pepito"
+                required
+              >
+              <datalist id="catalogo-programas-presentadores"></datalist>
+              <small class="form-help">Escribe un programa existente o uno nuevo. Si el programa no existe, se crea automáticamente y queda vinculado a este presentador.</small>
+              <span id="presentador-programa-error" class="form-error" role="alert" hidden></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Carga rapida por lineas -->
+        <div id="panel-bulk" role="tabpanel" aria-labelledby="tab-bulk" class="presenter-form__panel" hidden>
+          <p class="presenter-form__bulk-help" id="bulk-help-text">
+            Es simple: solo pon el nombre del presentador, un guion (-) y el canal que presenta, baja de línea y pon otro.<br>
+            Ejemplo:<br>
+            <code>Maria - Cantando feliz</code><br>
+            <code>Pepe - Mañanas soleadas</code><br>
+            Los programas nuevos se crean automáticamente y se vinculan al presentador.
+          </p>
+          <div class="form-group">
+            <label for="presentadores-bulk-input" class="form-label">Lista de presentadores <span aria-hidden="true">*</span></label>
+            <textarea
+              id="presentadores-bulk-input"
+              name="presentadoresBulk"
+              class="form-control"
+              rows="8"
+              placeholder="Escribe un presentador por línea: Nombre - Programa"
+              required
+            ></textarea>
+            <span id="presentadores-bulk-error" class="form-error" role="alert" hidden></span>
+            <p id="bulk-preview" class="form-help" aria-live="polite" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="presenter-programming-fieldset" hidden>
+          <legend class="form-label">Canal y días de programación <span aria-hidden="true">*</span></legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="presentador-canal" class="form-label">Canal</label>
+              <select id="presentador-canal" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="presentador-mes" class="form-label">Mes</label>
+              <input type="month" id="presentador-mes" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="presentador-patron" class="form-label">Patrón</label>
+              <select id="presentador-patron" class="form-control" required>
+                <option value="all-active">Todos los días activos del canal</option>
+                <option value="weekday">Todos los días de la semana elegida</option>
+                <option value="first-weekday">Primer día de la semana elegida del mes</option>
+                <option value="dates">Elegir días del calendario</option>
+              </select>
+            </div>
+            <div class="form-group" id="presentador-dia-semana-wrap" hidden>
+              <label for="presentador-dia-semana" class="form-label">Día de la semana</label>
+              <select id="presentador-dia-semana" class="form-control">
+                <option value="1">Lunes</option>
+                <option value="2">Martes</option>
+                <option value="3">Miércoles</option>
+                <option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+                <option value="6">Sábado</option>
+                <option value="0">Domingo</option>
+              </select>
+            </div>
+          </div>
+          <p id="presentador-dia-sin-programacion" class="form-help"></p>
+          <div id="presentador-calendario-dias" class="calendar-day-picker" aria-label="Selecciona días de programación"></div>
+          <p id="presentador-schedule-error" class="form-error" role="alert" hidden></p>
+          <p id="presentador-live-conflict" class="live-conflict-notice" role="status" hidden></p>
+        </fieldset>
+
+        <button type="button" id="btn-toggle-avatar-editor" class="btn btn--secondary btn--avatar-customize" aria-expanded="false" aria-controls="avatar-editor">
+          Personalizar avatar
+        </button>
+
+        <fieldset class="presenter-time-fieldset" hidden aria-describedby="presentador-franja-error">
+          <legend class="form-label">Horario de transmisión obligatorio <span aria-hidden="true">*</span></legend>
+          <div class="presenter-time-grid">
+            <fieldset class="presenter-time-group">
+              <legend>Hora de inicio</legend>
+              <div class="presenter-time-inputs">
+                <label>
+                  <span>Hora</span>
+                  <input type="number" id="presentador-inicio-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
+                </label>
+                <label>
+                  <span>Minutos</span>
+                  <input type="number" id="presentador-inicio-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
+                </label>
+                <label>
+                  <span>Periodo</span>
+                  <select id="presentador-inicio-periodo" class="form-control" required>
+                    <option value="">AM / PM</option>
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="presenter-time-group">
+              <legend>Hora de fin</legend>
+              <div class="presenter-time-inputs">
+                <label>
+                  <span>Hora</span>
+                  <input type="number" id="presentador-fin-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
+                </label>
+                <label>
+                  <span>Minutos</span>
+                  <input type="number" id="presentador-fin-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
+                </label>
+                <label>
+                  <span>Periodo</span>
+                  <select id="presentador-fin-periodo" class="form-control" required>
+                    <option value="">AM / PM</option>
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+          <span id="presentador-franja-error" class="form-error" role="alert" hidden></span>
+        </fieldset>
+
+        <!-- Editor avatar SVG -->
+        <section id="avatar-editor" class="avatar-editor" aria-labelledby="avatar-editor-title" hidden>
+          <div class="avatar-editor__preview-panel">
+            <h3 id="avatar-editor-title" class="subsection-title">Avatar del presentador</h3>
+            <div id="avatar-preview" class="avatar-editor__preview" aria-live="polite"></div>
+            <button type="button" id="btn-avatar-random" class="btn btn--secondary">
+              Aleatorio
+            </button>
+          </div>
+          <div class="avatar-editor__controls">
+            <div class="avatar-editor__style-controls">
+              <div class="form-group">
+                <label for="avatar-estilo" class="form-label">Estilo</label>
+                <select id="avatar-estilo" class="form-control">
+                  <option value="personalizado">Personalizable</option>
+                  <option value="monocromatico" selected>Neutro monocromático</option>
+                </select>
+              </div>
+              <div class="form-group" data-avatar-neutral-color hidden>
+                <label for="avatar-color-neutro" class="form-label">Color único</label>
+                <select id="avatar-color-neutro" class="form-control">
+                  <option value="#633600">Marrón</option>
+                  <option value="#29231D">Carbón</option>
+                  <option value="#C65A13">Naranja</option>
+                  <option value="#FF7E7E">Coral</option>
+                </select>
+              </div>
+            </div>
+            <div class="avatar-editor__appearance-controls">
+              <div class="form-group">
+                <label for="avatar-fondo" class="form-label">Fondo</label>
+                <select id="avatar-fondo" class="form-control">
+                  <option value="crema">Crema claro</option>
+                  <option value="amarillo">Amarillo cálido</option>
+                  <option value="melocoton">Naranja melocotón</option>
+                  <option value="coral">Coral rosado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-piel" class="form-label">Tono de piel</label>
+                <select id="avatar-piel" class="form-control">
+                  <option value="clara">Claro</option>
+                  <option value="dorado" selected>Dorado</option>
+                  <option value="canela">Canela</option>
+                  <option value="profundo">Profundo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-ojos" class="form-label">Ojos</label>
+                <select id="avatar-ojos" class="form-control">
+                  <option value="clasicos">Clásicos</option>
+                  <option value="alegres">Alegres</option>
+                  <option value="grandes">Grandes</option>
+                  <option value="lentes">Con lentes</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-expresion" class="form-label">Expresión</label>
+                <select id="avatar-expresion" class="form-control">
+                  <option value="sonrisa">Sonrisa</option>
+                  <option value="carcajada">Carcajada</option>
+                  <option value="neutral">Neutral</option>
+                  <option value="asombro">Asombro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-cabello" class="form-label">Cabello</label>
+                <select id="avatar-cabello" class="form-control">
+                  <option value="corto">Corto</option>
+                  <option value="ondas">Ondas</option>
+                  <option value="recogido">Recogido</option>
+                  <option value="flequillo">Flequillo urbano</option>
+                  <option value="largo">Largo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-color-cabello" class="form-label">Color de cabello</label>
+                <select id="avatar-color-cabello" class="form-control">
+                  <option value="#633600">Castaño oscuro</option>
+                  <option value="#29231D">Negro</option>
+                  <option value="#B84F08">Cobrizo</option>
+                  <option value="#D9A441">Rubio cálido</option>
+                  <option value="#C65A13">Naranja</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avatar-accesorio" class="form-label">Accesorio de radio</label>
+                <select id="avatar-accesorio" class="form-control">
+                  <option value="ninguno">Ninguno</option>
+                  <option value="audifonos" selected>Audífonos de cabina</option>
+                  <option value="gorra">Gorra</option>
+                  <option value="microfono">Diadema con micrófono</option>
+                </select>
+              </div>
+            </div>
+            <fieldset class="avatar-editor__adornments">
+              <legend>Detalles adicionales</legend>
+              <label class="avatar-editor__check">
+                <input type="checkbox" id="avatar-mono-rosa">
+                <span>Moño rosa</span>
+              </label>
+              <label class="avatar-editor__check">
+                <input type="checkbox" id="avatar-aretes">
+                <span>Aretes</span>
+              </label>
+            </fieldset>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-agregar-presentador" class="btn btn--primary">
+            Agregar presentador
+          </button>
+        </div>
+      </form>
+    </fieldset>
+
+    <!-- Accion borrar historial -->
+    <div class="presenters-toolbar">
+      <div class="presenters-toolbar__counts">
+        <div class="presenters-toolbar__summary">
+          <span>Total registrados: <strong id="presentadores-count">0</strong></span>
+        </div>
+        <div class="presenters-toolbar__summary presenters-toolbar__summary--contracted">
+          <span>Total de locutores contratados: <strong>0</strong></span>
+        </div>
+      </div>
+      <button type="button" id="btn-borrar-historial-presentadores" class="btn btn--danger">
+        Borrar historial de presentadores
+      </button>
+    </div>
+
+    <!-- Confirmacion borrar historial -->
+    <div id="confirm-borrar-historial-presentadores" class="confirm-box" role="alertdialog" aria-labelledby="confirm-historial-title" hidden>
+      <p id="confirm-historial-title" class="confirm-box__text">
+        ¿Confirmas que deseas borrar todo el historial de presentadores y dejar la lista vacía para crearla desde cero?
+      </p>
+      <div class="confirm-box__actions">
+        <button type="button" id="btn-cancelar-borrar-historial" class="btn btn--secondary btn--sm">
+          Cancelar
+        </button>
+        <button type="button" id="btn-confirmar-borrar-historial" class="btn btn--danger btn--sm">
+          Sí, borrar historial
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de presentadores por defecto -->
+    <section class="presenters-list-section" aria-labelledby="heading-lista-presentadores">
+      <h3 id="heading-lista-presentadores" class="subsection-title">Presentadores registrados</h3>
+
+      <!-- Barra busqueda presentadores -->
+      <div class="presenter-search">
+        <input type="search" id="presentadores-buscar" class="form-control" placeholder="Buscar por presentador o programa..." aria-label="Buscar presentador o programa">
+        <button type="button" id="presentadores-buscar-limpiar" class="btn btn--text btn--sm" hidden>×</button>
+      </div>
+      <div id="presentadores-buscar-vacio" class="presenter-search__no-results" hidden>
+        <p>No se encontraron presentadores ni programas que coincidan con tu búsqueda.</p>
+        <button type="button" id="presentadores-buscar-limpiar-vacio" class="btn btn--primary btn--sm">Limpiar filtro</button>
+      </div>
+      <div class="presenter-legend-box">
+        <p>🟢 Verde = 0 reemplazos en la semana</p>
+        <p>🟡 Amarillo = 1 reemplazo en la semana</p>
+        <p>🟠 Naranja = 2 reemplazos en la semana</p>
+        <p>🔴 Rojo = 3 reemplazos en la semana</p>
+      </div>
+
+      <div id="presentadores-grid" class="presenters-grid" data-list-container="presentadores">
+      </div>
+      <button type="button" id="btn-toggle-all-presentadores" class="btn btn--secondary btn--sm list-expand-toggle" aria-expanded="false" hidden>Ver todos los presentadores</button>
+
+      <!-- Estado vacio al borrar historial -->
+      <div id="presentadores-empty-state" class="empty-state" data-empty-state="presentadores" hidden>
+        <p>No hay presentadores registrados en este momento. Usa el formulario superior para agregar los presentadores y programas de Onda Viva.</p>
+      </div>
+
+      <!-- Plantilla tarjeta de presentador -->
+      <template id="template-presenter-card">
+        <article class="presenter-card" data-presenter-id="">
+          <header class="presenter-card__header">
+            <button type="button" class="presenter-card__toggle" aria-expanded="false">
+              <span class="presenter-avatar" data-field="avatar" aria-hidden="true"></span>
+              <span class="presenter-card__identity">
+              <span class="presenter-card__name" data-field="nombre"></span>
+              <span class="presenter-card__program" data-field="programa"></span>
+              </span>
+              <span class="presenter-card__plus" aria-hidden="true">👁</span>
+            </button>
+          </header>
+
+            <div class="presenter-card__details" hidden>
+              <span class="presenter-card__schedule" data-field="franja"></span>
+            <ul class="presenter-card__schedule-list" data-field="horarios-franja"></ul>
+            <span class="presenter-card__schedule p4cf-schedule-label" data-field="asignaciones-p4-label">Horario de transmisión (semanas):</span>
+            <ul class="presenter-card__schedule-list" data-field="asignaciones-p4"></ul>
+            <span class="badge" data-field="origen"></span>
+            <dl class="presenter-card__stats">
+            <div class="presenter-card__stat">
+              <dt>Reemplazos cubiertos</dt>
+              <dd data-stat="cubiertos">0</dd>
+            </div>
+            <div class="presenter-card__stat">
+              <dt>Veces relevado</dt>
+              <dd data-stat="relevado">0</dd>
+            </div>
+            <div class="presenter-card__stat">
+              <dt>Horas cubiertas</dt>
+              <dd data-stat="horas">0.0h</dd>
+            </div>
+            </dl>
+
+            <footer class="presenter-card__actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-action="edit-presenter">
+              Editar
+            </button>
+            <button type="button" class="btn btn--danger btn--sm" data-action="delete-presenter">
+              Eliminar
+            </button>
+            </footer>
+          </div>
+        </article>
+      </template>
+    </section>
+
+    <section class="programs-list-section" aria-labelledby="heading-lista-programas">
+      <header class="subsection-header programs-list-section__header">
+        <div>
+          <h3 id="heading-lista-programas" class="subsection-title">Programas</h3>
+          <p class="form-help">Cada programa puede vincularse con varios presentadores. Los presentadores son opcionales y puedes crear nuevos al escribir su nombre.</p>
+        </div>
+      </header>
+      <div class="presenter-search">
+        <input type="search" id="programas-buscar" class="form-control" placeholder="Buscar programa, canal o presentador..." aria-label="Buscar programa, canal o presentador">
+        <button type="button" id="programas-buscar-limpiar" class="btn btn--text btn--sm" hidden>×</button>
+      </div>
+      <div id="programas-grid" class="programs-grid" aria-live="polite"></div>
+      <button type="button" id="btn-toggle-all-programas" class="btn btn--secondary btn--sm list-expand-toggle" aria-expanded="false" hidden>Ver todos los programas</button>
+      <div id="programas-empty-state" class="empty-state" hidden>
+        <p>No hay programas registrados. Añade un programa para asociarlo con sus presentadores.</p>
+      </div>
+      <div id="programas-buscar-vacio" class="presenter-search__no-results" hidden>
+        <p>No se encontraron programas que coincidan con tu búsqueda.</p>
+        <button type="button" id="programas-buscar-limpiar-vacio" class="btn btn--primary btn--sm">Limpiar filtro</button>
+      </div>
+    </section>
+    </div>
+  </section>
+
+  <dialog id="programa-dialog" class="program-modal" aria-labelledby="programa-dialog-title">
+    <form id="form-programa" class="program-form" novalidate>
+      <header class="program-modal__header">
+        <h2 id="programa-dialog-title">Añadir programa</h2>
+        <button type="button" id="btn-close-programa-dialog" class="presenter-modal__close" aria-label="Cerrar formulario de programa">×</button>
+      </header>
+      <input type="hidden" id="programa-id" value="">
+      <div class="form-group">
+        <label for="programa-nombre" class="form-label">Nombre del programa <span aria-hidden="true">*</span></label>
+        <input type="text" id="programa-nombre" class="form-control" maxlength="80" required>
+      </div>
+      <div class="form-group">
+        <label for="programa-presentadores" class="form-label">Presentador o presentadores (opcional)</label>
+        <input type="text" id="programa-presentadores" class="form-control" list="programa-presentadores-sugerencias" autocomplete="off" placeholder="Escribe uno o varios nombres separados por coma">
+        <datalist id="programa-presentadores-sugerencias"></datalist>
+        <div id="programa-presentadores-sugeridos" class="presenter-suggestions" aria-label="Presentadores sugeridos"></div>
+        <small class="form-help">Opcional. Elige un presentador sugerido o escribe uno o varios nombres nuevos (se crean automáticamente). Separa los nombres con comas.</small>
+      </div>
+      <div class="form-group">
+        <label for="programa-sinopsis" class="form-label">De qué trata (sinopsis o descripción)</label>
+        <textarea id="programa-sinopsis" class="form-control" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="programa-invitados" class="form-label">Invitados especiales</label>
+        <textarea id="programa-invitados" class="form-control" rows="2" maxlength="500"></textarea>
+      </div>
+      <p id="programa-form-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" id="btn-guardar-programa">Guardar programa</button>
+        <button type="button" class="btn btn--secondary" id="btn-cancel-programa">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+<!-- Parte 4: Franja horaria fija y notas especiales -->
+<section id="seccion-franja-horaria" class="app-section" data-section="franja-horaria" aria-labelledby="heading-franja-horaria" hidden>
+  <header class="section-header">
+    <h2 id="heading-franja-horaria" class="section-title">Canales y Horario de transmisión Mensual</h2>
+    <p class="section-subtitle">
+      Administra canales independientes, su día semanal sin transmisión y la programación mensual.
+    </p>
+  </header>
+
+  <!-- Retroalimentacion de la Parte 4 -->
+  <div id="p4-feedback" class="form-feedback" role="region" aria-live="polite" hidden>
+    <p id="p4-feedback-message" class="form-feedback__message"></p>
+  </div>
+
+  <!-- Gestion de canales -->
+  <section class="channels-panel" aria-labelledby="heading-canales">
+    <header class="subsection-header">
+      <h3 id="heading-canales" class="subsection-title">Canales</h3>
+      <p class="form-help">Todos los canales deben crearse manualmente.</p>
+    </header>
+    <div class="channels-toolbar">
+      <div class="form-group">
+        <label for="p4-channel-select" class="form-label">Canal seleccionado</label>
+        <select id="p4-channel-select" class="form-control"></select>
+      </div>
+      <button type="button" id="btn-add-channel" class="btn btn--secondary">+ Añadir canal</button>
+    </div>
+    <p id="p4-primary-channel" class="channel-primary-label"></p>
+    <form id="form-add-channel" class="channel-create-form form-fieldset" hidden>
+      <div class="form-grid form-grid--2">
+        <div class="form-group">
+          <label for="p4-channel-name" class="form-label">Nombre del canal <span aria-hidden="true">*</span></label>
+          <input id="p4-channel-name" class="form-control" maxlength="60" required>
+        </div>
+        <div class="form-group">
+          <label for="p4-channel-description" class="form-label">Descripción o identificador</label>
+          <input id="p4-channel-description" class="form-control" maxlength="100">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Crear canal</button>
+        <button type="button" id="btn-cancel-channel" class="btn btn--secondary">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Monitor en vivo -->
+  <section class="live-monitor" aria-live="polite">
+    <div class="live-monitor__time-control">
+      <label for="p4-monitor-time" class="form-label">Consultar fecha y hora</label>
+      <input type="datetime-local" id="p4-monitor-time" class="form-control">
+    </div>
+    <div id="p4-live-monitor"></div>
+  </section>
+
+  <!-- Calendario mensual por canal -->
+  <section class="monthly-schedule-panel" aria-labelledby="p4-monthly-heading">
+    <header class="subsection-header">
+      <h3 id="p4-monthly-heading" class="subsection-title">Horario de transmisión mensual</h3>
+      <p class="form-help">Cada canal conserva su calendario y sus bloques por mes.</p>
+    </header>
+    <div class="monthly-schedule-toolbar">
+      <div class="form-group">
+        <label for="p4-month-select" class="form-label">Mes</label>
+        <input type="month" id="p4-month-select" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="p4-off-day" class="form-label">Día semanal sin transmisión</label>
+        <select id="p4-off-day" class="form-control">
+          <option value="1">Lunes</option>
+          <option value="2">Martes</option>
+          <option value="3">Miércoles</option>
+          <option value="4">Jueves</option>
+          <option value="5">Viernes</option>
+          <option value="6">Sábado</option>
+          <option value="0" selected>Domingo</option>
+        </select>
+      </div>
+      <button type="button" id="btn-add-monthly-block" class="btn btn--primary">+ Añadir bloque</button>
+    </div>
+    <form id="form-monthly-block" class="monthly-block-form form-fieldset" hidden novalidate>
+      <input type="hidden" id="p4-block-id" value="">
+      <div class="form-grid form-grid--2">
+        <div class="form-group">
+          <label for="p4-block-program" class="form-label">Programa <span aria-hidden="true">*</span></label>
+          <input id="p4-block-program" class="form-control" maxlength="80" required>
+        </div>
+        <div class="form-group">
+          <label for="p4-block-presenter" class="form-label">Presentador <span aria-hidden="true">*</span></label>
+          <input id="p4-block-presenter" class="form-control" list="p4-presenter-options" maxlength="60" required>
+          <datalist id="p4-presenter-options"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="p4-block-start" class="form-label">Hora de inicio <span aria-hidden="true">*</span></label>
+          <input type="time" id="p4-block-start" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="p4-block-end" class="form-label">Hora de fin <span aria-hidden="true">*</span></label>
+          <input type="time" id="p4-block-end" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="p4-block-pattern" class="form-label">Patrón mensual</label>
+          <select id="p4-block-pattern" class="form-control">
+            <option value="all-active">Todos los días activos del canal</option>
+            <option value="weekday">Todos los días de la semana elegida</option>
+            <option value="first-weekday">Primer día de la semana elegida del mes</option>
+            <option value="dates">Elegir días del calendario</option>
+          </select>
+        </div>
+        <div class="form-group" id="p4-block-weekday-wrap" hidden>
+          <label for="p4-block-weekday" class="form-label">Día de la semana</label>
+          <select id="p4-block-weekday" class="form-control">
+            <option value="1">Lunes</option>
+            <option value="2">Martes</option>
+            <option value="3">Miércoles</option>
+            <option value="4">Jueves</option>
+            <option value="5">Viernes</option>
+            <option value="6">Sábado</option>
+            <option value="0">Domingo</option>
+          </select>
+        </div>
+      </div>
+      <p id="p4-block-off-day-help" class="form-help"></p>
+      <div id="p4-block-day-picker" class="calendar-day-picker" aria-label="Selecciona días de programación"></div>
+      <p id="p4-block-conflicts" class="live-conflict-notice" role="status" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Guardar bloque</button>
+        <button type="button" id="btn-cancel-monthly-block" class="btn btn--secondary">Cancelar</button>
+      </div>
+    </form>
+    <div id="p4-week-selector" class="week-selector" role="group" aria-label="Semanas del mes">
+      <button type="button" class="week-selector__btn is-active" data-week="1">Semana 1</button>
+      <button type="button" class="week-selector__btn" data-week="2">Semana 2</button>
+      <button type="button" class="week-selector__btn" data-week="3">Semana 3</button>
+      <button type="button" class="week-selector__btn" data-week="4">Semana 4</button>
+      <button type="button" class="week-selector__btn" data-week="5">Semana 5</button>
+    </div>
+    <div id="p4-month-calendar" class="monthly-calendar" aria-live="polite"></div>
+  </section>
+
+  <!-- Configuracion inicial de franja -->
+  <section id="p4-config-panel" class="schedule-config-panel" data-module="franja-config" aria-labelledby="heading-config-franja" hidden>
+    <header class="subsection-header">
+      <h3 id="heading-config-franja" class="subsection-title">Horario de transmisión semanal</h3>
+      <p class="form-help">
+        Añade cada bloque de programación de forma individual.
+      </p>
+    </header>
+
+    <div id="p4-empty-notice" class="alert-box alert-box--warning" role="status" hidden>
+      El horario de transmisión aún no se ha fijado, por favor crea el horario.
+    </div>
+
+    <button type="button" id="btn-add-schedule-block" class="btn btn--primary btn--add" aria-expanded="false" aria-controls="form-schedule-block">
+      + Crear horario
+    </button>
+
+    <form id="form-schedule-block" class="schedule-block-form form-fieldset" hidden>
+      <div class="form-grid form-grid--2">
+        <div class="form-group">
+          <label for="schedule-block-time" class="form-label">Hora de inicio</label>
+          <input type="time" id="schedule-block-time" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="schedule-block-end-time" class="form-label">Hora de fin</label>
+          <input type="time" id="schedule-block-end-time" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="schedule-block-day" class="form-label">Día</label>
+          <select id="schedule-block-day" class="form-control" required>
+            <option value="lunes">Lunes</option>
+            <option value="martes">Martes</option>
+            <option value="miercoles">Miércoles</option>
+            <option value="jueves">Jueves</option>
+            <option value="viernes">Viernes</option>
+            <option value="sabado">Sábado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="schedule-block-presenter" class="form-label">Presentador</label>
+          <input type="text" id="schedule-block-presenter" class="form-control" data-catalog="presentadores" list="catalogo-franja-presentadores" required>
+          <datalist id="catalogo-franja-presentadores"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="schedule-block-program" class="form-label">Programa</label>
+          <input type="text" id="schedule-block-program" class="form-control" data-catalog="programas" list="catalogo-franja-programas" required>
+          <datalist id="catalogo-franja-programas"></datalist>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Fijar</button>
+      </div>
+    </form>
+
+    <form id="form-franja-fija" class="fixed-schedule-form" novalidate hidden>
+      <div class="fixed-schedule-grid" data-days-grid="lunes-sabado">
+        <!-- Lunes -->
+        <fieldset class="day-slot-card" data-day="lunes">
+          <legend class="day-slot-card__title">Lunes</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-lunes-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-lunes-inicio" name="lunesInicio" class="form-control" value="07:00" data-day="lunes" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-lunes-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-lunes-fin" name="lunesFin" class="form-control" value="12:00" data-day="lunes" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-lunes-programa" class="form-label">Programa</label>
+            <select id="franja-lunes-programa" name="lunesPrograma" class="form-control" data-day="lunes" data-field="programa" data-catalog="programas" required>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-lunes-titular" class="form-label">Locutor principal</label>
+            <select id="franja-lunes-titular" name="lunesTitular" class="form-control" data-day="lunes" data-field="titular" data-catalog="presentadores" required>
+              <option value="Pepito">Pepito</option>
+              <option value="Juanito">Juanito</option>
+              <option value="Fulanito">Fulanito</option>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Martes -->
+        <fieldset class="day-slot-card" data-day="martes">
+          <legend class="day-slot-card__title">Martes</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-martes-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-martes-inicio" name="martesInicio" class="form-control" value="07:00" data-day="martes" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-martes-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-martes-fin" name="martesFin" class="form-control" value="12:00" data-day="martes" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-martes-programa" class="form-label">Programa</label>
+            <select id="franja-martes-programa" name="martesPrograma" class="form-control" data-day="martes" data-field="programa" data-catalog="programas" required>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-martes-titular" class="form-label">Locutor principal</label>
+            <select id="franja-martes-titular" name="martesTitular" class="form-control" data-day="martes" data-field="titular" data-catalog="presentadores" required>
+              <option value="Juanito">Juanito</option>
+              <option value="Pepito">Pepito</option>
+              <option value="Fulanito">Fulanito</option>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Miercoles -->
+        <fieldset class="day-slot-card" data-day="miercoles">
+          <legend class="day-slot-card__title">Miércoles</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-miercoles-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-miercoles-inicio" name="miercolesInicio" class="form-control" value="07:00" data-day="miercoles" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-miercoles-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-miercoles-fin" name="miercolesFin" class="form-control" value="12:00" data-day="miercoles" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-miercoles-programa" class="form-label">Programa</label>
+            <select id="franja-miercoles-programa" name="miercolesPrograma" class="form-control" data-day="miercoles" data-field="programa" data-catalog="programas" required>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-miercoles-titular" class="form-label">Locutor principal</label>
+            <select id="franja-miercoles-titular" name="miercolesTitular" class="form-control" data-day="miercoles" data-field="titular" data-catalog="presentadores" required>
+              <option value="Pepito">Pepito</option>
+              <option value="Juanito">Juanito</option>
+              <option value="Fulanito">Fulanito</option>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Jueves -->
+        <fieldset class="day-slot-card" data-day="jueves">
+          <legend class="day-slot-card__title">Jueves</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-jueves-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-jueves-inicio" name="juevesInicio" class="form-control" value="14:00" data-day="jueves" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-jueves-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-jueves-fin" name="juevesFin" class="form-control" value="18:00" data-day="jueves" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-jueves-programa" class="form-label">Programa</label>
+            <select id="franja-jueves-programa" name="juevesPrograma" class="form-control" data-day="jueves" data-field="programa" data-catalog="programas" required>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-jueves-titular" class="form-label">Locutor principal</label>
+            <select id="franja-jueves-titular" name="juevesTitular" class="form-control" data-day="jueves" data-field="titular" data-catalog="presentadores" required>
+              <option value="Fulanito">Fulanito</option>
+              <option value="Pepito">Pepito</option>
+              <option value="Juanito">Juanito</option>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Viernes -->
+        <fieldset class="day-slot-card" data-day="viernes">
+          <legend class="day-slot-card__title">Viernes</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-viernes-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-viernes-inicio" name="viernesInicio" class="form-control" value="08:00" data-day="viernes" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-viernes-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-viernes-fin" name="viernesFin" class="form-control" value="13:00" data-day="viernes" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-viernes-programa" class="form-label">Programa</label>
+            <select id="franja-viernes-programa" name="viernesPrograma" class="form-control" data-day="viernes" data-field="programa" data-catalog="programas" required>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-viernes-titular" class="form-label">Locutor principal</label>
+            <select id="franja-viernes-titular" name="viernesTitular" class="form-control" data-day="viernes" data-field="titular" data-catalog="presentadores" required>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+              <option value="Pepito">Pepito</option>
+              <option value="Juanito">Juanito</option>
+              <option value="Fulanito">Fulanito</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Sabado -->
+        <fieldset class="day-slot-card" data-day="sabado">
+          <legend class="day-slot-card__title">Sábado</legend>
+          <div class="form-grid form-grid--2">
+            <div class="form-group">
+              <label for="franja-sabado-inicio" class="form-label">Hora inicio</label>
+              <input type="time" id="franja-sabado-inicio" name="sabadoInicio" class="form-control" value="09:00" data-day="sabado" data-field="inicio" required>
+            </div>
+            <div class="form-group">
+              <label for="franja-sabado-fin" class="form-label">Hora fin</label>
+              <input type="time" id="franja-sabado-fin" name="sabadoFin" class="form-control" value="13:00" data-day="sabado" data-field="fin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="franja-sabado-programa" class="form-label">Programa</label>
+            <select id="franja-sabado-programa" name="sabadoPrograma" class="form-control" data-day="sabado" data-field="programa" data-catalog="programas" required>
+              <option value="Despertar Feliz">Despertar Feliz</option>
+              <option value="Riendo con Pepito">Riendo con Pepito</option>
+              <option value="Tardes de Onda">Tardes de Onda</option>
+              <option value="Conexión Juvenil">Conexión Juvenil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="franja-sabado-titular" class="form-label">Locutor principal</label>
+            <select id="franja-sabado-titular" name="sabadoTitular" class="form-control" data-day="sabado" data-field="titular" data-catalog="presentadores" required>
+              <option value="Juanito">Juanito</option>
+              <option value="Pepito">Pepito</option>
+              <option value="Fulanito">Fulanito</option>
+              <option value="Mariana Restrepo">Mariana Restrepo</option>
+            </select>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="btn-fijar-franja-permanente" class="btn btn--primary">
+          Fijar horario de transmisión permanentemente
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Parrilla semanal bloqueada -->
+  <section id="p4-official-schedule" class="official-schedule-panel" data-module="franja-oficial" data-locked="false" aria-labelledby="heading-franja-oficial" hidden>
+    <header class="official-schedule__header">
+      <div>
+        <h3 id="heading-franja-oficial" class="subsection-title">Parrilla Semanal Oficial (Lunes a Sábado)</h3>
+        <p class="form-help">Horario base de referencia de la emisora Onda Viva.</p>
+      </div>
+      <span id="p4-locked-badge" class="badge badge--locked" data-status="editable">
+        Pendiente de fijar
+      </span>
+    </header>
+
+    <div class="table-responsive">
+      <table id="tabla-franja-oficial" class="schedule-table" aria-label="Franja horaria oficial de lunes a sábado">
+        <thead>
+          <tr>
+            <th scope="col">Día</th>
+            <th scope="col">Hora</th>
+            <th scope="col">Presentador</th>
+            <th scope="col">Programa</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-franja-oficial">
+          <tr data-day="lunes">
+            <th scope="row">Lunes</th>
+            <td data-col="horario">07:00 - 12:00</td>
+            <td data-col="programa">Riendo con Pepito</td>
+            <td data-col="titular">Pepito</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+          <tr data-day="martes">
+            <th scope="row">Martes</th>
+            <td data-col="horario">07:00 - 12:00</td>
+            <td data-col="programa">Despertar Feliz</td>
+            <td data-col="titular">Juanito</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+          <tr data-day="miercoles">
+            <th scope="row">Miércoles</th>
+            <td data-col="horario">07:00 - 12:00</td>
+            <td data-col="programa">Riendo con Pepito</td>
+            <td data-col="titular">Pepito</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+          <tr data-day="jueves">
+            <th scope="row">Jueves</th>
+            <td data-col="horario">14:00 - 18:00</td>
+            <td data-col="programa">Tardes de Onda</td>
+            <td data-col="titular">Fulanito</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+          <tr data-day="viernes">
+            <th scope="row">Viernes</th>
+            <td data-col="horario">08:00 - 13:00</td>
+            <td data-col="programa">Conexión Juvenil</td>
+            <td data-col="titular">Mariana Restrepo</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+          <tr data-day="sabado">
+            <th scope="row">Sábado</th>
+            <td data-col="horario">09:00 - 13:00</td>
+            <td data-col="programa">Despertar Feliz</td>
+            <td data-col="titular">Juanito</td>
+            <td data-col="estado">Horario Fijo Oficial</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Notas de fechas especiales -->
+  <section id="p4-special-notes-section" class="special-notes-panel" data-module="notas-especiales" aria-labelledby="heading-notas-especiales">
+    <header class="subsection-header">
+      <h3 id="heading-notas-especiales" class="subsection-title">Notas y Novedades de Fechas Especiales</h3>
+      <p class="form-help">
+        Registra excepciones o cambios de programación para fechas puntuales (por ejemplo, el 24 de diciembre). Estas notas siempre se pueden editar o eliminar.
+      </p>
+    </header>
+
+    <button type="button" id="btn-toggle-special-notes" class="btn btn--secondary btn--add" aria-expanded="false" aria-controls="p4-notes-manager">
+      Añadir nota
+    </button>
+
+    <div id="p4-notes-manager" hidden>
+    <form id="form-nota-especial" class="special-note-form" data-editing-id="" novalidate>
+      <div class="form-grid form-grid--2">
+        <div class="form-group" data-field-group="fechaEspecial">
+          <label for="nota-fecha-especial" class="form-label">Fecha especial <span aria-hidden="true">*</span></label>
+          <input
+            type="date"
+            id="nota-fecha-especial"
+            name="fechaEspecial"
+            class="form-control"
+            value="2026-12-24"
+            required
+          >
+          <span id="nota-fecha-error" class="form-error" role="alert" hidden></span>
+        </div>
+
+        <div class="form-group" data-field-group="tituloEspecial">
+          <label for="nota-titulo-especial" class="form-label">Título o motivo breve <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="nota-titulo-especial"
+            name="tituloEspecial"
+            class="form-control"
+            placeholder="Ej. Programación especial de Navidad"
+            required
+          >
+          <span id="nota-titulo-error" class="form-error" role="alert" hidden></span>
+        </div>
+      </div>
+
+      <div class="form-group form-group--full" data-field-group="detalleEspecial">
+        <label for="nota-detalle-especial" class="form-label">Detalle de la nota <span aria-hidden="true">*</span></label>
+        <textarea
+          id="nota-detalle-especial"
+          name="detalleEspecial"
+          class="form-control"
+          rows="3"
+          placeholder="Ej. El 24 de diciembre por ser una fecha especial se cambiará la programación habitual."
+          required
+        ></textarea>
+        <span id="nota-detalle-error" class="form-error" role="alert" hidden></span>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="btn-cancelar-edicion-nota" class="btn btn--secondary" hidden>
+          Cancelar edición
+        </button>
+        <button type="submit" id="btn-guardar-nota-especial" class="btn btn--primary">
+          Guardar nota especial
+        </button>
+      </div>
+    </form>
+
+    <!-- Lista de notas especiales registradas -->
+    <div class="special-notes-list-wrapper">
+      <h4 class="special-notes-list__title">Notas especiales registradas (<span id="p4-notas-count">1</span>)</h4>
+
+      <div id="p4-notas-list" class="special-notes-grid" data-list-container="notas-especiales">
+        <article class="special-note-card" data-note-id="nota-def-24dic" data-note-date="2026-12-24">
+          <header class="special-note-card__header">
+            <span class="special-note-card__date" data-field="fecha">2026-12-24</span>
+            <h5 class="special-note-card__title" data-field="titulo">Programación especial de Navidad</h5>
+          </header>
+          <p class="special-note-card__body" data-field="detalle">
+            El 24 de diciembre por ser una fecha especial se cambiará la programación habitual.
+          </p>
+          <footer class="special-note-card__actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-action="edit-note" data-note-id="nota-def-24dic">
+              Editar nota
+            </button>
+            <button type="button" class="btn btn--danger btn--sm" data-action="delete-note" data-note-id="nota-def-24dic">
+              Eliminar nota
+            </button>
+          </footer>
+        </article>
+      </div>
+
+      <p id="p4-notas-empty" class="empty-state" data-empty-state="notas-especiales" hidden>
+        No hay notas de fechas especiales registradas.
+      </p>
+
+      <template id="template-special-note-card">
+        <article class="special-note-card" data-note-id="" data-note-date="">
+          <header class="special-note-card__header">
+            <span class="special-note-card__date" data-field="fecha"></span>
+            <h5 class="special-note-card__title" data-field="titulo"></h5>
+          </header>
+          <p class="special-note-card__body" data-field="detalle"></p>
+          <footer class="special-note-card__actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-action="edit-note">
+              Editar nota
+            </button>
+            <button type="button" class="btn btn--danger btn--sm" data-action="delete-note">
+              Eliminar nota
+            </button>
+          </footer>
+        </article>
+      </template>
+    </div>
+    </div>
+  </section>
+</section>
+    <!-- Parte 5: Estadisticas y reportes -->
+    <section id="seccion-estadisticas" class="app-section" data-section="estadisticas-reportes" aria-labelledby="heading-estadisticas" hidden>
+      <header class="section-header">
+        <h2 id="heading-estadisticas" class="section-title">Estadísticas y Reportes</h2>
+        <p class="section-subtitle">
+          Consulta información general y detalles de reemplazos para un día, semana, mes o año.
+        </p>
+      </header>
+
+      <!-- Controles de periodo e informes -->
+      <div class="stats-toolbar" data-module="controles-reporte">
+        <div class="stats-filters">
+          <div class="form-group">
+            <label for="stats-period-type" class="form-label">Periodo a consultar</label>
+            <select id="stats-period-type" class="form-control" data-filter="tipo-periodo">
+              <option value="" selected>Selecciona día, mes o año</option>
+              <option value="dia">Día</option>
+              <option value="semana">Semana</option>
+              <option value="mes">Mes</option>
+              <option value="anio">Año</option>
+            </select>
+          </div>
+
+          <div class="form-group" data-period-control="dia" hidden>
+            <label for="stats-fecha" class="form-label">Fecha</label>
+            <input type="date" id="stats-fecha" class="form-control" data-filter="fecha">
+          </div>
+
+          <div class="form-group" data-period-control="semana" hidden>
+            <label for="stats-semana" class="form-label">Semana</label>
+            <input type="week" id="stats-semana" class="form-control" data-filter="semana">
+          </div>
+
+          <div class="form-group" data-period-control="mes" hidden>
+            <label for="stats-mes" class="form-label">Mes</label>
+            <input type="month" id="stats-mes" class="form-control" data-filter="mes">
+          </div>
+
+          <div class="form-group" data-period-control="anio" hidden>
+            <label for="stats-anio" class="form-label">Año</label>
+            <input
+              type="number"
+              id="stats-anio"
+              name="statsAnio"
+              class="form-control"
+              min="1900"
+              max="9999"
+              data-filter="anio"
+            >
+          </div>
+
+          <div class="form-group" data-period-channel hidden>
+            <label for="stats-canal" class="form-label">Canal</label>
+            <select id="stats-canal" class="form-control" data-filter="canal">
+              <option value="">Todos los canales</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-export-actions">
+          <button type="button" id="btn-imprimir-estadisticas" class="btn btn--secondary" hidden>
+            Imprimir
+          </button>
+          <button type="button" id="btn-exportar-estadisticas-excel" class="btn btn--primary" hidden>
+            Exportar a Excel
+          </button>
+        </div>
+      </div>
+
+      <p id="stats-period-empty" class="empty-state stats-period-empty" role="status">
+        Selecciona un periodo para consultar la información general.
+      </p>
+
+      <section id="stats-summary" class="stats-summary" data-module="resumen-general" aria-labelledby="heading-informacion-general" hidden>
+        <h3 id="heading-informacion-general" class="subsection-title">Información general</h3>
+
+        <div class="summary-cards-grid">
+          <article class="summary-card" data-metric="total-relevos">
+            <span class="summary-card__label">Total de reemplazos del periodo</span>
+            <strong id="kpi-total-relevos" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Registros en el periodo</span>
+          </article>
+
+          <article class="summary-card summary-card--alert" data-metric="programas-pendientes">
+            <span class="summary-card__label">Programas pendientes o sin cubrir</span>
+            <strong id="kpi-programas-pendientes" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Pendientes, sin cubrir o no emitidos</span>
+          </article>
+
+          <article class="summary-card" data-metric="horas-totales">
+            <span class="summary-card__label">Horas totales cubiertas</span>
+            <strong id="kpi-horas-totales" class="summary-card__value">0.0h</strong>
+            <span class="summary-card__meta">Tiempo cubierto en aire</span>
+          </article>
+
+          <article class="summary-card" data-metric="relevos-cubiertos">
+            <span class="summary-card__label">Reemplazos cubiertos</span>
+            <strong id="kpi-relevos-cubiertos" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Asignaciones resueltas</span>
+          </article>
+        </div>
+
+      </section>
+
+      <button
+        type="button"
+        id="btn-p5-analytics"
+        class="btn btn--primary progressive-toggle"
+        aria-expanded="false"
+        aria-controls="p5-analytics"
+        hidden
+      >Más información</button>
+
+      <!-- Alternador tabla y barras horizontales -->
+      <section id="p5-analytics" class="stats-analytics" data-module="analitica-comparativa" aria-labelledby="heading-analitica" hidden>
+        <header class="stats-analytics__header">
+          <h3 id="heading-analitica" class="subsection-title">Indicadores por presentador y semana</h3>
+          <div class="view-switcher" role="group" aria-label="Tipo de visualización estadística">
+            <select id="stats-view-select" class="form-control form-control--sm" aria-label="Tipo de vista">
+              <option value="table">Tabla</option>
+              <option value="barras">Gráfica: Barras</option>
+              <option value="barras-horizontales">Gráfica: Barras horizontales</option>
+              <option value="pastel">Gráfica: Pastel</option>
+              <option value="lineas" selected>Gráfica: Líneas</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="pending-programs-box" data-module="programas-pendientes">
+          <h4 class="pending-programs-box__title">Programas pendientes o sin cubrir</h4>
+          <ul id="lista-programas-pendientes" class="pending-programs-list"></ul>
+          <p id="mensaje-sin-pendientes" class="empty-state" hidden>
+            No hay programas pendientes o sin cubrir en el periodo seleccionado.
+          </p>
+        </div>
+
+        <!-- Horas cubiertas por presentador -->
+        <article class="metric-block" data-metric-block="horas-presentador" aria-labelledby="metric-horas-title">
+          <header class="metric-block__header">
+            <h4 id="metric-horas-title" class="metric-block__title">Horas cubiertas por presentador</h4>
+          </header>
+
+          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
+            <div class="table-responsive">
+              <table id="tabla-horas-presentador" class="stats-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Presentador</th>
+                    <th scope="col">Reemplazos cubiertos</th>
+                    <th scope="col">Horas cubiertas</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-horas-presentador">
+                  <tr data-presenter="Pepito">
+                    <th scope="row">Pepito</th>
+                    <td data-col="relevos">2</td>
+                    <td data-col="horas">5.0h</td>
+                  </tr>
+                  <tr data-presenter="Juanito">
+                    <th scope="row">Juanito</th>
+                    <td data-col="relevos">1</td>
+                    <td data-col="horas">3.0h</td>
+                  </tr>
+                  <tr data-presenter="Fulanito">
+                    <th scope="row">Fulanito</th>
+                    <td data-col="relevos">1</td>
+                    <td data-col="horas">2.0h</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
+            <div id="chart-horas-presentador" class="hbar-chart" data-chart="horas-presentador" role="img" aria-label="Gráfica de barras horizontales de horas cubiertas por presentador">
+              <div class="hbar-row" data-value="5">
+                <span class="hbar-row__label">Pepito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 100%;"></div>
+                </div>
+                <span class="hbar-row__value">5.0h</span>
+              </div>
+              <div class="hbar-row" data-value="3">
+                <span class="hbar-row__label">Juanito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 60%;"></div>
+                </div>
+                <span class="hbar-row__value">3.0h</span>
+              </div>
+              <div class="hbar-row" data-value="2">
+                <span class="hbar-row__label">Fulanito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 40%;"></div>
+                </div>
+                <span class="hbar-row__value">2.0h</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Relevos por semana -->
+        <article id="metric-block-relevos-semana" class="metric-block" data-metric-block="relevos-semana" aria-labelledby="metric-semana-title">
+          <header class="metric-block__header">
+            <h4 id="metric-semana-title" class="metric-block__title">Reemplazos por semana</h4>
+          </header>
+
+          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
+            <div class="table-responsive">
+              <table id="tabla-relevos-semana" class="stats-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Semana</th>
+                    <th scope="col">Rango</th>
+                    <th scope="col">Total reemplazos</th>
+                    <th scope="col">Horas</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-relevos-semana">
+                  <tr data-week="1">
+                    <th scope="row">Semana 1</th>
+                    <td data-col="rango">Días 1 al 7</td>
+                    <td data-col="total">1</td>
+                    <td data-col="horas">3.0h</td>
+                  </tr>
+                  <tr data-week="2">
+                    <th scope="row">Semana 2</th>
+                    <td data-col="rango">Días 8 al 14</td>
+                    <td data-col="total">0</td>
+                    <td data-col="horas">0.0h</td>
+                  </tr>
+                  <tr data-week="3">
+                    <th scope="row">Semana 3</th>
+                    <td data-col="rango">Días 15 al 21</td>
+                    <td data-col="total">2</td>
+                    <td data-col="horas">4.5h</td>
+                  </tr>
+                  <tr data-week="4">
+                    <th scope="row">Semana 4</th>
+                    <td data-col="rango">Días 22 al 28</td>
+                    <td data-col="total">1</td>
+                    <td data-col="horas">2.5h</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
+            <div id="chart-relevos-semana" class="hbar-chart" data-chart="relevos-semana" role="img" aria-label="Gráfica de barras horizontales de relevos por semana">
+              <div class="hbar-row" data-value="1">
+                <span class="hbar-row__label">Semana 1</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 50%;"></div>
+                </div>
+                <span class="hbar-row__value">1 reemplazo</span>
+              </div>
+              <div class="hbar-row" data-value="0">
+                <span class="hbar-row__label">Semana 2</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 0%;"></div>
+                </div>
+                <span class="hbar-row__value">0 reemplazos</span>
+              </div>
+              <div class="hbar-row" data-value="2">
+                <span class="hbar-row__label">Semana 3</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 100%;"></div>
+                </div>
+                <span class="hbar-row__value">2 reemplazos</span>
+              </div>
+              <div class="hbar-row" data-value="1">
+                <span class="hbar-row__label">Semana 4</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 50%;"></div>
+                </div>
+                <span class="hbar-row__value">1 reemplazo</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Saldo de equidad -->
+        <article id="metric-block-saldo-equidad" class="metric-block" data-metric-block="saldo-equidad" aria-labelledby="metric-equidad-title">
+          <header class="metric-block__header">
+            <h4 id="metric-equidad-title" class="metric-block__title">Saldo de equidad (cubiertos vs. veces relevado)</h4>
+          </header>
+
+          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
+            <div class="table-responsive">
+              <table id="tabla-saldo-equidad" class="stats-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Presentador</th>
+                    <th scope="col">Reemplazos cubiertos a otros</th>
+                    <th scope="col">Veces que lo relevaron</th>
+                    <th scope="col">Saldo neto</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-saldo-equidad">
+                  <tr data-presenter="Pepito">
+                    <th scope="row">Pepito</th>
+                    <td data-col="cubiertos">2</td>
+                    <td data-col="relevado">1</td>
+                    <td data-col="saldo">+1</td>
+                  </tr>
+                  <tr data-presenter="Juanito">
+                    <th scope="row">Juanito</th>
+                    <td data-col="cubiertos">1</td>
+                    <td data-col="relevado">2</td>
+                    <td data-col="saldo">-1</td>
+                  </tr>
+                  <tr data-presenter="Fulanito">
+                    <th scope="row">Fulanito</th>
+                    <td data-col="cubiertos">1</td>
+                    <td data-col="relevado">1</td>
+                    <td data-col="saldo">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
+            <div id="chart-saldo-equidad" class="hbar-chart" data-chart="saldo-equidad" role="img" aria-label="Gráfica de barras horizontales del saldo de equidad por presentador">
+              <div class="hbar-row" data-value="1">
+                <span class="hbar-row__label">Pepito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 75%;"></div>
+                </div>
+                <span class="hbar-row__value">+1</span>
+              </div>
+              <div class="hbar-row" data-value="-1">
+                <span class="hbar-row__label">Juanito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 25%;"></div>
+                </div>
+                <span class="hbar-row__value">-1</span>
+              </div>
+              <div class="hbar-row" data-value="0">
+                <span class="hbar-row__label">Fulanito</span>
+                <div class="hbar-row__track">
+                  <div class="hbar-row__fill" style="width: 50%;"></div>
+                </div>
+                <span class="hbar-row__value">0</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+    </section>
+
+  <!-- Parte 6: Administración de Datos -->
+  <section id="seccion-administracion" class="app-section" aria-labelledby="heading-administracion" hidden>
+    <header class="section-header">
+      <h2 id="heading-administracion" class="section-title">Respaldo y datos</h2>
+      <p class="section-subtitle">
+        Gestiona el almacenamiento de los reemplazos y la sección Eliminados.
+      </p>
+    </header>
+
+    <!-- Módulo: Borrar almacenamiento -->
+    <section class="admin-module" aria-labelledby="admin-borrar-title">
+      <header class="subsection-header">
+        <h3 id="admin-borrar-title" class="subsection-title">Borrar almacenamiento</h3>
+      </header>
+      <div class="admin-borrar">
+        <div class="admin-borrar__todo">
+          <p class="form-help">Elimina todos los datos operativos (reemplazos, años, presentadores, programas, canales y horario de transmisión). No borra tu perfil ni Eliminados.</p>
+          <button type="button" id="btn-admin-eliminar-todo" class="btn btn--danger">Eliminar TODO</button>
+        </div>
+        <div class="admin-borrar__solo">
+          <div class="form-group">
+            <label for="admin-tipo-borrado" class="form-label">Tipo de borrado</label>
+            <select id="admin-tipo-borrado" class="form-control">
+              <option value="anio">Almacenamiento del año</option>
+              <option value="presentadores">Presentadores</option>
+              <option value="programas">Programas</option>
+              <option value="franja">Horario de transmisión</option>
+              <option value="config">Configuración inicial</option>
+            </select>
+          </div>
+          <div class="form-group" id="admin-borrado-detalle"></div>
+          <button type="button" id="btn-admin-borrar-seleccion" class="btn btn--outline">Borrar selección</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulo: Papelera -->
+    <section class="admin-module" aria-labelledby="admin-papelera-title">
+      <header class="subsection-header admin-papelera__header">
+        <h3 id="admin-papelera-title" class="subsection-title">Eliminados</h3>
+        <button type="button" id="btn-vaciar-papelera" class="btn btn--danger btn--sm">Borrar Eliminados</button>
+      </header>
+      <div class="admin-papelera__buscador">
+        <input type="search" id="papelera-buscar" class="form-control" placeholder="Buscar en Eliminados..." aria-label="Buscar en la papelera">
+      </div>
+      <div id="papelera-lista" class="papelera-lista"></div>
+   </section>
+</section>
+  <!-- Boton borrado total -->
+  <div id="delete-all-panel" class="delete-all-panel" hidden>
+    <button type="button" id="btn-delete-all" class="btn btn--danger">
+      Eliminar toda la información
+    </button>
+    <button type="button" id="btn-close-delete-all" class="btn btn--secondary btn--sm" aria-label="Ocultar borrado">
+      Cerrar
+    </button>
+  </div>
+  <div id="delete-all-feedback" class="delete-all-feedback" role="status" aria-live="polite" hidden>
+    Toda la información fue eliminada.
+  </div>
+
+  <!-- Notificación flotante de éxito -->
+  <div id="toast-guardado" class="toast" role="status" aria-live="polite" hidden>
+    <div class="toast__icon">✔</div>
+    <div class="toast__mensaje">Información guardada con éxito</div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="app.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-section-target]') : null;
+        if (btn && typeof seleccionarSeccion === 'function') {
+          seleccionarSeccion(btn.getAttribute('data-section-target'));
+        }
+      });
+    });
+  </script>
 </body>
 </html>
