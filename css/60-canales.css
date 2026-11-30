@@ -1,0 +1,579 @@
+/* [MODULO 60] CANALES Y HORARIOS: canales, franja, detalle canal, clickeables */
+/* ---------- Parte 4: Canales y Franja ---------- */
+#seccion-franja-horaria.app-section {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-negro);
+  border-radius: var(--radio-lg);
+  padding: 24px;
+  box-shadow: none;
+}
+
+.schedule-config-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: var(--radio);
+  background-color: var(--color-superficie-suave);
+  border: 1.5px solid var(--color-borde-suave);
+}
+
+.fixed-schedule-form { display: flex; flex-direction: column; gap: 18px; }
+
+.fixed-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.day-slot-card {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-rojo);
+  border-radius: var(--radio);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--transicion-base);
+}
+
+.day-slot-card__title {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-borde-suave);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.day-slot-card:hover {
+  border-color: var(--color-negro);
+  box-shadow: none;
+}
+
+.official-schedule-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: var(--radio);
+  background-color: var(--color-superficie-panel);
+  border: 1px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-verde-medio);
+  box-shadow: none;
+}
+
+.official-schedule__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--color-borde-suave);
+}
+
+.schedule-table,
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+}
+
+.schedule-table thead th,
+.stats-table thead th {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--color-verde-medio);
+  white-space: nowrap;
+}
+
+.schedule-table tbody th,
+.schedule-table tbody td,
+.stats-table tbody th,
+.stats-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--color-borde-suave);
+  transition: var(--transicion-base);
+}
+
+.schedule-table tbody th,
+.stats-table tbody th { font-weight: 800; color: var(--color-negro); }
+
+.schedule-table tbody tr:last-child th,
+.schedule-table tbody tr:last-child td,
+.stats-table tbody tr:last-child th,
+.stats-table tbody tr:last-child td { border-bottom: none; }
+
+.schedule-table tbody tr:hover td,
+.schedule-table tbody tr:hover th,
+.stats-table tbody tr:hover td,
+.stats-table tbody tr:hover th {
+  background-color: var(--color-superficie-suave);
+}
+
+.canales-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.channel-card {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: none;
+  transition: var(--transicion-base);
+}
+
+.channel-card--add {
+  width: 100%;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-negro);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  border-style: dashed;
+  background-color: var(--color-superficie-suave);
+  border-radius: var(--radio);
+}
+
+.channel-card__add-icon {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.channel-card:hover,
+.channel-card:focus-within {
+  border-color: var(--color-negro);
+  background: var(--color-superficie-suave);
+  box-shadow: none;
+}
+
+.channel-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.channel-card__name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.channel-card__desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--color-texto-muted);
+}
+
+.channel-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.canal-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radio);
+  background-color: var(--color-superficie-suave);
+  border: 1px solid var(--color-borde-suave);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-negro);
+}
+
+.canal-meta__chip span { color: var(--color-negro); }
+
+.franja-grid-container {
+  position: relative;
+  margin-top: 10px;
+  max-width: 100%;
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  overflow-x: auto;
+  background-color: var(--color-blanco);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde-control) transparent;
+}
+
+.franja-grid-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.franja-grid-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.franja-grid-container::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde-control);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.franja-grid-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-rojo);
+}
+
+.franja-table {
+  width: 100%;
+  min-width: 1000px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  color: var(--color-negro);
+}
+
+.franja-table thead th {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  font-weight: 700;
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 2px solid var(--color-verde-medio);
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+    word-break: normal;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-width: 100px;
+}
+
+.franja-table thead th:first-child,
+.franja-table tbody th {
+  width: 290px;
+  min-width: 290px;
+}
+
+.franja-table tbody th {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  font-weight: 700;
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde-suave);
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+    word-break: normal;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  box-shadow: 2px 0 4px -2px rgba(var(--color-sombra-rgb), 0.25);
+}
+
+.franja-table td {
+  border: 1px solid var(--color-borde-suave);
+  padding: 8px 6px;
+  min-height: 44px;
+  text-align: center;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+    word-break: normal;
+  min-width: 100px;
+}
+
+.franja-table td[contenteditable]:focus {
+  background-color: var(--color-superficie-suave);
+  outline: 2px solid var(--color-borde-enfoque);
+  outline-offset: -2px;
+}
+
+.franja-table tr:hover td:not(.is-blocked) {
+  background-color: var(--color-superficie-suave);
+}
+
+.autocomplete-list {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  background-color: var(--color-blanco);
+  box-shadow: none;
+  font-size: 0.88rem;
+  max-height: 220px;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  display: none;
+}
+
+.autocomplete-list__item {
+  display: block;
+  padding: 7px 10px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-negro);
+  font: inherit;
+}
+
+.autocomplete-list__item:hover,
+.autocomplete-list__item.is-active {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+}
+
+.week-selector { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.week-selector__btn {
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-borde-suave);
+  background: var(--color-blanco);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+.week-selector__btn.is-active {
+  background: var(--color-negro);
+  color: var(--color-blanco);
+}
+
+.p4cf-custom-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  background: var(--color-superficie-suave);
+}
+
+.p4cf-custom-toolbar[hidden] { display: none; }
+.p4cf-custom-toolbar p { margin: 0; }
+
+.p4cf-custom-interval-cell {
+  width: 290px;
+  min-width: 290px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  text-align: center !important;
+}
+
+.p4cf-custom-time {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 4px;
+  font-size: 0.84rem;
+}
+
+.p4cf-custom-remove {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  background: var(--color-alerta);
+  color: var(--color-blanco);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.p4cf-custom-remove:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.p4cf-grid-empty {
+  padding: 24px !important;
+  color: var(--color-texto-muted);
+  text-align: center;
+}
+
+.franja-table td.is-custom-interval-invalid {
+  background: var(--color-alerta-suave);
+  cursor: not-allowed;
+}
+
+/* ---------- Parte 4: Horario semanal fijo ---------- */
+
+.p4cf-detalle-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+  align-items: center;
+}
+
+.p4cf-detalle-header-actions .btn {
+  min-width: 140px;
+}
+
+.channel-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.search-form__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.form-actions .btn {
+  min-height: 42px;
+  min-width: 124px;
+}
+
+.relevo-card__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.relevo-card__actions .btn {
+  min-width: 100px;
+}
+
+.btn--fijar-horario {
+  background-color: var(--color-negro);
+  color: var(--color-blanco);
+  border: 1px solid var(--color-negro);
+}
+.btn--fijar-horario:hover {
+  background-color: #1A1A1A;
+}
+
+.badge--horario-fijo {
+  background: var(--color-negro);
+  color: var(--color-blanco);
+  border: 1.5px solid var(--color-borde-control);
+}
+
+/* Celda horario bloqueada */
+.franja-table.is-locked td:not(.is-blocked):not(.is-out-of-schedule) {
+  background-color: var(--color-superficie-suave);
+  cursor: not-allowed;
+  user-select: none;
+}
+.franja-table.is-locked tr:hover td:not(.is-blocked):not(.is-out-of-schedule) {
+  background-color: var(--color-superficie-suave);
+}
+
+/* Celdas fuera de horario (fin de semana) */
+.franja-table td.is-blocked {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-texto-muted);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.franja-table td.is-out-of-schedule {
+  background-color: var(--color-alerta-suave);
+  color: var(--color-alerta);
+  cursor: not-allowed;
+  user-select: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.franja-table tr:hover td.is-out-of-schedule {
+  background-color: var(--color-alerta-suave);
+}
+
+/* ---------- Parte 4: Seccion detalle de canal ---------- */
+
+#seccion-canal-detalle.app-section {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  padding: 24px;
+  box-shadow: none;
+}
+
+#seccion-canal-detalle.app-section .subsection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+#seccion-canal-detalle.app-section .subsection-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+#seccion-canal-detalle.app-section .canal-meta {
+  margin-bottom: 16px;
+}
+
+#seccion-canal-detalle.app-section .franja-grid-container {
+  margin-top: 0;
+}
+
+/* ---------- Parte 4: Canales clickeables ---------- */
+
+.channel-card {
+  cursor: pointer;
+}
+
+.channel-card:hover,
+.channel-card:focus-within {
+  border-color: var(--color-negro);
+  box-shadow: none;
+}
+
+.channel-card__actions .btn {
+  flex: 1;
+  min-width: 0;
+}
+
