@@ -1,0 +1,356 @@
+/* [MODULO 10] COMPONENTES: botones, navbar, mas opciones, modo configuracion */
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  min-height: 42px;
+  border-radius: var(--radio);
+  border: 2px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transicion-base);
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.btn--sm {
+  padding: 6px 12px;
+  min-height: 34px;
+  font-size: 0.84rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--primary {
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+  border-color: var(--color-rojo);
+}
+
+.btn--primary:hover {
+  background: #E04040;
+  border-color: #E04040;
+  color: var(--color-blanco);
+}
+
+.btn--secondary {
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  border-color: var(--color-borde-control);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-superficie-suave);
+  border-color: var(--color-borde-suave);
+  color: var(--color-negro);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--color-rojo);
+  border-color: var(--color-rojo);
+}
+
+.btn--outline:hover {
+  background-color: rgba(255, 85, 85, 0.10);
+  color: var(--color-rojo);
+}
+
+.btn--danger {
+  background-color: var(--color-rojo);
+  color: var(--color-blanco);
+  border-color: var(--color-rojo);
+}
+
+.btn--danger:hover {
+  background-color: #E04040;
+  border-color: #E04040;
+  color: var(--color-blanco);
+}
+
+.btn--success {
+  background-color: var(--color-verde-medio);
+  color: var(--color-negro);
+  border-color: var(--color-verde-medio);
+}
+
+.btn--success:hover {
+  background-color: #8fc772;
+  border-color: #8fc772;
+  color: var(--color-negro);
+}
+
+.btn--text {
+  background: transparent;
+  color: var(--color-negro);
+  border-color: transparent;
+  padding: 6px 10px;
+}
+
+.btn--text:hover {
+  background-color: rgba(255, 85, 85, 0.08);
+  text-decoration: underline;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radio);
+  border: 1px solid var(--color-borde-suave);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.btn-icon:hover {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  border-color: var(--color-borde-control);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radio-sm);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+}
+
+.badge--default {
+  background: var(--color-negro);
+  color: var(--color-blanco);
+  border: 1px solid var(--color-borde-control);
+}
+
+.badge--locked {
+  background: var(--color-negro);
+  color: var(--color-blanco);
+  border: 1.5px solid var(--color-durazno);
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-blanco);
+  color: var(--color-negro);
+  border-bottom: 3px solid var(--color-verde-medio);
+  box-shadow: none;
+}
+
+.navbar__container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 18px) clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+.navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--color-negro);
+  transition: var(--transicion-base);
+}
+
+.navbar__brand:hover {
+  opacity: 0.9;
+}
+
+.navbar__logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radio);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid var(--color-superficie-suave);
+}
+
+.navbar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radio);
+}
+
+.navbar__title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar__station {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-rojo);
+}
+
+.navbar__app-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.navbar__toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--color-borde-suave);
+  background-color: transparent;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transicion-base);
+}
+
+.navbar__hamburger,
+.navbar__hamburger::before,
+.navbar__hamburger::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: var(--color-negro);
+  border-radius: 2px;
+  transition: var(--transicion-base);
+  position: relative;
+}
+
+.navbar__hamburger::before,
+.navbar__hamburger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.navbar__hamburger::before { top: -6px; }
+.navbar__hamburger::after { top: 6px; }
+
+.navbar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar__item { display: flex; }
+
+.navbar__link {
+  background: transparent;
+  color: var(--color-negro);
+  border: 1.5px solid transparent;
+  border-radius: var(--radio);
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transicion-base);
+  white-space: nowrap;
+}
+
+.navbar__link:hover {
+  background-color: var(--color-superficie-suave);
+  border-color: var(--color-borde-control);
+}
+
+.navbar__link.is-active {
+  background: var(--color-negro);
+  border-color: var(--color-negro);
+  color: var(--color-blanco);
+}
+
+.navbar__link.is-active:hover {
+  background: var(--color-rojo);
+  border-color: var(--color-rojo);
+  color: var(--color-blanco);
+}
+
+
+/* ---------- Mas opciones ---------- */
+.navbar__item--more {
+  position: relative;
+}
+
+.navbar__more-toggle::after {
+  content: "▾";
+  margin-left: 6px;
+  font-size: 0.7em;
+}
+
+.navbar__more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--color-blanco);
+  border: 1.5px solid var(--color-borde-control);
+  border-radius: var(--radio);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  z-index: 60;
+}
+
+.navbar__more-menu[hidden] {
+  display: none;
+}
+
+.navbar__more-link {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+
+/* ---------- Modo de configuracion ---------- */
+.config-mode {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.config-mode-btn.is-active {
+  background: var(--color-negro);
+  border-color: var(--color-negro);
+  color: var(--color-blanco);
+}
+
+

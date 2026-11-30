@@ -1,0 +1,187 @@
+/* [MODULO 30] SECCIONES: contenedor principal, bienvenida (Inicio) */
+/* ---------- Contenedor principal y secciones ---------- */
+.main-content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 64px;
+}
+
+.app-section {
+  display: none;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.app-section.is-active { display: block; }
+
+.app-section:not(.welcome-section) {
+  max-width: 1344px;
+  margin-block: 0 28px;
+}
+
+.section-header {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--color-borde-suave);
+}
+
+.relevo-creation__header {
+  margin-bottom: 24px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0));
+  border: 1px solid var(--color-borde-suave);
+}
+
+.relevo-creation__heading {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-negro);
+  letter-spacing: -0.02em;
+}
+
+.relevo-creation__intro {
+  margin: 0;
+  max-width: 720px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--color-texto-muted);
+}
+
+.section-title {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.section-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-texto-muted);
+}
+
+.section-notice {
+  display: inline-block;
+  max-width: 900px;
+  margin: 12px auto 0;
+  padding: 4px 8px;
+  background: transparent;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.subsection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.subsection-title {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+/* ---------- Bienvenida ---------- */
+.welcome-section {
+  min-height: min(660px, calc(100vh - 110px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  margin: 20px 0;
+  padding: clamp(28px, 5vw, 64px);
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie-panel);
+  box-shadow: none;
+}
+
+.app-section.welcome-section.is-active { display: grid; }
+
+.welcome-section__content { max-width: 600px; }
+
+.welcome-section__eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--color-rojo);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.welcome-section__title {
+  margin: 0;
+  font-size: clamp(2.35rem, 5vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  color: var(--color-negro);
+}
+
+.welcome-section__brand {
+  position: relative;
+  display: inline-block;
+  color: var(--color-rojo);
+  white-space: nowrap;
+}
+
+.welcome-section__brand::after {
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  width: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-rojo);
+  content: "";
+  transition: width 0.35s ease;
+}
+
+.welcome-section__brand:hover::after {
+  width: 100%;
+}
+
+.welcome-section__description {
+  max-width: 48ch;
+  margin: 26px 0;
+  color: var(--color-texto-muted);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+}
+
+.welcome-section__action {
+  min-height: 48px;
+  padding-inline: 24px;
+}
+
+.welcome-section__visual {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  box-shadow: none;
+  transform: rotate(1.5deg);
+}
+
+.welcome-section__visual img {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radio-md);
+  object-fit: contain;
+  object-position: center;
+}
+

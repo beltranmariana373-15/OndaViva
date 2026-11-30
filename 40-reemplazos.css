@@ -1,0 +1,688 @@
+/* [MODULO 40] REEMPLAZOS: busqueda, jerarquia, weekly, detalle dia/ano, tarjetas */
+/* ---------- Bºsqueda ---------- */
+.search-panel {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-negro);
+  border-radius: var(--radio-lg);
+  padding: 20px;
+  margin-bottom: 28px;
+  box-shadow: none;
+}
+
+.search-panel__header { margin-bottom: 14px; }
+
+.search-panel__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-negro);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-panel__title:hover {
+  color: var(--color-rojo);
+}
+
+.search-panel__title h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.search-panel__subtitle {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--color-texto-muted);
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-form__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mode-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--color-borde-suave);
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.mode-option:hover {
+  border-color: var(--color-rojo);
+  background-color: rgba(255, 85, 85, 0.08);
+}
+
+.mode-option input[type="radio"] { accent-color: var(--color-rojo); }
+
+.search-form__group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.search-form__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-results {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--color-borde-suave);
+}
+
+.search-results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.search-results__header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-negro);
+}
+
+.search-results__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-group {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-group--tight {
+  gap: 8px;
+}
+
+/* ---------- Jerarquía (años, meses, días) ---------- */
+#hierarchy-header {
+  margin-bottom: 20px;
+}
+
+#hierarchy-header .hierarchy-section__title {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+#hierarchy-header .form-help {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  color: var(--color-texto-muted);
+}
+
+#hierarchy-header .hierarchy-section__subtitle {
+  margin: 0;
+  color: var(--color-texto-muted);
+  font-size: 0.95rem;
+}
+
+.hierarchy-section {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  padding: 22px;
+  box-shadow: none;
+}
+
+.hierarchy-section__header { margin-bottom: 14px; }
+
+.hierarchy-section__title {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.hierarchy-section__subtitle {
+  margin: 0;
+  color: var(--color-texto-muted);
+  font-size: 0.95rem;
+}
+
+.breadcrumbs {
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background-color: var(--color-superficie-suave);
+  border-radius: var(--radio);
+  border: 1px solid var(--color-borde-suave);
+}
+
+.breadcrumbs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumbs__item { display: inline-flex; align-items: center; }
+
+.breadcrumbs__item + .breadcrumbs__item::before {
+  content: ">";
+  margin-right: 6px;
+  color: var(--color-rojo);
+  font-weight: 700;
+}
+
+.breadcrumbs__link {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  border-radius: var(--radio-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-negro);
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.breadcrumbs__link.is-current {
+  background-color: var(--color-negro);
+  color: var(--color-blanco);
+  cursor: default;
+}
+
+.years-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.year-card {
+  position: relative;
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  overflow: hidden;
+  min-height: 132px;
+  display: flex;
+  transition: var(--transicion-base);
+}
+
+.year-card__select {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: var(--color-blanco);
+  color: var(--color-negro);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.year-card__number {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.year-card__meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-texto-muted);
+}
+
+.year-card__delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radio-sm);
+  border: 1.5px solid var(--color-blanco);
+  background-color: var(--color-alerta);
+  color: var(--color-blanco);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: var(--transicion-base);
+}
+
+.year-card:hover .year-card__delete,
+.year-card:focus-within .year-card__delete { opacity: 1; }
+
+.year-card--add {
+  border-style: dashed;
+  border-color: var(--color-rojo);
+  background-color: var(--color-superficie-suave);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-rojo);
+  cursor: pointer;
+  border-radius: var(--radio);
+}
+
+.year-card__plus { font-size: 2rem; font-weight: 800; line-height: 1; }
+.year-card__add-label { font-size: 0.9rem; font-weight: 700; }
+
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.month-card {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-rojo);
+  border-radius: var(--radio);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.month-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.month-card__summary {
+  margin: 0;
+  color: var(--color-texto-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.month-card__open {
+  margin-top: auto;
+  width: 100%;
+}
+
+.mini-calendar__weekdays,
+.mini-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.mini-calendar__weekday {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-texto-muted);
+  padding: 2px 0;
+}
+
+.mini-calendar__cell {
+  font-size: 0.8rem;
+  padding: 5px 2px;
+  border-radius: var(--radio-sm);
+  color: var(--color-negro);
+  transition: var(--transicion-base);
+  cursor: pointer;
+}
+
+.mini-calendar__cell--empty { visibility: hidden; }
+
+.mini-calendar__cell.has-relevo,
+.mini-calendar__cell.is-highlighted,
+.mini-calendar__cell.is-underlined {
+  font-weight: 800;
+  color: var(--color-negro);
+  background-color: rgba(255, 85, 85, 0.15);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rojo);
+  text-underline-offset: 2px;
+}
+
+.mini-calendar__cell:not(.mini-calendar__cell--empty):hover {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+}
+
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.day-card {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: var(--transicion-base);
+}
+
+.day-card.has-relevo {
+  border-color: var(--color-borde-control);
+  background-color: var(--color-superficie-suave);
+}
+
+.day-card__info { display: flex; flex-direction: column; gap: 2px; }
+
+.day-card__weekday {
+  font-size: 0.78rem;
+  text-transform: capitalize;
+  color: var(--color-texto-muted);
+  font-weight: 600;
+}
+
+.day-card__date {
+  font-size: 0.95rem;
+  color: var(--color-negro);
+}
+
+.day-card__count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-negro);
+}
+
+.day-card:hover {
+  border-color: var(--color-negro);
+  box-shadow: none;
+}
+
+/* ---------- Weekly Reliefs Header ---------- */
+.weekly-reliefs__header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--color-borde-suave);
+}
+
+.weekly-reliefs__header .subsection-title {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.weekly-reliefs__header .form-help {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-texto-muted);
+}
+
+.weekly-reliefs__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* ---------- Sección Detalle de Día ---------- */
+#seccion-dia-detalle.app-section {
+  max-width: 1344px;
+  margin-block: 0 28px;
+}
+
+#seccion-dia-detalle .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--color-borde-suave);
+}
+
+.dia-detalle__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dia-detalle__header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--color-negro);
+}
+
+#dia-detalle-content .relevos-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Sección Detalle de Año ---------- */
+#seccion-anio-detalle.app-section {
+  max-width: 1344px;
+  margin-block: 0 28px;
+}
+
+#seccion-anio-detalle .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--color-borde-suave);
+}
+
+#seccion-anio-detalle .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.anio-detalle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* Subrayado en títulos de meses en sección año-detalle */
+#seccion-anio-detalle .month-card__title {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rojo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.mini-calendar__cell.is-future {
+  color: var(--color-verde-medio);
+  font-weight: 700;
+}
+
+.mini-calendar__cell.is-past {
+  color: var(--color-texto-muted);
+  opacity: 0.5;
+}
+
+.mini-calendar__cell[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* ---------- Tarjetas de relevo ---------- */
+.day-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.day-detail__header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--color-negro);
+}
+
+.relevos-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.relevo-card {
+  background-color: var(--color-superficie-panel);
+  border: 1.5px solid var(--color-borde-suave);
+  border-top: 4px solid var(--color-verde-medio);
+  border-radius: var(--radio);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--transicion-base);
+}
+
+.relevo-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.relevo-card__program-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.relevo-card__date {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-negro);
+}
+
+.relevo-card__program {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-negro);
+}
+
+.relevo-card__schedule {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-texto-muted);
+}
+
+.relevo-card__status {
+  padding: 4px 10px;
+  border-radius: var(--radio-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background-color: var(--color-negro);
+  color: var(--color-blanco);
+  white-space: nowrap;
+}
+
+.relevo-card__details {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.relevo-card__detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.relevo-card__detail-item dt {
+  font-weight: 700;
+  color: var(--color-texto-muted);
+  font-size: 0.78rem;
+}
+
+.relevo-card__detail-item dd { margin: 0; color: var(--color-negro); }
+
+.relevo-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.form-control--status {
+  width: auto;
+  min-width: 130px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+
+.relevo-card:hover {
+  border-color: var(--color-negro);
+  box-shadow: none;
+}
+
+.empty-state {
+  margin: 14px 0;
+  padding: 18px;
+  border-radius: var(--radio);
+  background-color: var(--color-superficie-suave);
+  color: var(--color-texto-muted);
+  border: 1px dashed var(--color-borde-suave);
+  text-align: center;
+}
+
