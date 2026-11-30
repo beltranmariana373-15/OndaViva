@@ -4,8 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Reemplazos de la radio — Emisora Digital Juvenil Onda Viva">
-  <title>Reemplazos de la radio | Onda Viva</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Bitácora de Relevos | Onda Viva</title>
+  <!-- CSS modular por seccion (orden de cascada: base -> componentes -> ... -> misc) -->
+  <link rel="stylesheet" href="00-base.css">
+  <link rel="stylesheet" href="10-componentes.css">
+  <link rel="stylesheet" href="20-nucleo-ui.css">
+  <link rel="stylesheet" href="30-secciones.css">
+  <link rel="stylesheet" href="40-reemplazos.css">
+  <link rel="stylesheet" href="50-locutores.css">
+  <link rel="stylesheet" href="60-canales.css">
+  <link rel="stylesheet" href="70-estadisticas.css">
+  <link rel="stylesheet" href="80-misc.css">
+  <link rel="icon" href="favicon.png" type="image/png">
 </head>
 <body>
 
@@ -13,19 +23,19 @@
   <header class="navbar">
     <div class="navbar__container">
       <a href="#" class="navbar__brand">
-        <span class="navbar__logo">OV</span>
+        <span class="navbar__logo"><img src="favicon.png" alt="Logo Onda Viva" loading="eager"></span>
         <span class="navbar__title-group">
           <span class="navbar__station">Onda Viva</span>
-          <span class="navbar__app-name">Reemplazos de la radio</span>
+          <span class="navbar__app-name">Bitácora de Relevos</span>
         </span>
       </a>
       <button type="button" id="btn-menu-toggle" class="navbar__toggle" aria-expanded="false" aria-controls="navbar-menu" aria-label="Abrir menú">
         <span class="navbar__hamburger"></span>
       </button>
       <nav id="navbar-menu" class="navbar__nav" aria-label="Secciones principales">
-        <ul class="navbar__list">
-          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-relevos">Reemplazos</button></li>
-          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-presentadores">Locutores y Programas</button></li>
+         <ul class="navbar__list">
+           <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-relevos">Reemplazos</button></li>
+           <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-presentadores">Locutores y Programas</button></li>
           <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-canales">Canales y Horarios</button></li>
           <li class="navbar__item navbar__item--more">
             <button type="button" id="btn-more-options" class="navbar__link navbar__more-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="more-options-menu">Más opciones</button>
@@ -60,12 +70,23 @@
   <!-- Contenido principal -->
   <main id="main-content" class="main-content">
 
-    <!-- Parte 0: Bienvenida -->
+    <!-- ============================================================
+         MAPA DE SECCIONES (cada bloque pertenece a un modulo JS/CSS):
+           [00] Nucleo compartido  -> navbar, modales, navegacion, historial
+           [Inicio]  seccion-inicio
+           [10] Reemplazos         -> seccion-relevos, seccion-dia-detalle, seccion-anio-detalle, bloque-agregar-relevo
+           [40] Canales y Horarios -> seccion-canales, seccion-canal-detalle, seccion-franja-horaria
+           [20] Locutores y Programas -> seccion-presentadores
+           [30] Estadisticas       -> seccion-estadisticas
+           [50] Respaldo / Mas opciones -> seccion-administracion
+         ============================================================ -->
+
+    <!-- [Inicio] Parte 0: Bienvenida -->
     <section id="seccion-inicio" class="app-section is-active welcome-section" aria-labelledby="heading-inicio">
       <div class="welcome-section__content">
         <span class="welcome-section__eyebrow">Onda Viva · Web Challenge 2026</span>
         <h1 id="heading-inicio" class="welcome-section__title">
-          Bienvenido a los Reemplazos de la radio de
+          Bienvenido a la Bitácora de Relevos de
           <span class="welcome-section__brand">Onda Viva</span>
         </h1>
         <p class="welcome-section__description">
@@ -181,7 +202,10 @@
         <div id="search-results-container" class="search-results" hidden aria-live="polite">
           <header class="search-results__header">
             <h3>Resultados de búsqueda (<span id="search-results-count">0</span>)</h3>
-            <button type="button" id="btn-cerrar-resultados" class="btn btn--text">Cerrar resultados</button>
+            <div class="search-results__actions">
+              <button type="button" id="btn-add-relevo-search" class="btn btn--primary btn--sm" hidden>+ Registrar reemplazo</button>
+              <button type="button" id="btn-cerrar-resultados" class="btn btn--text">Cerrar resultados</button>
+            </div>
           </header>
           <div id="search-results-list" class="relevos-detail-list">
             <!-- Tarjetas detalladas generadas dinámicamente -->
@@ -193,19 +217,22 @@
       <header class="weekly-reliefs__header" id="weekly-reliefs-header">
         <h3 id="heading-weekly-reliefs" class="subsection-title">Reemplazos de esta semana</h3>
         <p class="form-help">El registro semanal corresponde a la fecha actual. Al terminar la semana, esos datos quedan guardados y pueden consultarse desde la barra de búsqueda o en el calendario según el año.</p>
-        <select id="weekly-view-select" class="form-control form-control--sm" aria-label="Tipo de vista del registro semanal">
-          <option value="table">Tabla</option>
-          <option value="barras">Gráfica: Barras</option>
-          <option value="barras-horizontales">Gráfica: Barras horizontales</option>
-          <option value="pastel">Gráfica: Pastel</option>
-          <option value="lineas" selected>Gráfica: Líneas</option>
-        </select>
+        <div class="weekly-reliefs__header-actions">
+          <select id="weekly-view-select" class="form-control form-control--sm" aria-label="Tipo de vista del registro semanal">
+            <option value="table">Tabla</option>
+            <option value="barras-horizontales">Gráfica: Barras horizontales</option>
+            <option value="pastel">Gráfica: Pastel</option>
+            <option value="barras" selected>Gráfica: Barras</option>
+          </select>
+        </div>
       </header>
       <section class="weekly-reliefs" aria-labelledby="heading-weekly-reliefs">
         <p id="weekly-reliefs-range" class="form-help"></p>
         <div id="weekly-reliefs-days" class="weekly-reliefs__days"></div>
         <div id="weekly-reliefs-chart" class="hbar-chart" hidden></div>
-        <p id="weekly-reliefs-empty" class="empty-state" hidden>No hay reemplazos registrados esta semana.</p>
+        <div id="weekly-reliefs-empty" class="empty-state" hidden>
+          <p>No hay reemplazos registrados esta semana.</p>
+        </div>
       </section>
 
       <!-- Navegacion Ano Mes Dia -->
@@ -263,6 +290,7 @@
             <p class="anio-detalle-bienvenida__texto">Aca encontraras los reemplazos del año seleccionado, podrás ver y borrar los reemplazos creados antes de 1 mes de la fecha actual, los registros de reemplazos más recientes se podrán editar (NO PODRAS CREAR NUEVOS REEMPLAZOS ANTES DE 1 MES DE LA FECHA ACTUAL)</p>
             <span id="anio-detalle-title" class="anio-detalle-anyo" aria-hidden="true"></span>
           </div>
+          <button type="button" id="btn-add-relevo-anio-detalle" class="btn btn--primary btn--sm" hidden>+ Registrar reemplazo</button>
         </div>
       </header>
       <div id="anio-detalle-content">
@@ -396,10 +424,13 @@
       <h3 id="p4cf-canal-title" class="subsection-title">Canal</h3>
       <div class="p4cf-detalle-header-actions">
         <!-- Boton horario semanal fijo -->
-        <button type="button" id="p4cf-btn-fijar-horario" class="btn btn--primary btn--fijar-horario">
-          Dejar horario semanal fijo
-        </button>
-        <span id="p4cf-sello-horario-fijo" class="badge badge--horario-fijo" hidden>Horario fijo</span>
+         <button type="button" id="p4cf-btn-fijar-horario" class="btn btn--primary btn--fijar-horario">
+           Dejar horario semanal fijo
+         </button>
+         <button type="button" id="p4cf-btn-generar-aleatorio" class="btn btn--secondary">
+           Rellenar franja horaria aleatoriamente
+         </button>
+         <span id="p4cf-sello-horario-fijo" class="badge badge--horario-fijo" hidden>Horario fijo</span>
       </div>
     </header>
     <div class="canal-meta">
@@ -624,6 +655,33 @@
     </div>
   </dialog>
 
+  <!-- Modal genérico de confirmación (reemplaza window.confirm) -->
+  <dialog id="modal-confirm-generic" class="modal" aria-labelledby="confirm-generic-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="confirm-generic-title">Confirmar acción</h3>
+        <p id="confirm-generic-message"></p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-confirm-generic-cancel" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="btn-confirm-generic-ok" class="btn btn--danger">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal genérico de alerta (reemplaza window.alert) -->
+  <dialog id="modal-alert-generic" class="modal" aria-labelledby="alert-generic-title">
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h3 id="alert-generic-title">Aviso</h3>
+        <p id="alert-generic-message"></p>
+      </header>
+      <div class="modal__actions">
+        <button type="button" id="btn-alert-generic-ok" class="btn btn--primary">Entendido</button>
+      </div>
+    </div>
+  </dialog>
+
 <!-- Parte 2: Agregar relevos -->
     <section id="bloque-agregar-relevo" class="relevo-creation" aria-labelledby="heading-agregar-relevo" hidden>
       <header class="relevo-creation__header">
@@ -638,10 +696,10 @@
         aria-expanded="false"
         aria-controls="modal-agregar-relevo"
         aria-label="Nuevo relevo"
-        title="Nuevo reemplazo"
+        title="Nuevo relevo"
       >
         <span class="btn__plus">+</span>
-        <span class="btn__label">Nuevo reemplazo</span>
+        <span class="btn__label">Nuevo relevo</span>
       </button>
 
       <p id="weekly-reliefs-status" class="form-help" role="status" aria-live="polite" hidden></p>
@@ -697,6 +755,7 @@
                   <select id="relevo-canal" name="canal" class="form-control" required>
                     <option value="">Selecciona un canal</option>
                   </select>
+                  <span id="relevo-canal-error" class="form-error" role="alert" hidden></span>
                 </div>
 
                 <div class="form-group" data-field-group="fecha">
@@ -2150,10 +2209,9 @@
           <div class="view-switcher" role="group" aria-label="Tipo de visualización estadística">
             <select id="stats-view-select" class="form-control form-control--sm" aria-label="Tipo de vista">
               <option value="table">Tabla</option>
-              <option value="barras">Gráfica: Barras</option>
               <option value="barras-horizontales">Gráfica: Barras horizontales</option>
               <option value="pastel">Gráfica: Pastel</option>
-              <option value="lineas" selected>Gráfica: Líneas</option>
+              <option value="barras" selected>Gráfica: Barras</option>
             </select>
           </div>
         </header>
@@ -2450,16 +2508,13 @@
   </div>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="app.js" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      document.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('[data-section-target]') : null;
-        if (btn && typeof seleccionarSeccion === 'function') {
-          seleccionarSeccion(btn.getAttribute('data-section-target'));
-        }
-      });
-    });
-  </script>
+  <!-- JS modular por seccion (orden de carga: nucleo -> reemplazos -> locutores -> estadisticas -> canales -> respaldo -> utilidades) -->
+<script src="/00-nucleo.js" defer></script>
+<script src="10-reemplazos.js" defer></script>
+<script src="20-locutores.js" defer></script>
+<script src="30-estadisticas.js" defer></script>
+<script src="40-canales.js" defer></script>
+<script src="50-respaldo.js" defer></script>
+<script src="90-utilidades.js" defer></script>
 </body>
 </html>
