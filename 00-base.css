@@ -1,0 +1,100 @@
+/* [MODULO 00] BASE: paleta de colores, reset, tipografia */
+/* ============================================================
+   Onda Viva — Bitácora de Relevos
+   Paleta exclusiva: #FF5555, #FF937E, #C1E59F, #A3D78A
+   Fondo claro, negro, blanco, bordes redondeados, sin degradados
+   ============================================================ */
+
+/* ---------- Paleta y variables de diseño ---------- */
+:root {
+  /* Colores exclusivos de la paleta */
+  --color-rojo: #FF5555;
+  --color-durazno: #FF937E;
+  --color-verde-claro: #C1E59F;
+  --color-verde-medio: #A3D78A;
+
+  /* Fondo claro, negro y blanco */
+  --bg-pagina: #FFFFFF;
+  --color-blanco: #FFFFFF;
+  --color-negro: #000000;
+  --color-superficie-suave: #F7F7F7;
+  --color-superficie-panel: #FFFFFF;
+
+  /* Texto y neutros */
+  --color-texto: #000000;
+  --color-texto-cuerpo: #000000;
+  --color-texto-muted: #333333;
+
+  /* Bordes y focos */
+  --color-borde-suave: #E0E0E0;
+  --color-borde-control: #CCCCCC;
+  --color-borde-enfoque: var(--color-verde-medio);
+
+  /* Estados */
+  --color-alerta: var(--color-rojo);
+  --color-alerta-suave: rgba(255, 85, 85, 0.10);
+
+  --color-sombra-rgb: 0, 0, 0;
+
+  --radio: 12px;
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 16px;
+
+  --transicion-base: all 0.22s ease;
+}
+
+/* ---------- Reset y base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-pagina);
+  color: var(--color-texto);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  color: var(--color-negro);
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
