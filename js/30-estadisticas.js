@@ -783,7 +783,15 @@ function inicializarParte5Estadisticas() {
     btn.addEventListener('click', p5ActualizarEstadisticas);
   });
 
-  p5ActualizarControlesPeriodo();
+  // Mes actual por defecto (hora local, sin desfase UTC)
+  const ahora = new Date();
+  const mesActualISO = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+  const tipoEl = document.getElementById('stats-period-type');
+  if (tipoEl && !tipoEl.value) {
+    tipoEl.value = 'mes';
+    if (mesEl) mesEl.value = mesActualISO;
+    p5ActualizarControlesPeriodo();
+  }
   p5ActualizarEstadisticas();
 }
 

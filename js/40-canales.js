@@ -86,7 +86,7 @@ function p4MigrarEsquemaV2(legacy) {
     }));
   }
 
-  const mapaDias = Object.fromEntries(P4_DIAS_NUMERO.map((dia) => [dia.key, dia.numero]));
+  const mapaDias = Object.fromEntries(P4CF_DAYS.map((dia) => [dia.key, dia.numero]));
   const anios = Array.isArray(migrada.anios) && migrada.anios.length > 0
     ? migrada.anios
     : [new Date().getFullYear()];
@@ -189,7 +189,7 @@ function p4CrearFranjaHorario(inicio, fin) {
 }
 
 function p4NombreDia(numero) {
-  return P4_DIAS_NUMERO.find((dia) => dia.numero === numero)?.label || '';
+  return P4CF_DAYS.find((dia) => dia.numero === numero)?.label || '';
 }
 
 function p4DiaNumero(fechaISO) {
