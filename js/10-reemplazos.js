@@ -385,6 +385,12 @@ function sugerirRelevo(relevo) {
 // Inicializar botón volver en sección detalle de día
 function inicializarDiaDetalle() {
   document.getElementById('btn-volver-dia-detalle')?.addEventListener('click', () => {
+    if (!appState.nav.anio && appState.nav.fecha) {
+      appState.nav.anio = Number(String(appState.nav.fecha).slice(0, 4));
+    }
+    if (!appState.nav.mes && appState.nav.fecha) {
+      appState.nav.mes = Number(String(appState.nav.fecha).slice(5, 7));
+    }
     cambiarNivel('year-detail');
   });
 }
@@ -1362,7 +1368,7 @@ function p2GuardarRelevoEnCalendario(datos) {
   const nombreMes = P2_MESES[mesNum - 1] || mesStr;
   return {
     relevo: nuevoRelevo,
-    resumenUbicacion: `Año ${anioNum}, mes de ${nombreMes}, día ${diaNum} (${datos.fecha})`
+    resumenUbicacion: `A�o ${anioNum}, mes de ${nombreMes}, d�a ${diaNum} (${datos.fecha})`
   };
 }
 

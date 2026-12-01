@@ -1194,12 +1194,16 @@ function inicializarControlAnios() {
 
 function renderizarVistaAnios() {
   const grid = document.getElementById('years-grid');
-  const addCard = document.getElementById('btn-add-year-card');
-  if (!grid || !addCard) return;
+  if (!grid) return;
 
-  appState.db.anios = ordenarAniosAsc(appState.db.anios);
-  grid.querySelectorAll('.year-card[data-year]').forEach((el) => el.remove());
+  const aniosDerivados = new Set((appState.db.relevos || [])
+    .map((r) => Number(String(r.fecha || '').slice(0, 4)))
+    .filter((n) => Number.isInteger(n)));
+  aniosDerivados.add(new Date().getFullYear());
+  aniosDerivados.add(new Date().getFullYear() + 1);
+  appState.db.anios = [...aniosDerivados].sort((a, b) => a - b);
 
+  grid.innerHTML = '';
   appState.db.anios.forEach((anio) => {
     const cantidad = appState.db.relevos.filter((r) => r.fecha.startsWith(`${anio}-`)).length;
     const card = document.createElement('article');
@@ -1210,16 +1214,8 @@ function renderizarVistaAnios() {
         <span class="year-card__number">${anio}</span>
         <span class="year-card__meta">${cantidad} reemplazo${cantidad === 1 ? '' : 's'}</span>
       </button>
-      <button
-        type="button"
-        class="year-card__delete"
-        data-action="delete-year"
-        data-year="${anio}"
-        aria-label="Eliminar año ${anio}"
-        title="Eliminar año"
-      >&times;</button>
     `;
-    grid.insertBefore(card, addCard);
+    grid.appendChild(card);
   });
 }
 
@@ -1483,7 +1479,6 @@ function renderizarDetalleDiaNuevaSeccion(fechaISO) {
   header.className = 'dia-detalle__header';
   header.innerHTML = `
     <h3>Reemplazos del ${fechaTexto} (${items.length})</h3>
-    ${puedeAgregar ? `<button type="button" id="btn-add-relevo-dia-detalle" class="btn btn--primary btn--sm">+ Registrar reemplazo en este día</button>` : ''}
   `;
   content.appendChild(header);
 
