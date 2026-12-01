@@ -385,13 +385,8 @@ function sugerirRelevo(relevo) {
 // Inicializar botón volver en sección detalle de día
 function inicializarDiaDetalle() {
   document.getElementById('btn-volver-dia-detalle')?.addEventListener('click', () => {
-    if (!appState.nav.anio && appState.nav.fecha) {
-      appState.nav.anio = Number(String(appState.nav.fecha).slice(0, 4));
-    }
-    if (!appState.nav.mes && appState.nav.fecha) {
-      appState.nav.mes = Number(String(appState.nav.fecha).slice(5, 7));
-    }
-    cambiarNivel('year-detail');
+    seleccionarSeccion('seccion-relevos');
+    cambiarNivel('years');
   });
 }
 
