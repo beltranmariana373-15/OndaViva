@@ -716,8 +716,14 @@ function inicializarSidebar() {
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (window.innerWidth >= 1024 && navbar.classList.contains('is-open')) {
-        cerrarDrawer();
+      if (window.innerWidth >= 1024) {
+        if (navbar.classList.contains('is-open')) {
+          cerrarDrawer();
+        }
+        // Al pasar a escritorio el menu es siempre interactivo: limpiar inert/aria-hidden
+        navbarMenu?.removeAttribute('inert');
+        navbarMenu?.removeAttribute('aria-hidden');
+        backdrop?.removeAttribute('inert');
       }
     }, 100);
   });
@@ -1955,7 +1961,7 @@ function inicializarApp() {
   setTimeout(() => {
     const navbar = document.getElementById('navbar');
     if (navbar && navbar.dataset.navbarBound !== '1') {
-      try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
+      try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar fallback failed:', e); }
     }
   }, 0);
 }
