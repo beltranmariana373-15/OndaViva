@@ -91,15 +91,23 @@
   <!-- Contenido principal -->
   <main id="main-content" class="main-content">
 
-    <!-- [00] Alerta global: relevos pendientes de hoy y mañana (Nivel 2) -->
-    <section id="alertas-pendientes" class="alerta-pendientes" role="alert" aria-live="assertive" hidden>
-      <span class="alerta-pendientes__icono" aria-hidden="true">⚠️</span>
-      <div class="alerta-pendientes__cuerpo">
-        <p class="alerta-pendientes__titulo">Reemplazos pendientes de hoy y mañana</p>
-        <ul id="lista-pendientes-hoy-manana" class="alerta-pendientes__lista"></ul>
-        <p id="pendientes-hoy-manana-vacio" class="alerta-pendientes__vacio" hidden>
-          No hay reemplazos pendientes para hoy ni mañana.
-        </p>
+    <!-- [00] Alerta flotante: relevos pendientes de hoy y mañana (Nivel 2) -->
+    <section id="alertas-pendientes" class="alerta-pendientes" role="dialog" aria-labelledby="alerta-pendientes-titulo" hidden>
+      <header class="alerta-pendientes__header">
+        <span class="alerta-pendientes__icono" aria-hidden="true">⚠️</span>
+        <div class="alerta-pendientes__heading">
+          <div class="alerta-pendientes__titulo-row">
+            <p id="alerta-pendientes-titulo" class="alerta-pendientes__titulo">Relevos pendientes de hoy y mañana</p>
+            <span id="alerta-pendientes-badge" class="alerta-pendientes__badge" hidden>(0 pendientes)</span>
+          </div>
+          <p class="alerta-pendientes__subtitulo">Onda Viva · Bitácora de Relevos</p>
+        </div>
+        <button type="button" id="btn-pendientes-cerrar" class="alerta-pendientes__cerrar" aria-label="Cerrar alerta">×</button>
+      </header>
+      <ul id="lista-pendientes-hoy-manana" class="alerta-pendientes__lista"></ul>
+      <div class="alerta-pendientes__acciones">
+        <button type="button" id="btn-pendientes-recordar" class="btn btn--secondary btn--sm">⏱ Recordar más tarde</button>
+        <button type="button" id="btn-pendientes-no-hoy" class="alerta-pendientes__btn-ocultar">No mostrar hoy</button>
       </div>
     </section>
 
@@ -1847,12 +1855,12 @@
     </div>
   </section>
 </section>
-    <!-- Parte 5: Estadisticas y reportes -->
+    <!-- Parte 5: Estadísticas y reportes -->
     <section id="seccion-estadisticas" class="app-section" data-section="estadisticas-reportes" aria-labelledby="heading-estadisticas" hidden>
       <header class="section-header">
         <h2 id="heading-estadisticas" class="section-title">Estadísticas y Reportes</h2>
         <p class="section-subtitle">
-          Consulta información general y detalles de reemplazos para un día, semana, mes o año.
+          Consulta información operativa directa y útil sobre los reemplazos de Onda Viva.
         </p>
       </header>
 
@@ -1920,37 +1928,128 @@
         Selecciona un periodo para consultar la información general.
       </p>
 
+      <!-- ================= DATOS GENERALES ================= -->
       <section id="stats-summary" class="stats-summary" data-module="resumen-general" aria-labelledby="heading-informacion-general" hidden>
-        <h3 id="heading-informacion-general" class="subsection-title">Información general</h3>
+        <h3 id="heading-informacion-general" class="subsection-title">Datos generales</h3>
 
         <div class="summary-cards-grid">
           <article class="summary-card" data-metric="total-relevos">
-            <span class="summary-card__label">Total de reemplazos del periodo</span>
+            <span class="summary-card__label">Total de relevos registrados</span>
             <strong id="kpi-total-relevos" class="summary-card__value">0</strong>
             <span class="summary-card__meta">Registros en el periodo</span>
           </article>
 
-          <article class="summary-card summary-card--alert" data-metric="programas-pendientes">
-            <span class="summary-card__label">Programas pendientes o sin cubrir</span>
-            <strong id="kpi-programas-pendientes" class="summary-card__value">0</strong>
-            <span class="summary-card__meta">Pendientes, sin cubrir o no emitidos</span>
-          </article>
-
           <article class="summary-card" data-metric="horas-totales">
-            <span class="summary-card__label">Horas totales cubiertas</span>
+            <span class="summary-card__label">Total de horas cubiertas</span>
             <strong id="kpi-horas-totales" class="summary-card__value">0.0h</strong>
             <span class="summary-card__meta">Tiempo cubierto en aire</span>
           </article>
 
-          <article class="summary-card" data-metric="relevos-cubiertos">
-            <span class="summary-card__label">Reemplazos cubiertos</span>
-            <strong id="kpi-relevos-cubiertos" class="summary-card__value">0</strong>
-            <span class="summary-card__meta">Asignaciones resueltas</span>
+          <article class="summary-card" data-metric="estado-cubierto">
+            <span class="summary-card__label">Relevos cubiertos</span>
+            <strong id="kpi-estado-cubierto" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Estado: Cubierto</span>
+          </article>
+
+          <article class="summary-card summary-card--alert" data-metric="estado-pendiente">
+            <span class="summary-card__label">Relevos pendientes</span>
+            <strong id="kpi-estado-pendiente" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Estado: Pendiente</span>
+          </article>
+
+          <article class="summary-card summary-card--alert" data-metric="estado-sin-cubrir">
+            <span class="summary-card__label">No emitidos / sin cubrir</span>
+            <strong id="kpi-estado-sin-cubrir" class="summary-card__value">0</strong>
+            <span class="summary-card__meta">Estado: Sin cubrir / No emitido</span>
           </article>
         </div>
-
       </section>
 
+      <!-- Programas que no salieron al aire -->
+      <section id="stats-programas-no-emitidos" class="metric-block" data-module="programas-no-emitidos" hidden aria-labelledby="heading-programas-no-emitidos">
+        <header class="metric-block__header">
+          <h3 id="heading-programas-no-emitidos" class="metric-block__title">Programas que no salieron al aire</h3>
+        </header>
+        <div class="metric-block__body">
+          <p class="metric-total" id="total-programas-no-emitidos">Total: 0 programas sin emisión</p>
+          <div id="lista-programas-no-emitidos" class="detalle-lista"></div>
+          <p id="mensaje-sin-programas-no-emitidos" class="empty-state" hidden>
+            Todos los programas del periodo salieron al aire.
+          </p>
+        </div>
+      </section>
+
+      <!-- Canal con más relevos y novedades -->
+      <section id="stats-canal-mas-relevos" class="metric-block" data-module="canal-top" hidden aria-labelledby="heading-canal-top">
+        <header class="metric-block__header">
+          <h3 id="heading-canal-top" class="metric-block__title">Canal con más relevos y novedades</h3>
+        </header>
+        <div class="metric-block__body">
+          <div class="top-result" id="resultado-canal-top"></div>
+          <div id="detalle-canales" class="detalle-lista"></div>
+          <p id="mensaje-sin-canales" class="empty-state" hidden>
+            No hay datos de canales en el periodo seleccionado.
+          </p>
+        </div>
+      </section>
+
+      <!-- Programa con más relevos -->
+      <section id="stats-programa-mas-relevos" class="metric-block" data-module="programa-top" hidden aria-labelledby="heading-programa-top">
+        <header class="metric-block__header">
+          <h3 id="heading-programa-top" class="metric-block__title">Programa con más relevos</h3>
+        </header>
+        <div class="metric-block__body">
+          <div class="top-result" id="resultado-programa-top"></div>
+          <div id="detalle-programas" class="detalle-lista"></div>
+          <p id="mensaje-sin-programas" class="empty-state" hidden>
+            No hay datos de programas en el periodo seleccionado.
+          </p>
+        </div>
+      </section>
+
+      <!-- Día con más movimientos -->
+      <section id="stats-dia-mas-movimientos" class="metric-block" data-module="dia-top" hidden aria-labelledby="heading-dia-top">
+        <header class="metric-block__header">
+          <h3 id="heading-dia-top" class="metric-block__title">Día con más movimientos</h3>
+        </header>
+        <div class="metric-block__body">
+          <div class="top-result" id="resultado-dia-top"></div>
+          <div id="detalle-dias" class="detalle-lista"></div>
+          <p id="mensaje-sin-dias" class="empty-state" hidden>
+            No hay datos de días en el periodo seleccionado.
+          </p>
+        </div>
+      </section>
+
+      <!-- Detalle puntual de relevos -->
+      <section id="stats-detalle-relevos" class="metric-block" data-module="detalle-relevos" hidden aria-labelledby="heading-detalle-relevos">
+        <header class="metric-block__header">
+          <h3 id="heading-detalle-relevos" class="metric-block__title">Detalle de relevos (fecha, canal y programa)</h3>
+        </header>
+        <div class="metric-block__body">
+          <div class="table-responsive">
+            <table id="tabla-detalle-relevos" class="stats-table">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Canal</th>
+                  <th scope="col">Programa</th>
+                  <th scope="col">Horario</th>
+                  <th scope="col">Titular</th>
+                  <th scope="col">Quién cubre</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-detalle-relevos"></tbody>
+            </table>
+          </div>
+          <p id="mensaje-sin-detalle-relevos" class="empty-state" hidden>
+            No hay relevos registrados en el periodo seleccionado.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SALDO DE EQUIDAD ================= -->
       <button
         type="button"
         id="btn-p5-analytics"
@@ -1960,242 +2059,53 @@
         hidden
       >Más información</button>
 
-      <!-- Alternador tabla y barras horizontales -->
-      <section id="p5-analytics" class="stats-analytics" data-module="analitica-comparativa" aria-labelledby="heading-analitica" hidden>
+      <section id="p5-analytics" class="stats-analytics" data-module="analitica-equidad" hidden>
         <header class="stats-analytics__header">
-          <h3 id="heading-analitica" class="subsection-title">Indicadores por presentador y semana</h3>
-          <div class="view-switcher" role="group" aria-label="Tipo de visualización estadística">
-            <select id="stats-view-select" class="form-control form-control--sm" aria-label="Tipo de vista">
-              <option value="table">Tabla</option>
-              <option value="barras-horizontales">Gráfica: Barras horizontales</option>
-              <option value="pastel">Gráfica: Pastel</option>
-              <option value="barras" selected>Gráfica: Barras</option>
-            </select>
-          </div>
+          <h3 id="heading-equidad" class="subsection-title">Saldo de equidad por presentador</h3>
         </header>
 
-        <div class="pending-programs-box" data-module="programas-pendientes">
-          <h4 class="pending-programs-box__title">Programas pendientes o sin cubrir</h4>
-          <ul id="lista-programas-pendientes" class="pending-programs-list"></ul>
-          <p id="mensaje-sin-pendientes" class="empty-state" hidden>
-            No hay programas pendientes o sin cubrir en el periodo seleccionado.
+        <!-- Agrupación por cantidad de relevos hechos -->
+        <section id="stats-agrupacion-equidad" class="metric-block" data-module="agrupacion-equidad" aria-labelledby="heading-agrupacion">
+          <h4 id="heading-agrupacion" class="metric-block__title">Presentadores según cantidad de relevos hechos</h4>
+          <div class="agrupacion-grid" id="contenedor-agrupacion"></div>
+          <div id="alerta-sobre-equidad" class="alerta-equidad" role="alert" hidden></div>
+        </section>
+
+        <!-- Hechos vs recibidos y saldo neto -->
+        <article class="metric-block" data-module="saldo-equidad" aria-labelledby="heading-saldo-equidad">
+          <header class="metric-block__header">
+            <h4 id="heading-saldo-equidad" class="metric-block__title">Relevos hechos vs. recibidos y saldo neto</h4>
+          </header>
+          <div class="table-responsive">
+            <table id="tabla-saldo-equidad" class="stats-table">
+              <thead>
+                <tr>
+                  <th scope="col">Presentador</th>
+                  <th scope="col">Relevos hechos (cubrió a otros)</th>
+                  <th scope="col">Relevos recibidos (lo relevaron)</th>
+                  <th scope="col">Saldo neto</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-saldo-equidad"></tbody>
+            </table>
+          </div>
+          <p id="mensaje-sin-saldo-equidad" class="empty-state" hidden>
+            No hay presentadores registrados.
           </p>
-        </div>
-
-        <!-- Horas cubiertas por presentador -->
-        <article class="metric-block" data-metric-block="horas-presentador" aria-labelledby="metric-horas-title">
-          <header class="metric-block__header">
-            <h4 id="metric-horas-title" class="metric-block__title">Horas cubiertas por presentador</h4>
-          </header>
-
-          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
-            <div class="table-responsive">
-              <table id="tabla-horas-presentador" class="stats-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Presentador</th>
-                    <th scope="col">Reemplazos cubiertos</th>
-                    <th scope="col">Horas cubiertas</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-horas-presentador">
-                  <tr data-presenter="Pepito">
-                    <th scope="row">Pepito</th>
-                    <td data-col="relevos">2</td>
-                    <td data-col="horas">5.0h</td>
-                  </tr>
-                  <tr data-presenter="Juanito">
-                    <th scope="row">Juanito</th>
-                    <td data-col="relevos">1</td>
-                    <td data-col="horas">3.0h</td>
-                  </tr>
-                  <tr data-presenter="Fulanito">
-                    <th scope="row">Fulanito</th>
-                    <td data-col="relevos">1</td>
-                    <td data-col="horas">2.0h</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
-            <div id="chart-horas-presentador" class="hbar-chart" data-chart="horas-presentador" role="img" aria-label="Gráfica de barras horizontales de horas cubiertas por presentador">
-              <div class="hbar-row" data-value="5">
-                <span class="hbar-row__label">Pepito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 100%;"></div>
-                </div>
-                <span class="hbar-row__value">5.0h</span>
-              </div>
-              <div class="hbar-row" data-value="3">
-                <span class="hbar-row__label">Juanito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 60%;"></div>
-                </div>
-                <span class="hbar-row__value">3.0h</span>
-              </div>
-              <div class="hbar-row" data-value="2">
-                <span class="hbar-row__label">Fulanito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 40%;"></div>
-                </div>
-                <span class="hbar-row__value">2.0h</span>
-              </div>
-            </div>
-          </div>
         </article>
 
-        <!-- Relevos por semana -->
-        <article id="metric-block-relevos-semana" class="metric-block" data-metric-block="relevos-semana" aria-labelledby="metric-semana-title">
+        <!-- Historial puntual por presentador -->
+        <article class="metric-block" data-module="historial-presentador" aria-labelledby="heading-historial">
           <header class="metric-block__header">
-            <h4 id="metric-semana-title" class="metric-block__title">Reemplazos por semana</h4>
+            <h4 id="heading-historial" class="metric-block__title">Historial puntual por presentador</h4>
+            <p class="form-help">Qué días, en qué canal y en qué programas hizo relevos y cuáles recibió.</p>
           </header>
-
-          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
-            <div class="table-responsive">
-              <table id="tabla-relevos-semana" class="stats-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Semana</th>
-                    <th scope="col">Rango</th>
-                    <th scope="col">Total reemplazos</th>
-                    <th scope="col">Horas</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-relevos-semana">
-                  <tr data-week="1">
-                    <th scope="row">Semana 1</th>
-                    <td data-col="rango">Días 1 al 7</td>
-                    <td data-col="total">1</td>
-                    <td data-col="horas">3.0h</td>
-                  </tr>
-                  <tr data-week="2">
-                    <th scope="row">Semana 2</th>
-                    <td data-col="rango">Días 8 al 14</td>
-                    <td data-col="total">0</td>
-                    <td data-col="horas">0.0h</td>
-                  </tr>
-                  <tr data-week="3">
-                    <th scope="row">Semana 3</th>
-                    <td data-col="rango">Días 15 al 21</td>
-                    <td data-col="total">2</td>
-                    <td data-col="horas">4.5h</td>
-                  </tr>
-                  <tr data-week="4">
-                    <th scope="row">Semana 4</th>
-                    <td data-col="rango">Días 22 al 28</td>
-                    <td data-col="total">1</td>
-                    <td data-col="horas">2.5h</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
-            <div id="chart-relevos-semana" class="hbar-chart" data-chart="relevos-semana" role="img" aria-label="Gráfica de barras horizontales de relevos por semana">
-              <div class="hbar-row" data-value="1">
-                <span class="hbar-row__label">Semana 1</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 50%;"></div>
-                </div>
-                <span class="hbar-row__value">1 reemplazo</span>
-              </div>
-              <div class="hbar-row" data-value="0">
-                <span class="hbar-row__label">Semana 2</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 0%;"></div>
-                </div>
-                <span class="hbar-row__value">0 reemplazos</span>
-              </div>
-              <div class="hbar-row" data-value="2">
-                <span class="hbar-row__label">Semana 3</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 100%;"></div>
-                </div>
-                <span class="hbar-row__value">2 reemplazos</span>
-              </div>
-              <div class="hbar-row" data-value="1">
-                <span class="hbar-row__label">Semana 4</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 50%;"></div>
-                </div>
-                <span class="hbar-row__value">1 reemplazo</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Saldo de equidad -->
-        <article id="metric-block-saldo-equidad" class="metric-block" data-metric-block="saldo-equidad" aria-labelledby="metric-equidad-title">
-          <header class="metric-block__header">
-            <h4 id="metric-equidad-title" class="metric-block__title">Saldo de equidad (cubiertos vs. veces relevado)</h4>
-          </header>
-
-          <div class="metric-view metric-view--table is-visible" data-view-panel="table">
-            <div class="table-responsive">
-              <table id="tabla-saldo-equidad" class="stats-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Presentador</th>
-                    <th scope="col">Reemplazos cubiertos a otros</th>
-                    <th scope="col">Veces que lo relevaron</th>
-                    <th scope="col">Saldo neto</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-saldo-equidad">
-                  <tr data-presenter="Pepito">
-                    <th scope="row">Pepito</th>
-                    <td data-col="cubiertos">2</td>
-                    <td data-col="relevado">1</td>
-                    <td data-col="saldo">+1</td>
-                  </tr>
-                  <tr data-presenter="Juanito">
-                    <th scope="row">Juanito</th>
-                    <td data-col="cubiertos">1</td>
-                    <td data-col="relevado">2</td>
-                    <td data-col="saldo">-1</td>
-                  </tr>
-                  <tr data-presenter="Fulanito">
-                    <th scope="row">Fulanito</th>
-                    <td data-col="cubiertos">1</td>
-                    <td data-col="relevado">1</td>
-                    <td data-col="saldo">0</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="metric-view metric-view--bars" data-view-panel="bars" hidden>
-            <div id="chart-saldo-equidad" class="hbar-chart" data-chart="saldo-equidad" role="img" aria-label="Gráfica de barras horizontales del saldo de equidad por presentador">
-              <div class="hbar-row" data-value="1">
-                <span class="hbar-row__label">Pepito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 75%;"></div>
-                </div>
-                <span class="hbar-row__value">+1</span>
-              </div>
-              <div class="hbar-row" data-value="-1">
-                <span class="hbar-row__label">Juanito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 25%;"></div>
-                </div>
-                <span class="hbar-row__value">-1</span>
-              </div>
-              <div class="hbar-row" data-value="0">
-                <span class="hbar-row__label">Fulanito</span>
-                <div class="hbar-row__track">
-                  <div class="hbar-row__fill" style="width: 50%;"></div>
-                </div>
-                <span class="hbar-row__value">0</span>
-              </div>
-            </div>
-          </div>
+          <div id="contenedor-historial-presentadores"></div>
+          <p id="mensaje-sin-historial" class="empty-state" hidden>
+            No hay historial de presentadores para mostrar.
+          </p>
         </article>
       </section>
-
     </section>
 
   <!-- Parte 6: Administración de Datos -->

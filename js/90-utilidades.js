@@ -267,60 +267,103 @@ function poblarSelectProgramaFiltro() {
 
 
 
-// Alerta visible: pendientes de hoy y mañana (Nivel 2) — zona horaria local, ordenada
+// Alerta flotante: relevos pendientes de hoy y mañana (Nivel 2)
+// "No mostrar hoy" -> localStorage (hasta el día siguiente).
+// "Recordar más tarde" / "×" -> ocultar en la sesión actual (sessionStorage).
+const ALERTA_PENDIENTES_KEY = 'ondaVivaAlertaPendientes_v1';
+// Ocultar en la sesión actual (Recordar más tarde / ×): en memoria, se reinicia al recargar.
+let alertaPendientesOcultaEnSesion = false;
+
+function leerDismissedAlertaPendientes() {
+  try { return localStorage.getItem(ALERTA_PENDIENTES_KEY) || null; }
+  catch (e) { return null; }
+}
+
+function guardarDismissedAlertaPendientes(fechaISO) {
+  try { localStorage.setItem(ALERTA_PENDIENTES_KEY, fechaISO); }
+  catch (e) { /* IGNORAR */ }
+}
+
+// Enlaza los botones una sola vez.
+function asegurarListenersAlertaPendientes(panel) {
+  if (panel.dataset.bound === '1') return;
+  document.getElementById('btn-pendientes-recordar')?.addEventListener('click', () => {
+    alertaPendientesOcultaEnSesion = true;
+    panel.hidden = true;
+  });
+  document.getElementById('btn-pendientes-cerrar')?.addEventListener('click', () => {
+    alertaPendientesOcultaEnSesion = true;
+    panel.hidden = true;
+  });
+  document.getElementById('btn-pendientes-no-hoy')?.addEventListener('click', () => {
+    guardarDismissedAlertaPendientes(hoyISO());
+    panel.hidden = true;
+  });
+  panel.dataset.bound = '1';
+}
+
 function mostrarAlertasPendientesHoyManana() {
   const panel = document.getElementById('alertas-pendientes');
   const lista = document.getElementById('lista-pendientes-hoy-manana');
+  const badge = document.getElementById('alerta-pendientes-badge');
   if (!panel || !lista) return;
+  asegurarListenersAlertaPendientes(panel);
+
+  const hoyStr = hoyISO();
+
+  // "No mostrar hoy": oculto hasta el día siguiente (localStorage guarda la fecha).
+  if (leerDismissedAlertaPendientes() === hoyStr) { panel.hidden = true; return; }
+  // Oculta en la sesión actual (Recordar más tarde / ×). Se reinicia al recargar.
+  if (alertaPendientesOcultaEnSesion) { panel.hidden = true; return; }
 
   // Fechas LOCALES YYYY-MM-DD (evita el desfase de toISOString/UTC)
-  const hoyStr = hoyISO();
   const dManana = fechaDesdeISO(hoyStr);
   dManana.setDate(dManana.getDate() + 1);
   const mananaStr = fechaAISO(dManana.getFullYear(), dManana.getMonth() + 1, dManana.getDate());
 
-  // >>> PUNTO ÚNICO DE CONFIGURACIÓN DE ESTADOS <<<
-  // "Solo pendientes" (recomendado): ['pendiente', 'sin cubrir']
-  // "Todos los estados" (elección actual): ['pendiente', 'sin cubrir', 'cubierto']
-  const ESTADOS_ALERTA = ['pendiente', 'sin cubrir', 'cubierto'];
+  // Solo pendientes: incluir 'pendiente' y 'sin cubrir'; excluir cubierto/completado/cancelado.
+  const ESTADOS_ALERTA = ['pendiente', 'sin cubrir'];
 
   const pendientes = (appState.db?.relevos || []).filter((rel) => {
     if (rel.fecha !== hoyStr && rel.fecha !== mananaStr) return false;
     return ESTADOS_ALERTA.includes((rel.estado || '').trim().toLowerCase());
   });
 
-  // Orden: primero HOY, luego MAÑANA; dentro de cada día, por hora de inicio
+  // Orden: primero HOY, luego MAÑANA; dentro de cada día, por hora de inicio.
   const pesoDia = { [hoyStr]: 0, [mananaStr]: 1 };
   pendientes.sort((a, b) =>
     (pesoDia[a.fecha] - pesoDia[b.fecha]) || (horaAMinutos(a.horaInicio) - horaAMinutos(b.horaInicio))
   );
 
   lista.replaceChildren();
-  if (pendientes.length === 0) { panel.hidden = true; return; }
+  if (pendientes.length === 0) { panel.hidden = true; return; } // sin pendientes: no se muestra
+
+  if (badge) {
+    const n = pendientes.length;
+    badge.textContent = `(${n} pendiente${n === 1 ? '' : 's'})`;
+    badge.hidden = false;
+  }
   panel.hidden = false;
 
   pendientes.forEach((rel) => {
+    const esHoy = rel.fecha === hoyStr;
+
     const li = document.createElement('li');
     li.className = 'alerta-pendientes__item';
 
     const dia = document.createElement('span');
-    dia.className = 'alerta-pendientes__dia';
-    dia.textContent = rel.fecha === hoyStr ? 'HOY' : 'MAÑANA';
+    dia.className = 'alerta-pendientes__dia ' + (esHoy ? 'alerta-pendientes__dia--hoy' : 'alerta-pendientes__dia--manana');
+    dia.textContent = esHoy ? 'HOY' : 'MAÑANA';
 
-    const dato = document.createElement('span');
-    dato.className = 'alerta-pendientes__dato';
-    dato.textContent = `${rel.fecha} · ${rel.horaInicio || '--:--'}–${rel.horaFin || '--:--'}`;
-
-    const prog = document.createElement('span');
-    prog.className = 'alerta-pendientes__prog';
-    prog.textContent = rel.programa || 'Sin programa';
+    const info = document.createElement('span');
+    info.className = 'alerta-pendientes__info';
+    info.textContent = `${rel.horaInicio || '--:--'}–${rel.horaFin || '--:--'} · ${rel.programa || 'Sin programa'}`;
 
     const est = document.createElement('span');
     est.className = 'alerta-pendientes__estado';
-    est.dataset.status = (rel.estado || '').toLowerCase().replace(' ', '-');
-    est.textContent = rel.estado || '';
+    est.textContent = (rel.estado || 'Pendiente').toUpperCase();
 
-    li.append(dia, dato, prog, est);
+    li.append(dia, info, est);
     lista.appendChild(li);
   });
 }

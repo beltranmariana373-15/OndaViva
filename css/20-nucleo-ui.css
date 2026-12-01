@@ -598,41 +598,131 @@ textarea.form-control {
   border-left: 5px solid var(--color-borde-control);
 }
 
-/* ---------- Alerta pendientes hoy/mañana (Nivel 2) ---------- */
+/* ---------- Alerta flotante pendientes hoy/mañana (Nivel 2) ---------- */
 .alerta-pendientes {
-  position: sticky;
-  top: var(--altura-navbar, 60px); /* ajusta si la navbar mide distinto */
-  z-index: 40;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin: 0 0 18px;
-  padding: 14px 16px;
-  background: var(--color-advertencia-suave);
-  border: 2px solid var(--color-advertencia-borde);
-  border-left: 6px solid var(--color-advertencia);
-  border-radius: var(--radio, 12px);
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  width: 100%;
+  max-width: 480px;
+  background: #FFF8F4;
+  border: 1px solid #FFC7B0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   color: var(--color-texto);
+  animation: slideDown var(--duration-base, .25s) var(--ease-out, ease) both;
+}
+.alerta-pendientes__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 .alerta-pendientes__icono { font-size: 1.4rem; line-height: 1; }
-.alerta-pendientes__cuerpo { flex: 1; min-width: 0; }
-.alerta-pendientes__titulo { margin: 0 0 6px; font-weight: 700; }
+.alerta-pendientes__heading { flex: 1; min-width: 0; }
+.alerta-pendientes__titulo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.alerta-pendientes__titulo { margin: 0; font-weight: 700; }
+.alerta-pendientes__badge {
+  background: #FFE3DA;
+  color: #D84315;
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.alerta-pendientes__subtitulo {
+  margin: 2px 0 0;
+  font-size: .8rem;
+  color: var(--color-texto-muted);
+}
+.alerta-pendientes__cerrar {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #888;
+  padding: 0 4px;
+}
+.alerta-pendientes__cerrar:hover { color: var(--color-negro); }
 .alerta-pendientes__lista {
-  margin: 0; padding: 0; list-style: none;
-  display: grid; gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 45vh;
+  overflow-y: auto;
 }
 .alerta-pendientes__item {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  padding: 6px 10px; background: var(--color-blanco);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: 8px; font-size: .92rem;
+  background-color: #ffffff;
+  border: 1px solid #EFEFEF;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.alerta-pendientes__dia { font-weight: 700; color: var(--color-error); }
-.alerta-pendientes__estado[data-status="pendiente"] { color: var(--color-advertencia-hover); font-weight: 600; }
-.alerta-pendientes__estado[data-status="cubierto"] { color: var(--color-exito-hover); font-weight: 600; }
-.alerta-pendientes__estado[data-status="sin-cubrir"] { color: var(--color-error); font-weight: 600; }
-.alerta-pendientes__vacio { margin: 0; color: var(--color-texto-muted); }
+.alerta-pendientes__dia {
+  font-weight: 700;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.alerta-pendientes__dia--hoy { background: #FF5A5F; }
+.alerta-pendientes__dia--manana { background: #FF9800; }
+.alerta-pendientes__info {
+  flex: 1;
+  min-width: 0;
+  font-size: .9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alerta-pendientes__estado {
+  background: #FFF3E0;
+  color: #E65100;
+  font-weight: 600;
+  font-size: .75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.alerta-pendientes__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.alerta-pendientes__btn-ocultar {
+  background: #FF5A5F;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.alerta-pendientes__btn-ocultar:hover { background: #e84a4f; }
 @media (max-width: 600px) {
-  .alerta-pendientes { top: 0; }
+  .alerta-pendientes {
+    top: 12px;
+    right: 12px;
+    max-width: calc(100% - 24px);
+  }
+  .alerta-pendientes__acciones { justify-content: stretch; }
+  .alerta-pendientes__acciones .btn,
+  .alerta-pendientes__btn-ocultar { flex: 1; text-align: center; }
 }
 
