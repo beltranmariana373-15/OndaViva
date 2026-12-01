@@ -284,12 +284,26 @@ function p5RenderizarProgramasNoEmitidos(resumen) {
   items.forEach((item) => {
     const div = document.createElement('div');
     div.className = 'detalle-item';
-    div.innerHTML = `
-      <strong>${item.programa || 'Programa sin nombre'}</strong>
-      <span class="detalle-meta">${item.fecha} · ${item.horaInicio} - ${item.horaFin}</span>
-      <span class="detalle-meta">Canal: ${item.canalId || '—'}</span>
-      <span class="detalle-meta">Titular: ${item.titular || 'No asignado'}</span>
-    `;
+
+    const strong = document.createElement('strong');
+    strong.textContent = item.programa || 'Programa sin nombre';
+    div.appendChild(strong);
+
+    const span1 = document.createElement('span');
+    span1.className = 'detalle-meta';
+    span1.textContent = `${item.fecha} · ${item.horaInicio} - ${item.horaFin}`;
+    div.appendChild(span1);
+
+    const span2 = document.createElement('span');
+    span2.className = 'detalle-meta';
+    span2.textContent = `Canal: ${item.canalId || '—'}`;
+    div.appendChild(span2);
+
+    const span3 = document.createElement('span');
+    span3.className = 'detalle-meta';
+    span3.textContent = `Titular: ${item.titular || 'No asignado'}`;
+    div.appendChild(span3);
+
     listaEl.appendChild(div);
   });
 }
@@ -309,10 +323,14 @@ function p5RenderizarTopResultado(containerId, top, nombreMetrico) {
 
   const div = document.createElement('div');
   div.className = 'top-result__card';
-  div.innerHTML = `
-    <strong class="top-result__valor">${top.total}</strong>
-    <span class="top-result__etiqueta">${top.nombre}</span>
-  `;
+  const valorEl = document.createElement('strong');
+  valorEl.className = 'top-result__valor';
+  valorEl.textContent = String(top.total);
+  const etiquetaEl = document.createElement('span');
+  etiquetaEl.className = 'top-result__etiqueta';
+  etiquetaEl.textContent = top.nombre;
+  div.appendChild(valorEl);
+  div.appendChild(etiquetaEl);
   container.appendChild(div);
 }
 
@@ -418,15 +436,30 @@ function p5RenderizarDetalleRelevos(resumen, db) {
       : 'Canal no identificado';
     const estado = p2ObtenerEstadoValido(relevo.estado) || 'Pendiente';
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${relevo.fecha}</td>
-      <td>${canalNombre}</td>
-      <td>${relevo.programa || '—'}</td>
-      <td>${relevo.horaInicio} - ${relevo.horaFin}</td>
-      <td>${relevo.titular || '—'}</td>
-      <td>${relevo.relevo || '—'}</td>
-      <td><span class="estado-badge estado--${estado.toLowerCase().replace(' ', '-')}">${estado}</span></td>
-    `;
+    const fechaTd = document.createElement('td');
+    fechaTd.textContent = relevo.fecha;
+    const canalTd = document.createElement('td');
+    canalTd.textContent = canalNombre;
+    const programaTd = document.createElement('td');
+    programaTd.textContent = relevo.programa || '—';
+    const horarioTd = document.createElement('td');
+    horarioTd.textContent = `${relevo.horaInicio} - ${relevo.horaFin}`;
+    const titularTd = document.createElement('td');
+    titularTd.textContent = relevo.titular || '—';
+    const relevoTd = document.createElement('td');
+    relevoTd.textContent = relevo.relevo || '—';
+    const estadoTd = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = `estado-badge estado--${estado.toLowerCase().replace(' ', '-')}`;
+    badge.textContent = estado;
+    estadoTd.appendChild(badge);
+    tr.appendChild(fechaTd);
+    tr.appendChild(canalTd);
+    tr.appendChild(programaTd);
+    tr.appendChild(horarioTd);
+    tr.appendChild(titularTd);
+    tr.appendChild(relevoTd);
+    tr.appendChild(estadoTd);
     tbody.appendChild(tr);
   });
 }
@@ -509,12 +542,20 @@ function p5RenderizarSaldoEquidad(presentadores) {
   presentadores.forEach((p) => {
     const signo = p.saldoNeto > 0 ? `+${p.saldoNeto}` : String(p.saldoNeto);
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <th scope="row">${p.nombre}</th>
-      <td>${p.relevosHechos}</td>
-      <td>${p.vecesRelevado}</td>
-      <td class="saldo-${p.saldoNeto > 0 ? 'positivo' : p.saldoNeto < 0 ? 'negativo' : 'neutro'}">${signo}</td>
-    `;
+    const nombreEl = document.createElement('th');
+    nombreEl.scope = 'row';
+    nombreEl.textContent = p.nombre;
+    const hechosEl = document.createElement('td');
+    hechosEl.textContent = p.relevosHechos;
+    const recibidosEl = document.createElement('td');
+    recibidosEl.textContent = p.vecesRelevado;
+    const saldoEl = document.createElement('td');
+    saldoEl.className = `saldo-${p.saldoNeto > 0 ? 'positivo' : p.saldoNeto < 0 ? 'negativo' : 'neutro'}`;
+    saldoEl.textContent = signo;
+    tr.appendChild(nombreEl);
+    tr.appendChild(hechosEl);
+    tr.appendChild(recibidosEl);
+    tr.appendChild(saldoEl);
     tbody.appendChild(tr);
   });
 }
@@ -541,10 +582,13 @@ function p5RenderizarHistorialPresentadores(presentadores, relevosPeriodo) {
 
     const header = document.createElement('div');
     header.className = 'historial-presentador__header';
-    header.innerHTML = `
-      <strong>${p.nombre}</strong>
-      <span class="historial-meta">Hechos: ${hechos.length} · Recibidos: ${recibidos.length}</span>
-    `;
+    const nombreStrong = document.createElement('strong');
+    nombreStrong.textContent = p.nombre;
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'historial-meta';
+    metaSpan.textContent = `Hechos: ${hechos.length} · Recibidos: ${recibidos.length}`;
+    header.appendChild(nombreStrong);
+    header.appendChild(metaSpan);
     card.appendChild(header);
 
     const cuerpo = document.createElement('div');
@@ -795,7 +839,7 @@ function inicializarParte5Estadisticas() {
   p5ActualizarEstadisticas();
 }
 
-document.addEventListener('DOMContentLoaded', inicializarParte5Estadisticas);
+// (inicializarParte5Estadisticas se llama desde inicializarApp en 00-nucleo.js)
 
 // ============================================================
 // FUNCIONES DE GRÁFICAS (usadas por 10-reemplazos.js)
@@ -803,174 +847,320 @@ document.addEventListener('DOMContentLoaded', inicializarParte5Estadisticas);
 
 const P5_COLORES = ['#FF5555', '#FF937E', '#C1E59F', '#A3D78A', '#7FB2FF', '#FFD37E'];
 
+// Registro de instancias de Chart.js para poder exportarlas a PNG o incluirlas en PDF
+const P5_CHART_INSTANCES = new Map();
+
+function p5ObtenerChartInstance(containerId) {
+  return P5_CHART_INSTANCES.get(containerId) || null;
+}
+
 function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor) {
-  const chart = document.getElementById(containerId);
-  if (!chart) return;
-  chart.className = 'hbar-chart';
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (typeof Chart === 'undefined') {
+    container.innerHTML = '<div style="color:#b71c1c;padding:8px;">Chart.js no disponible</div>';
+    return;
+  }
+  container.innerHTML = '';
 
-  const maxAbs = Math.max(
-    1,
-    ...filas.map((f) => Math.abs(Number(f.valor) || 0))
-  );
+  const tituloContenedor = document.createElement('div');
+  tituloContenedor.style.cssText = 'margin-bottom:8px;font-weight:700;color:#1a1a1a;font-size:14px;';
+  tituloContenedor.textContent = container.dataset.titulo || 'Relevos';
+  container.appendChild(tituloContenedor);
 
-  chart.innerHTML = filas
-    .map((f) => {
-      const val = Number(f.valor) || 0;
-      const pct = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
-      const textoValor = formatearEtiquetaValor(val);
-      const fecha = f.fecha || '';
-      const btnAdd = fecha
-        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
-        : '';
-      return `
-        <div class="hbar-row" data-value="${val}">
-          <span class="hbar-row__label">${f.etiqueta}</span>
-          <div class="hbar-row__track">
-            <div class="hbar-row__fill" style="width: ${pct}%;"></div>
-          </div>
-          <span class="hbar-row__value">${textoValor} ${btnAdd}</span>
-        </div>
-      `;
-    })
-    .join('');
+  const canvas = document.createElement('canvas');
+  container.appendChild(canvas);
 
-  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      try {
-        e.stopPropagation();
-        const fechaISO = btn.dataset.date;
-        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+  const datos = filas.map((f) => Number(f.valor) || 0);
+
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: filas.map((f) => f.etiqueta),
+      datasets: [{
+        label: container.dataset.etiquetaValor || 'Valor',
+        data: datos,
+        backgroundColor: filas.map((_, i) => P5_COLORES[i % P5_COLORES.length]),
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 800 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { font: { size: 12 }, padding: 20 },
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const i = ctx.dataIndex;
+              const textoValor = formatearEtiquetaValor
+                ? formatearEtiquetaValor(datos[i])
+                : String(datos[i]);
+              return `${filas[i].etiqueta}: ${textoValor}`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: { beginAtZero: true, title: { display: true, text: container.dataset.tituloEjeX || 'Cantidad' } },
+        y: { title: { display: true, text: container.dataset.tituloEjeY || 'Categorías' } },
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const fila = filas[idx];
+          if (fila.fecha && typeof p2AbrirModalRelevo === 'function') {
+            try {
+              const { minISO } = p2CalcularRangoFechas();
+              p2AbrirModalRelevo(fila.fecha, false, minISO, true);
+            } catch (error) {
+              console.error('Error opening relief modal from chart:', error);
+            }
+          }
         }
-      } catch (error) {
-        console.error('Error in chart add button click:', error);
-      }
-    });
+      },
+    },
   });
+
+  P5_CHART_INSTANCES.set(containerId, Chart.getChart(canvas));
 }
 
 function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor) {
-  const chart = document.getElementById(containerId);
-  if (!chart) return;
-  chart.className = 'chart-vertical';
-  const maxAbs = Math.max(1, ...filas.map((f) => Math.abs(Number(f.valor) || 0)));
-  chart.innerHTML = filas
-    .map((f) => {
-      const val = Number(f.valor) || 0;
-      const h = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
-      const fecha = f.fecha || '';
-      const btnAdd = fecha
-        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
-        : '';
-      return `
-        <div class="vbar">
-          <span class="vbar__value">${formatearEtiquetaValor(val)} ${btnAdd}</span>
-          <div class="vbar__col"><div class="vbar__fill" style="height: ${h}%;"></div></div>
-          <span class="vbar__label">${f.etiqueta}</span>
-        </div>
-      `;
-    })
-    .join('');
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (typeof Chart === 'undefined') {
+    container.innerHTML = '<div style="color:#b71c1c;padding:8px;">Chart.js no disponible</div>';
+    return;
+  }
+  container.innerHTML = '';
 
-  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      try {
-        e.stopPropagation();
-        const fechaISO = btn.dataset.date;
-        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+  const tituloContenedor = document.createElement('div');
+  tituloContenedor.style.cssText = 'margin-bottom:8px;font-weight:700;color:#1a1a1a;font-size:14px;';
+  tituloContenedor.textContent = container.dataset.titulo || 'Relevos';
+  container.appendChild(tituloContenedor);
+
+  const canvas = document.createElement('canvas');
+  container.appendChild(canvas);
+
+  const datos = filas.map((f) => Number(f.valor) || 0);
+
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: filas.map((f) => f.etiqueta),
+      datasets: [{
+        label: container.dataset.etiquetaValor || 'Valor',
+        data: datos,
+        backgroundColor: filas.map((_, i) => P5_COLORES[i % P5_COLORES.length]),
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 800 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { font: { size: 12 }, padding: 20 },
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const i = ctx.dataIndex;
+              const textoValor = formatearEtiquetaValor
+                ? formatearEtiquetaValor(datos[i])
+                : String(datos[i]);
+              return `${filas[i].etiqueta}: ${textoValor}`;
+            },
+          },
+        },
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: container.dataset.tituloEjeY || 'Cantidad' } },
+        x: { title: { display: true, text: container.dataset.tituloEjeX || 'Categorías' } },
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const fila = filas[idx];
+          if (fila.fecha && typeof p2AbrirModalRelevo === 'function') {
+            try {
+              const { minISO } = p2CalcularRangoFechas();
+              p2AbrirModalRelevo(fila.fecha, false, minISO, true);
+            } catch (error) {
+              console.error('Error opening relief modal from chart:', error);
+            }
+          }
         }
-      } catch (error) {
-        console.error('Error in chart add button click:', error);
-      }
-    });
+      },
+    },
   });
+
+  P5_CHART_INSTANCES.set(containerId, Chart.getChart(canvas));
 }
 
 function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor) {
-  const chart = document.getElementById(containerId);
-  if (!chart) return;
-  chart.className = 'chart-pie';
-  const total = filas.reduce((s, f) => s + Math.abs(Number(f.valor) || 0), 0) || 1;
-  let acc = 0;
-  const stops = filas
-    .map((f, i) => {
-      const v = Math.abs(Number(f.valor) || 0);
-      const start = (acc / total) * 100;
-      acc += v;
-      const end = (acc / total) * 100;
-      return `${P5_COLORES[i % P5_COLORES.length]} ${start}% ${end}%`;
-    })
-    .join(',');
-  const leyenda = filas
-    .map((f, i) => {
-      const fecha = f.fecha || '';
-      const btnAdd = fecha
-        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
-        : '';
-      return `<li><span class="pie-dot" style="background:${P5_COLORES[i % P5_COLORES.length]}"></span>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
-    })
-    .join('');
-  chart.innerHTML = `<div class="pie" style="background: conic-gradient(${stops})"></div><ul class="pie-legend">${leyenda}</ul>`;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (typeof Chart === 'undefined') {
+    container.innerHTML = '<div style="color:#b71c1c;padding:8px;">Chart.js no disponible</div>';
+    return;
+  }
+  container.innerHTML = '';
 
-  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      try {
-        e.stopPropagation();
-        const fechaISO = btn.dataset.date;
-        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+  const tituloContenedor = document.createElement('div');
+  tituloContenedor.style.cssText = 'margin-bottom:8px;font-weight:700;color:#1a1a1a;font-size:14px;';
+  tituloContenedor.textContent = container.dataset.titulo || 'Relevos';
+  container.appendChild(tituloContenedor);
+
+  const canvas = document.createElement('canvas');
+  container.appendChild(canvas);
+
+  const datos = filas.map((f) => Number(f.valor) || 0);
+  const total = datos.reduce((s, v) => s + Math.abs(v), 0) || 1;
+
+  new Chart(canvas, {
+    type: 'pie',
+    data: {
+      labels: filas.map((f) => f.etiqueta),
+      datasets: [{
+        label: container.dataset.etiquetaValor || 'Valor',
+        data: datos,
+        backgroundColor: filas.map((_, i) => P5_COLORES[i % P5_COLORES.length]),
+        borderWidth: 2,
+        borderColor: '#ffffff',
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 800 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: { font: { size: 12 }, padding: 20 },
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const i = ctx.dataIndex;
+              const valor = datos[i];
+              const pct = ((Math.abs(valor) / total) * 100).toFixed(1);
+              const textoValor = formatearEtiquetaValor
+                ? formatearEtiquetaValor(valor)
+                : String(valor);
+              return `${filas[i].etiqueta}: ${textoValor} (${pct}%)`;
+            },
+          },
+        },
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const fila = filas[idx];
+          if (fila.fecha && typeof p2AbrirModalRelevo === 'function') {
+            try {
+              const { minISO } = p2CalcularRangoFechas();
+              p2AbrirModalRelevo(fila.fecha, false, minISO, true);
+            } catch (error) {
+              console.error('Error opening relief modal from chart:', error);
+            }
+          }
         }
-      } catch (error) {
-        console.error('Error in chart add button click:', error);
-      }
-    });
+      },
+    },
   });
+
+  P5_CHART_INSTANCES.set(containerId, Chart.getChart(canvas));
 }
 
 function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor) {
-  const chart = document.getElementById(containerId);
-  if (!chart) return;
-  chart.className = 'chart-line';
-  const W = 320;
-  const H = 150;
-  const pad = 22;
-  const vals = filas.map((f) => Number(f.valor) || 0);
-  const max = Math.max(1, ...vals.map((v) => Math.abs(v)));
-  const n = vals.length || 1;
-  const puntos = vals
-    .map((v, i) => {
-      const x = pad + (n === 1 ? 0 : (i * (W - pad * 2)) / (n - 1));
-      const y = H - pad - (Math.abs(v) / max) * (H - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-  const leyenda = filas
-    .map((f) => {
-      const fecha = f.fecha || '';
-      const btnAdd = fecha
-        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
-        : '';
-      return `<li>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
-    })
-    .join('');
-  chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="line-svg"><polyline points="${puntos}" fill="none" stroke="var(--color-rojo)" stroke-width="2"/></svg><ul class="line-legend">${leyenda}</ul>`;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (typeof Chart === 'undefined') {
+    container.innerHTML = '<div style="color:#b71c1c;padding:8px;">Chart.js no disponible</div>';
+    return;
+  }
+  container.innerHTML = '';
 
-  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      try {
-        e.stopPropagation();
-        const fechaISO = btn.dataset.date;
-        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+  const tituloContenedor = document.createElement('div');
+  tituloContenedor.style.cssText = 'margin-bottom:8px;font-weight:700;color:#1a1a1a;font-size:14px;';
+  tituloContenedor.textContent = container.dataset.titulo || 'Relevos';
+  container.appendChild(tituloContenedor);
+
+  const canvas = document.createElement('canvas');
+  container.appendChild(canvas);
+
+  const datos = filas.map((f) => Number(f.valor) || 0);
+  const max = Math.max(1, ...datos.map((v) => Math.abs(v)));
+
+  new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: filas.map((f) => f.etiqueta),
+      datasets: [{
+        label: container.dataset.etiquetaValor || 'Valor',
+        data: datos,
+        fill: false,
+        borderColor: '#d32f2f',
+        backgroundColor: '#d32f2f',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.3,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 800 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { font: { size: 12 }, padding: 20 },
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const i = ctx.dataIndex;
+              const textoValor = formatearEtiquetaValor
+                ? formatearEtiquetaValor(datos[i])
+                : String(datos[i]);
+              return `${filas[i].etiqueta}: ${textoValor}`;
+            },
+          },
+        },
+      },
+      scales: {
+        y: { beginAtZero: true, max: max, title: { display: true, text: container.dataset.tituloEjeY || 'Cantidad' } },
+        x: { display: true, title: { display: true, text: container.dataset.tituloEjeX || 'Categorías' } },
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const fila = filas[idx];
+          if (fila.fecha && typeof p2AbrirModalRelevo === 'function') {
+            try {
+              const { minISO } = p2CalcularRangoFechas();
+              p2AbrirModalRelevo(fila.fecha, false, minISO, true);
+            } catch (error) {
+              console.error('Error opening relief modal from chart:', error);
+            }
+          }
         }
-      } catch (error) {
-        console.error('Error in chart add button click:', error);
-      }
-    });
+      },
+    },
   });
+
+  P5_CHART_INSTANCES.set(containerId, Chart.getChart(canvas));
 }

@@ -223,6 +223,9 @@
 }
 
 .hbar-chart {
+  position: relative;
+  height: 320px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;

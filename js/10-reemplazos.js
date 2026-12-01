@@ -394,22 +394,6 @@ function inicializarAnioDetalle() {
   document.getElementById('btn-volver-anio-detalle')?.addEventListener('click', () => {
     cambiarNivel('years');
   });
-
-  // Botón para agregar reemplazo en el detalle del año
-  const btnAddAnioDetalle = document.getElementById('btn-add-relevo-anio-detalle');
-  if (btnAddAnioDetalle) {
-    btnAddAnioDetalle.addEventListener('click', () => {
-      try {
-        const { minISO } = p2CalcularRangoFechas();
-        // Usar el 1 de enero del año seleccionado como fecha por defecto
-        const anio = appState.nav.anio || new Date().getFullYear();
-        const fechaDefault = `${anio}-01-01`;
-        p2AbrirModalRelevo(fechaDefault, false, minISO);
-      } catch (error) {
-        console.error('Error in year detail add button click:', error);
-      }
-    });
-  }
 }
 
 function integrarFormularioEnSeccionRelevos() {
@@ -434,51 +418,7 @@ function integrarFormularioEnSeccionRelevos() {
   bloqueAgregarRelevo.hidden = false;
 }
 
-// Inicializacion principal
-document.addEventListener('DOMContentLoaded', () => {
-  try {
-    try { integrarFormularioEnSeccionRelevos(); } catch (e) { console.warn('integrarFormularioEnSeccionRelevos failed:', e); }
-
-    // FIX: Cerrar modal-agregar-relevo si quedó abierto de sesión anterior
-    const dialogRelevo = document.getElementById('modal-agregar-relevo');
-    if (dialogRelevo?.open) {
-      dialogRelevo.close();
-      document.getElementById('btn-toggle-relevo-form')?.setAttribute('aria-expanded', 'false');
-    }
-
-    try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
-    try { inicializarModalesConfirmacion(); } catch (e) { console.warn('inicializarModalesConfirmacion failed:', e); }
-    try { inicializarBorradoTotal(); } catch (e) { console.warn('inicializarBorradoTotal failed:', e); }
-    try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar failed:', e); }
-    try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar failed:', e); }
-    try { inicializarControlAnios(); } catch (e) { console.warn('inicializarControlAnios failed:', e); }
-    try { inicializarBuscador(); } catch (e) { console.warn('inicializarBuscador failed:', e); }
-    try { inicializarSincronizacionAlmacenamiento(); } catch (e) { console.warn('inicializarSincronizacionAlmacenamiento failed:', e); }
-    try { inicializarDiaDetalle(); } catch (e) { console.warn('inicializarDiaDetalle failed:', e); }
-    try { inicializarAnioDetalle(); } catch (e) { console.warn('inicializarAnioDetalle failed:', e); }
-    try { renderizarVistaAnios(); } catch (e) { console.warn('renderizarVistaAnios failed:', e); }
-    try { renderizarBreadcrumbs(); } catch (e) { console.warn('renderizarBreadcrumbs failed:', e); }
-    try { p4ActualizarMonitores(); } catch (e) { console.warn('p4ActualizarMonitores failed:', e); }
-    try { refrescarTodo(); } catch (e) { console.warn('refrescarTodo startup failed:', e); }
-    try { seleccionarSeccion('seccion-inicio'); } catch (e) { console.warn('seleccionarSeccion startup failed:', e); }
-    try { cambiarNivel('years'); } catch (e) { console.warn('cambiarNivel startup failed:', e); }
-    // Estado base del historial: permite que "Atras" vuelva a la app
-    // en lugar de salir de la pagina en el primer nivel.
-    try {
-      history.replaceState({ ondaViva: true, nav: obtenerEstadoNavegacion() }, '');
-    } catch (e) { console.warn('history.replaceState startup failed:', e); }
-  } catch (e) {
-    console.error('Error en inicializacion principal:', e);
-  }
-  // Fallback: asegurar que la nav este inicializada aunque falle algo antes
-  setTimeout(() => {
-    const navbar = document.getElementById('navbar');
-    if (navbar && navbar.dataset.navbarBound !== '1') {
-      try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
-      try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar fallback failed:', e); }
-    }
-  }, 100);
-});
+// Inicializacion principal (movida a inicializarApp en 00-nucleo.js)
 
 // p2RenderizarListadoRelevos: renderiza un listado completo de relevos (alias de renderizarTodosLosRelevos)
 // Se expone en window para compatibilidad global
@@ -915,6 +855,21 @@ function p2RangosSeSolapan(horaInicioA, horaFinA, horaInicioB, horaFinB) {
   return iniA < finB && finA > iniB;
 }
 
+// Verificar si el titular ya tiene otro relevo en la misma fecha con horas que se superponen
+function p2VerificarChoqueTitular(db, titular, fecha, horaInicio, horaFin) {
+  if (!titular || !fecha || !horaInicio || !horaFin) return null;
+  const objetivo = titular.trim().toLowerCase();
+  const iniA = p2HoraAMinutos(horaInicio);
+  const finA = p2HoraAMinutos(horaFin);
+  if (iniA < 0 || finA <= iniA) return null;
+  return (db.relevos || []).find((actual) => {
+    if (actual.fecha !== fecha) return false;
+    const mismoTitular = (actual.titular || '').trim().toLowerCase() === objetivo;
+    if (!mismoTitular) return false;
+    return p2RangosSeSolapan(horaInicio, horaFin, actual.horaInicio, actual.horaFin);
+  });
+}
+
 // Verificar si un suplente tiene choque de horario en algún canal (programa propio)
 function p2VerificarChoqueHorarioSuplente(db, nombreSuplente, fechaISO, horaInicio, horaFin) {
   if (!nombreSuplente || !fechaISO || !horaInicio || !horaFin) return null;
@@ -1189,6 +1144,16 @@ function p2ValidarFormulario(datos, db) {
   if (!datos.titular) {
     p2MarcarErrorCampo('relevo-titular-error', 'relevo-titular', 'Selecciona el locutor principal.');
     erroresGenerales.push('El locutor principal es obligatorio.');
+  }
+
+  // Validación: el titular no puede tener otro relevo que se cruce en la misma fecha y hora
+  if (datos.titular && datos.fecha && datos.horaInicio && datos.horaFin) {
+    const choqueTitular = p2VerificarChoqueTitular(db, datos.titular, datos.fecha, datos.horaInicio, datos.horaFin);
+    if (choqueTitular) {
+      const msg = `${datos.titular} ya tiene un relevo el ${datos.fecha} de ${choqueTitular.horaInicio} a ${choqueTitular.horaFin} (${choqueTitular.programa}). No se pueden superponer horarios.`;
+      p2MarcarErrorCampo('relevo-titular-error', 'relevo-titular', msg);
+      erroresGenerales.push(msg);
+    }
   }
 
   const normalizarCombo = (texto) => (texto || '').toString().trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -2214,8 +2179,8 @@ selectCanal?.addEventListener('change', () => {
     e.preventDefault();
     const db = p2CargarDB();
     const datos = p2ObtenerDatosFormulario();
-    if (datos.relevo && !p2SuplenteRegistrado(db, datos.relevo)) {
-      p2AbrirModalSuplente(datos.relevo, datos.programa, form);
+    if (datos.relevo && !p90SuplenteRegistrado(db, datos.relevo)) {
+      p90AbrirModalSuplente(datos.relevo, datos.programa, form);
       return;
     }
     const resultadoValidacion = p2ValidarFormulario(datos, db);
@@ -2527,7 +2492,7 @@ selectCanal?.addEventListener('change', () => {
   try { renderizarRelevosRecientes(); } catch (e) { console.warn('renderizarRelevosRecientes (inicializarParte2) failed:', e); }
 }
 
-document.addEventListener('DOMContentLoaded', inicializarParte2AgregarRelevo);
+// (inicializarParte2AgregarRelevo se llama desde inicializarApp en 00-nucleo.js)
 
 
 

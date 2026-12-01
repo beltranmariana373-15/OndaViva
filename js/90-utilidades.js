@@ -1,11 +1,11 @@
 // [MODULO 90] UTILIDADES Y MODALES: modales suplente/programa, tour, header anio, export CSV/PDF/JSON, nuevas funcionalidades
-function p2SuplenteRegistrado(db, nombre) {
+function p90SuplenteRegistrado(db, nombre) {
   const clave = (nombre || '').trim().toLocaleLowerCase();
   if (!clave) return true;
   return (db.presentadores || []).some((p) => (p.nombre || '').trim().toLocaleLowerCase() === clave);
 }
 
-function p2RegistrarSuplente(nombre, canalId, programa) {
+function p90RegistrarSuplente(nombre, canalId, programa) {
   const db = p2CargarDB();
   const limpio = (nombre || '').trim();
   if (!limpio) return null;
@@ -35,7 +35,7 @@ function p2RegistrarSuplente(nombre, canalId, programa) {
 
 
 // MODAL DE REGISTRO DE SUPLENTE
-function p2AbrirModalSuplente(nombre, programa, form) {
+function p90AbrirModalSuplente(nombre, programa, form) {
   const modal = document.getElementById('modal-registrar-suplente');
   if (!modal) return;
   const db = p2CargarDB();
@@ -43,7 +43,7 @@ function p2AbrirModalSuplente(nombre, programa, form) {
   const error = document.getElementById('suplente-error');
   const btnConfirm = document.getElementById('btn-suplente-confirm');
   const msg = document.getElementById('suplente-message');
-  p2SuplenteFormActual = form || null;
+  p90SuplenteFormActual = form || null;
   if (msg) msg.textContent = `El presentador "${nombre}" no está registrado. ¿Deseas registrarlo?`;
   if (error) {
     error.hidden = true;
@@ -64,7 +64,7 @@ function p2AbrirModalSuplente(nombre, programa, form) {
   abrirModal('modal-registrar-suplente');
 }
 
-function p2ConfirmarRegistroSuplente() {
+function p90ConfirmarRegistroSuplente() {
   const modal = document.getElementById('modal-registrar-suplente');
   const select = document.getElementById('suplente-canal');
   const error = document.getElementById('suplente-error');
@@ -80,15 +80,15 @@ function p2ConfirmarRegistroSuplente() {
   const programa = modal?.dataset.programa || '';
   p2RegistrarSuplente(nombre, canalId, programa);
   cerrarModal('modal-registrar-suplente');
-  const form = p2SuplenteFormActual;
-  p2SuplenteFormActual = null;
+  const form = p90SuplenteFormActual;
+  p90SuplenteFormActual = null;
   if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
   else if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
 }
 
-function p2CancelarRegistroSuplente() {
+function p90CancelarRegistroSuplente() {
   cerrarModal('modal-registrar-suplente');
-  p2SuplenteFormActual = null;
+  p90SuplenteFormActual = null;
   document.getElementById('relevo-cubridor')?.focus();
 }
 
@@ -96,8 +96,8 @@ function p2CancelarRegistroSuplente() {
 
 // INICIALIZACIÓN DEL MODAL DE SUPLENTE
 function p2InicializarModalSuplente() {
-  document.getElementById('btn-suplente-confirm')?.addEventListener('click', p2ConfirmarRegistroSuplente);
-  document.getElementById('btn-suplente-cancel')?.addEventListener('click', p2CancelarRegistroSuplente);
+  document.getElementById('btn-suplente-confirm')?.addEventListener('click', p90ConfirmarRegistroSuplente);
+  document.getElementById('btn-suplente-cancel')?.addEventListener('click', p90CancelarRegistroSuplente);
 }
 
 // INICIALIZACIÓN DEL MODAL EDICIÓN RELEVO
@@ -119,16 +119,15 @@ function p2InicializarModalEditarRelevo() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', p2InicializarModalSuplente);
-document.addEventListener('DOMContentLoaded', p2InicializarModalEditarRelevo);
+// (p2InicializarModalSuplente y p2InicializarModalEditarRelevo se llaman desde inicializarApp en 00-nucleo.js)
 
 
 
 // ASIGNACIÓN DE PROGRAMA (EXISTENTE O NUEVO)
-let p3ProgramaModalSaltar = false;
-let p3ProgramaCallback = null;
+let p90ProgramaModalSaltar = false;
+let p90ProgramaCallback = null;
 
-function p3PoblarSelectoresPrograma() {
+function p90PoblarSelectoresPrograma() {
   const db = p3CargarDB();
   const selExistente = document.getElementById('asignar-programa-existente');
   const selCanal = document.getElementById('asignar-programa-canal');
@@ -146,13 +145,13 @@ function p3PoblarSelectoresPrograma() {
   }
 }
 
-function p3AbrirModalPrograma(config) {
+function p90AbrirModalPrograma(config) {
    const cb = config?.callback;
    if (typeof cb === 'function') cb(config?.programaActual || '', '');
    return;
 }
 
-function p3ConfirmarPrograma() {
+function p90ConfirmarPrograma() {
   const selExistente = document.getElementById('asignar-programa-existente');
    const inputNuevo = document.getElementById('asignar-programa-nuevo');
    const err = document.getElementById('asignar-programa-error');
@@ -169,30 +168,30 @@ function p3ConfirmarPrograma() {
     }
     return;
   }
-  const cb = p3ProgramaCallback;
-  p3ProgramaCallback = null;
+  const cb = p90ProgramaCallback;
+  p90ProgramaCallback = null;
   cerrarModal('modal-asignar-programa');
    if (typeof cb === 'function') cb(nombre, '');
 }
 
-function p3CancelarPrograma() {
-  p3ProgramaCallback = null;
+function p90CancelarPrograma() {
+  p90ProgramaCallback = null;
   cerrarModal('modal-asignar-programa');
 }
 
 
 
 // INICIALIZACIÓN DEL MODAL DE PROGRAMA
-function p3InicializarModalPrograma() {
-  document.getElementById('btn-asignar-programa-confirm')?.addEventListener('click', p3ConfirmarPrograma);
-  document.getElementById('btn-asignar-programa-cancel')?.addEventListener('click', p3CancelarPrograma);
+function p90InicializarModalPrograma() {
+  document.getElementById('btn-asignar-programa-confirm')?.addEventListener('click', p90ConfirmarPrograma);
+  document.getElementById('btn-asignar-programa-cancel')?.addEventListener('click', p90CancelarPrograma);
   document.getElementById('asignar-programa-nuevo')?.addEventListener('input', (e) => {
     const wrap = document.getElementById('asignar-programa-canal-wrap');
     if (wrap) wrap.hidden = !(e.target.value || '').trim();
   });
 }
 
-document.addEventListener('DOMContentLoaded', p3InicializarModalPrograma);
+// (p90InicializarModalPrograma se llama desde inicializarApp en 00-nucleo.js)
 
 // INICIALIZACIÓN DE GUÍA DE BIENVENIDA (RELEVOS)
 function inicializarGuiaBienvenidaRelevos() {
@@ -205,7 +204,7 @@ function inicializarGuiaBienvenidaRelevos() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', inicializarGuiaBienvenidaRelevos);
+// (inicializarGuiaBienvenidaRelevos se llama desde inicializarApp en 00-nucleo.js)
 
 /* ---------- Anclar header de detalle de año justo debajo de la navbar ---------- */
 function ajustarTopHeaderAnio() {
@@ -244,7 +243,7 @@ function iniciarHeaderAnio() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', iniciarHeaderAnio);
+// (iniciarHeaderAnio se llama desde inicializarApp en 00-nucleo.js)
 window.addEventListener('load', iniciarHeaderAnio);
 
 /* ============================================================
@@ -523,8 +522,53 @@ function generarPDFReporte() {
     y += 14;
   });
 
+  // Incluir gráfica de relevos en el PDF (Nivel 3 - Gráficas Chart.js)
+  try {
+    const chartInstance = typeof P5_CHART_INSTANCES !== 'undefined'
+      ? P5_CHART_INSTANCES.get('weekly-reliefs-chart')
+      : null;
+    if (chartInstance) {
+      const imgData = chartInstance.toBase64Image();
+      y += 10;
+      if (y > 200) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFontSize(14);
+      doc.text('Gráfica de Reemplazos por Semana', 20, y);
+      y += 8;
+      doc.addImage(imgData, 'PNG', 20, y, 170, 80);
+      y += 85;
+    }
+  } catch (e) {
+    console.warn('No se pudo incluir la gráfica en el PDF:', e);
+  }
+
   const sufijo = periodo.seleccionado ? `-${periodo.tipo}-${periodo.fechaInicio}` : '-todos';
   doc.save(`reporte-relevos-onda-viva${sufijo}.pdf`);
+}
+
+// Exportar gráfica individual a PNG (Nivel 3 - Gráficas Chart.js)
+function exportarGraficaPNG(containerId) {
+  const chartInstance = typeof P5_CHART_INSTANCES !== 'undefined'
+    ? P5_CHART_INSTANCES.get(containerId)
+    : null;
+  if (!chartInstance) {
+    abrirAlertaGenerica('No hay gráfica disponible para exportar.');
+    return;
+  }
+  try {
+    const imgData = chartInstance.toBase64Image();
+    const enlace = document.createElement('a');
+    enlace.download = `grafica-${containerId}-onda-viva.png`;
+    enlace.href = imgData;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+  } catch (e) {
+    console.error('Error exportando gráfica a PNG:', e);
+    abrirAlertaGenerica('Error al exportar la gráfica.');
+  }
 }
 
 // Descargar respaldo JSON (Nivel 3)
@@ -618,6 +662,7 @@ function inicializarNuevasFuncionalidades() {
   document.getElementById('btn-exportar-estadisticas-csv')?.addEventListener('click', exportarCSV);
   document.getElementById('btn-exportar-estadisticas-pdf')?.addEventListener('click', generarPDFReporte);
   document.getElementById('btn-generar-reporte-mensual')?.addEventListener('click', generarPDFReporte);
+  document.getElementById('btn-exportar-grafica-png')?.addEventListener('click', () => exportarGraficaPNG('weekly-reliefs-chart'));
 
   // Respaldo JSON + CSV + Reporte en Administración
   document.getElementById('btn-descargar-backup-json')?.addEventListener('click', descargarBackupJSON);
@@ -628,7 +673,7 @@ function inicializarNuevasFuncionalidades() {
 // ============================================================
 // GENERAR HORARIO ALEATORIO (usando presentadores y programas reales)
 // ============================================================
-function p4cfGenerarHorarioAleatorio() {
+function p90cfGenerarHorarioAleatorio() {
   const db = p4cfDb();
   const canal = db.channels.find((c) => c.id === p4cfActiveChannelId);
   if (!canal) return;
@@ -784,7 +829,7 @@ function p4cfGenerarHorarioAleatorio() {
   });
 }
 // Event listener para el nuevo botón
-document.getElementById('p4cf-btn-generar-aleatorio')?.addEventListener('click', p4cfGenerarHorarioAleatorio);
+document.getElementById('p4cf-btn-generar-aleatorio')?.addEventListener('click', p90cfGenerarHorarioAleatorio);
 
-document.addEventListener('DOMContentLoaded', inicializarNuevasFuncionalidades);
+// (inicializarNuevasFuncionalidades se llama desde inicializarApp en 00-nucleo.js)
 

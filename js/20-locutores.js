@@ -1292,16 +1292,16 @@ function p3AgregarPresentador(e) {
     return;
   }
 
-  const saltarProgramaModal = p3ProgramaModalSaltar;
-  p3ProgramaModalSaltar = false;
+  const saltarProgramaModal = p90ProgramaModalSaltar;
+  p90ProgramaModalSaltar = false;
   if (!saltarProgramaModal) {
     const form = inputPrograma?.closest('form');
-    p3AbrirModalPrograma({
+    p90AbrirModalPrograma({
       mensaje: '¿Qué programa deseas asignar a este presentador?',
       programaActual: programa,
       callback: (nombrePrograma) => {
         if (inputPrograma) inputPrograma.value = nombrePrograma;
-        p3ProgramaModalSaltar = true;
+        p90ProgramaModalSaltar = true;
         if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
         else if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
       }
@@ -2528,7 +2528,7 @@ function inicializarParte3Presentadores() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', inicializarParte3Presentadores);
+// (inicializarParte3Presentadores se llama desde inicializarApp en 00-nucleo.js)
 
 // Parte 5: Estadisticas y reportes
 const P5_STORAGE_KEY = 'ondaVivaBitacoraRelevos_v3';

@@ -4,14 +4,16 @@ const LEGACY_STORAGE_KEY = 'ondaVivaBitacoraRelevos_v2';
 const DATA_WIPE_KEY = 'ondaVivaDatosEliminados';
 
 // CONFIGURACIÓN DE FIREBASE
-const firebaseConfig = {
-  apiKey: "AIzaSyD0OImDmUj3a-yczcSoMXUmRtvvJPwQ_zs",
-  authDomain: "onda-viva-1a370.firebaseapp.com",
-  projectId: "onda-viva-1a370",
-  storageBucket: "onda-viva-1a370.firebasestorage.app",
-  messagingSenderId: "234509049370",
-  appId: "1:234509049370:web:8e55a398cc791f2f7d7ba3",
-  measurementId: "G-DDLM1DJYJR"
+// IMPORTANTE: Configura tus credenciales de Firebase en un archivo separado
+// o define firebaseConfig antes de cargar este modulo. No hardcodees claves API.
+const firebaseConfig = window.firebaseConfig || {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: '',
+  measurementId: ''
 };
 
 // FIREBASE: RUTA COMPARTIDA Y REFERENCIA (Cloud Firestore — colección OndaViva, documento OndaViva)
@@ -1053,15 +1055,36 @@ function renderizarVistaMeses(anio) {
 
     card.addEventListener('click', (e) => {
       const cell = e.target.closest('.mini-calendar__cell[data-date]');
-      if (cell) {
-        if (obtenerRelevosDelDia(cell.dataset.date).length === 0) {
-          mostrarVentanaSinRelevos(cell.dataset.date);
+      if (!cell) return;
+      const fechaISO = cell.dataset.date;
+      const relevosDelDia = obtenerRelevosDelDia(fechaISO);
+
+      if (relevosDelDia.length === 0) {
+        const puedeAgregar = p2EstaFechaEnRango(fechaISO);
+        if (!puedeAgregar) {
+          abrirAlertaGenerica('No hay reemplazos en esta fecha, y es una fecha alejada de la actual, por lo que no podrás agregar un reemplazo.');
           return;
         }
-        appState.nav.mes = mesNum;
-        appState.nav.fecha = cell.dataset.date;
-        cambiarNivel('day-detail');
+        abrirConfirmacionGenerica(
+          'No hay reemplazos en esta fecha. ¿Quieres crear uno?',
+          (confirmado) => {
+            if (confirmado) {
+              try {
+                const { minISO } = p2CalcularRangoFechas();
+                p2AbrirModalRelevo(fechaISO, false, minISO, true);
+              } catch (error) {
+                console.error('Error al abrir modal de reemplazo:', error);
+              }
+            }
+          },
+          { titulo: 'Crear reemplazo', textoConfirmar: 'Crear', textoCancelar: 'Cancelar', claseConfirmar: 'btn--primary' }
+        );
+        return;
       }
+
+      appState.nav.mes = mesNum;
+      appState.nav.fecha = fechaISO;
+      cambiarNivel('day-detail');
     });
 
     // Botón para agregar reemplazo en el mes
@@ -1069,11 +1092,10 @@ function renderizarVistaMeses(anio) {
       e.stopPropagation();
       try {
         const { minISO } = p2CalcularRangoFechas();
-        // Usar el primer día del mes como fecha por defecto
         const fechaDefault = `${anio}-${String(mesNum).padStart(2, '0')}-01`;
         p2AbrirModalRelevo(fechaDefault, false, minISO);
       } catch (error) {
-        console.error('Error in month card add button click:', error);
+        console.error('Error in year detail month card add button click:', error);
       }
     });
 
@@ -1085,16 +1107,10 @@ function renderizarVistaMeses(anio) {
 function renderizarDetalleAnio(anio) {
   const content = document.getElementById('anio-detalle-content');
   const titleEl = document.getElementById('anio-detalle-title');
-  const btnAddAnioDetalle = document.getElementById('btn-add-relevo-anio-detalle');
   if (!content) return;
 
   if (titleEl) titleEl.textContent = String(anio);
   content.innerHTML = '';
-
-  // Botón de agregar reemplazo en el header del año siempre visible
-  if (btnAddAnioDetalle) {
-    btnAddAnioDetalle.hidden = false;
-  }
 
   const grid = document.createElement('div');
   grid.className = 'anio-detalle-grid';
@@ -1126,7 +1142,6 @@ function renderizarDetalleAnio(anio) {
     card.innerHTML = `
       <header class="month-card__header">
         <h3 class="month-card__title">${MESES_NOMBRE[idx]} ${anio}</h3>
-        <button type="button" class="btn btn--primary btn--sm month-card__add-relevo" data-mes="${mesNum}" data-anio="${anio}" aria-label="Agregar reemplazo en ${MESES_NOMBRE[idx]} ${anio}">+ Agregar reemplazo</button>
       </header>
       <p class="month-card__summary">${relevosMes.length} reemplazo${relevosMes.length === 1 ? '' : 's'} · ${diasConRelevos} día${diasConRelevos === 1 ? '' : 's'} con registros</p>
       <div class="mini-calendar__weekdays">
@@ -1137,27 +1152,37 @@ function renderizarDetalleAnio(anio) {
 
     card.addEventListener('click', (e) => {
       const cell = e.target.closest('.mini-calendar__cell[data-date]');
-      if (cell) {
-        if (obtenerRelevosDelDia(cell.dataset.date).length === 0) {
-          mostrarVentanaSinRelevos(cell.dataset.date);
+      if (!cell) return;
+      const fechaISO = cell.dataset.date;
+      const relevosDelDia = obtenerRelevosDelDia(fechaISO);
+
+      if (relevosDelDia.length === 0) {
+        const puedeAgregar = p2EstaFechaEnRango(fechaISO);
+        if (!puedeAgregar) {
+          abrirAlertaGenerica('No hay reemplazos en esta fecha, y es una fecha alejada de la actual, por lo que no podrás agregar un reemplazo.');
           return;
         }
-        appState.nav.mes = mesNum;
-        appState.nav.fecha = cell.dataset.date;
-        cambiarNivel('day-detail');
+        abrirConfirmacionGenerica(
+          'No hay reemplazos en esta fecha. ¿Quieres crear uno?',
+          (confirmado) => {
+            if (confirmado) {
+              try {
+                const { minISO } = p2CalcularRangoFechas();
+                p2AbrirModalRelevo(fechaISO, false, minISO, true);
+              } catch (error) {
+                console.error('Error al abrir modal de reemplazo:', error);
+              }
+            }
+          },
+          { titulo: 'Crear reemplazo', textoConfirmar: 'Crear', textoCancelar: 'Cancelar', claseConfirmar: 'btn--primary' }
+        );
+        return;
       }
-    });
 
-    // Botón para agregar reemplazo en el mes
-    card.querySelector('.month-card__add-relevo')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      try {
-        const { minISO } = p2CalcularRangoFechas();
-        const fechaDefault = `${anio}-${String(mesNum).padStart(2, '0')}-01`;
-        p2AbrirModalRelevo(fechaDefault, false, minISO);
-      } catch (error) {
-        console.error('Error in year detail month card add button click:', error);
-      }
+      appState.nav.mes = mesNum;
+      appState.nav.fecha = fechaISO;
+      seleccionarSeccion('seccion-dia-detalle');
+      renderizarDetalleDiaNuevaSeccion(fechaISO);
     });
 
     grid.appendChild(card);
@@ -1967,22 +1992,6 @@ function inicializarAnioDetalle() {
   document.getElementById('btn-volver-anio-detalle')?.addEventListener('click', () => {
     cambiarNivel('years');
   });
-
-  // Botón para agregar reemplazo en el detalle del año
-  const btnAddAnioDetalle = document.getElementById('btn-add-relevo-anio-detalle');
-  if (btnAddAnioDetalle) {
-    btnAddAnioDetalle.addEventListener('click', () => {
-      try {
-        const { minISO } = p2CalcularRangoFechas();
-        // Usar el 1 de enero del año seleccionado como fecha por defecto
-        const anio = appState.nav.anio || new Date().getFullYear();
-        const fechaDefault = `${anio}-01-01`;
-        p2AbrirModalRelevo(fechaDefault, false, minISO);
-      } catch (error) {
-        console.error('Error in year detail add button click:', error);
-      }
-    });
-  }
 }
 
 function integrarFormularioEnSeccionRelevos() {
@@ -3566,8 +3575,8 @@ function inicializarParte2AgregarRelevo() {
     e.preventDefault();
     const db = p2CargarDB();
     const datos = p2ObtenerDatosFormulario();
-    if (datos.relevo && !p2SuplenteRegistrado(db, datos.relevo)) {
-      p2AbrirModalSuplente(datos.relevo, datos.programa, form);
+    if (datos.relevo && !p90SuplenteRegistrado(db, datos.relevo)) {
+      p90AbrirModalSuplente(datos.relevo, datos.programa, form);
       return;
     }
     const resultadoValidacion = p2ValidarFormulario(datos, db);
@@ -10791,15 +10800,15 @@ document.addEventListener('DOMContentLoaded', admInicializar);
 
 
 // REGISTRO RÁPIDO DE SUPLENTE NO REGISTRADO
-let p2SuplenteFormActual = null;
+let p90SuplenteFormActual = null;
 
-function p2SuplenteRegistrado(db, nombre) {
+function p90SuplenteRegistrado(db, nombre) {
   const clave = (nombre || '').trim().toLocaleLowerCase();
   if (!clave) return true;
   return (db.presentadores || []).some((p) => (p.nombre || '').trim().toLocaleLowerCase() === clave);
 }
 
-function p2RegistrarSuplente(nombre, canalId, programa) {
+function p90RegistrarSuplente(nombre, canalId, programa) {
   const db = p2CargarDB();
   const limpio = (nombre || '').trim();
   if (!limpio) return null;
@@ -10829,7 +10838,7 @@ function p2RegistrarSuplente(nombre, canalId, programa) {
 
 
 // MODAL DE REGISTRO DE SUPLENTE
-function p2AbrirModalSuplente(nombre, programa, form) {
+function p90AbrirModalSuplente(nombre, programa, form) {
   const modal = document.getElementById('modal-registrar-suplente');
   if (!modal) return;
   const db = p2CargarDB();
@@ -10837,7 +10846,7 @@ function p2AbrirModalSuplente(nombre, programa, form) {
   const error = document.getElementById('suplente-error');
   const btnConfirm = document.getElementById('btn-suplente-confirm');
   const msg = document.getElementById('suplente-message');
-  p2SuplenteFormActual = form || null;
+  p90SuplenteFormActual = form || null;
   if (msg) msg.textContent = `El presentador "${nombre}" no está registrado. ¿Deseas registrarlo?`;
   if (error) {
     error.hidden = true;
@@ -10858,7 +10867,7 @@ function p2AbrirModalSuplente(nombre, programa, form) {
   abrirModal('modal-registrar-suplente');
 }
 
-function p2ConfirmarRegistroSuplente() {
+function p90ConfirmarRegistroSuplente() {
   const modal = document.getElementById('modal-registrar-suplente');
   const select = document.getElementById('suplente-canal');
   const error = document.getElementById('suplente-error');
@@ -10874,24 +10883,24 @@ function p2ConfirmarRegistroSuplente() {
   const programa = modal?.dataset.programa || '';
   p2RegistrarSuplente(nombre, canalId, programa);
   cerrarModal('modal-registrar-suplente');
-  const form = p2SuplenteFormActual;
-  p2SuplenteFormActual = null;
+  const form = p90SuplenteFormActual;
+  p90SuplenteFormActual = null;
   if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
   else if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
 }
 
-function p2CancelarRegistroSuplente() {
+function p90CancelarRegistroSuplente() {
   cerrarModal('modal-registrar-suplente');
-  p2SuplenteFormActual = null;
+  p90SuplenteFormActual = null;
   document.getElementById('relevo-cubridor')?.focus();
 }
 
 
 
 // INICIALIZACIÓN DEL MODAL DE SUPLENTE
-function p2InicializarModalSuplente() {
-  document.getElementById('btn-suplente-confirm')?.addEventListener('click', p2ConfirmarRegistroSuplente);
-  document.getElementById('btn-suplente-cancel')?.addEventListener('click', p2CancelarRegistroSuplente);
+function p90InicializarModalSuplente() {
+  document.getElementById('btn-suplente-confirm')?.addEventListener('click', p90ConfirmarRegistroSuplente);
+  document.getElementById('btn-suplente-cancel')?.addEventListener('click', p90CancelarRegistroSuplente);
 }
 
 // INICIALIZACIÓN DEL MODAL EDICIÓN RELEVO

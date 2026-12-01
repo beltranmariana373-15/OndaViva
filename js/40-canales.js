@@ -1795,7 +1795,8 @@ function p4InicializarNotasEspeciales() {
   });
   p4RenderizarNotasEspeciales(p4CargarDB());
 }
-document.addEventListener('DOMContentLoaded', p4InicializarNotasEspeciales);
+
+// (p4InicializarNotasEspeciales se llama desde inicializarApp en 00-nucleo.js)
 
 const P4_DIAS_SEMANA = [
   { key: 'lunes', label: 'Lunes' },
@@ -3112,16 +3113,7 @@ function p4cfInicializarEventos() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  p4cfInicializarCanales();
-  p4cfSincronizarBotonConfigInicial();
-  p4cfAplicarResaltadoConfigPendiente();
-  p4cfInicializarEventos();
-  if (appState.nav.seccion === 'seccion-canales') {
-    p4cfRenderCanalesList();
-  }
-  p4ActualizarMonitores();
-});
+// (p4cf inicialización se llama desde inicializarApp en 00-nucleo.js)
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
@@ -3223,7 +3215,7 @@ function inicializarTourAyuda() {
   document.getElementById('btn-tour-close')?.addEventListener('click', terminarTour);
 }
 
-document.addEventListener('DOMContentLoaded', inicializarTourAyuda);
+// (inicializarTourAyuda se llama desde inicializarApp en 00-nucleo.js)
 
 function mostrarModalBloqueoConfig() {
   const overlay = document.createElement('div');

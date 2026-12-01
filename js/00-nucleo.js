@@ -5,14 +5,16 @@ const LEGACY_STORAGE_KEY = 'ondaVivaBitacoraRelevos_v2';
 const DATA_WIPE_KEY = 'ondaVivaDatosEliminados';
 
 // CONFIGURACIÓN DE FIREBASE
-const firebaseConfig = {
-  apiKey: "AIzaSyD0OImDmUj3a-yczcSoMXUmRtvvJPwQ_zs",
-  authDomain: "onda-viva-1a370.firebaseapp.com",
-  projectId: "onda-viva-1a370",
-  storageBucket: "onda-viva-1a370.firebasestorage.app",
-  messagingSenderId: "234509049370",
-  appId: "1:234509049370:web:8e55a398cc791f2f7d7ba3",
-  measurementId: "G-DDLM1DJYJR"
+// IMPORTANTE: Configura tus credenciales de Firebase en un archivo separado
+// o define firebaseConfig antes de cargar este modulo. No hardcodees claves API.
+const firebaseConfig = window.firebaseConfig || {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: '',
+  measurementId: ''
 };
 
 // FIREBASE: RUTA COMPARTIDA Y REFERENCIA (Cloud Firestore — colección OndaViva, documento OndaViva)
@@ -28,6 +30,59 @@ try {
   firebaseListo = true;
 } catch (err) {
   console.warn('Firebase no disponible, la app sigue sin conexión:', err);
+  mostrarAlertaFirebase('Firebase no disponible. Los datos se guardan localmente en este dispositivo.');
+}
+
+function mostrarAlertaFirebase(mensaje) {
+  let banner = document.getElementById('firebase-estado-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'firebase-estado-banner';
+    banner.className = 'alerta-firebase';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#ffebee;color:#b71c1c;padding:10px 16px;font-size:14px;z-index:10000;border-bottom:1px solid #ffcdd2;text-align:center;';
+    document.body.insertBefore(banner, document.body.firstChild);
+  }
+  banner.innerHTML = `
+    <span style="display:inline-flex;align-items:center;gap:8px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#b71c1c;display:inline-block;"></span>
+      ${mensaje}
+    </span>
+    <button id="btn-reintentar-firebase" style="margin-left:12px;padding:6px 12px;background:#b71c1c;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;">
+      Reintentar
+    </button>
+    <button id="btn-cerrar-firebase-alerta" style="margin-left:8px;padding:6px 12px;background:#fff;color:#b71c1c;border:1px solid #b71c1c;border-radius:4px;cursor:pointer;font-size:13px;">
+      Cerrar
+    </button>
+  `;
+  banner.hidden = false;
+
+  const btnReintentar = document.getElementById('btn-reintentar-firebase');
+  const btnCerrar = document.getElementById('btn-cerrar-firebase-alerta');
+  btnReintentar?.addEventListener('click', () => {
+    btnReintentar.disabled = true;
+    btnReintentar.textContent = 'Reintentando...';
+    try {
+      if (typeof firebase === 'undefined') {
+        throw new Error('SDK DE FIREBASE NO CARGADO');
+      }
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+      firebaseDbRef = db.collection('OndaViva').doc('OndaViva');
+      firebaseListo = true;
+      firebaseEscuchando = false;
+      banner.hidden = true;
+      btnReintentar.disabled = false;
+      btnReintentar.textContent = 'Reintentar';
+      refrescarTodo();
+    } catch (e) {
+      btnReintentar.disabled = false;
+      btnReintentar.textContent = 'Reintentar';
+      console.warn('Firebase reintento falló:', e);
+    }
+  });
+  btnCerrar?.addEventListener('click', () => {
+    banner.hidden = true;
+  });
 }
 
 const MESES_NOMBRE = [
@@ -161,10 +216,12 @@ function cargarDB() {
     }, (err) => {
       firebaseEscuchando = false;
       console.warn('[DB] Firebase rechazó la lectura (revisa las reglas de Cloud Firestore):', err);
+      mostrarAlertaFirebase('Firebase rechazó la lectura. Verifica las reglas de Cloud Firestore.');
     });
   } catch (err) {
     firebaseEscuchando = false;
     console.warn('[DB] Firebase no pudo escuchar la ruta compartida:', err);
+    mostrarAlertaFirebase('Firebase no pudo escuchar la ruta compartida.');
   }
 }
 
@@ -184,6 +241,7 @@ function guardarDB() {
   if (firebaseListo) {
     firebaseDbRef.set(appState.db).catch((e) => {
       console.warn('[DB] Firebase no pudo guardar (revisa las reglas de Cloud Firestore):', e);
+      mostrarAlertaFirebase('Firebase no pudo guardar. Los cambios están solo en este dispositivo.');
     });
   }
   avisarCambioCompartido();
@@ -245,26 +303,54 @@ function cargarDesdeLocalStorage() {
 
 
 
-function inicializarSincronizacionAlmacenamiento() {
-  // CAMBIOS DE ALMACENAMIENTO ENTRE PESTAÑAS
-  window.addEventListener('storage', (event) => {
-    if (event.key === STORAGE_KEY || event.key === DATA_WIPE_KEY) {
-      recargarDatosCompartidos('storage');
-    }
-  });
+let recargando = false;
 
-  // CANAL DE SINCRONIZACIÓN MISMO ORIGEN
+function inicializarSincronizacionAlmacenamiento() {
+  // CANAL DE SINCRONIZACIÓN MISMO ORIGEN (BroadcastChannel es preferible a storage event)
+  let broadcastActivo = false;
   try {
     if ('BroadcastChannel' in window) {
       syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
-      syncChannel.onmessage = () => recargarDatosCompartidos('canal');
+      syncChannel.onmessage = () => {
+        if (!recargando) {
+          recargando = true;
+          recargarDatosCompartidos('canal');
+          setTimeout(() => { recargando = false; }, 1000);
+        }
+      };
+      broadcastActivo = true;
     }
   } catch (e) { console.warn('BroadcastChannel no disponible:', e); }
 
+  // STORAGE EVENT como fallback (solo si BroadcastChannel no está activo)
+  if (!broadcastActivo) {
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY || event.key === DATA_WIPE_KEY) {
+        if (!recargando) {
+          recargando = true;
+          recargarDatosCompartidos('storage');
+          setTimeout(() => { recargando = false; }, 1000);
+        }
+      }
+    });
+  }
+
   // REVISIÓN AL ENFOCAR O ACTIVAR LA PESTAÑA
-  window.addEventListener('focus', () => recargarDatosCompartidos('focus'));
+  window.addEventListener('focus', () => {
+    if (!recargando) {
+      recargando = true;
+      recargarDatosCompartidos('focus');
+      setTimeout(() => { recargando = false; }, 1000);
+    }
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') recargarDatosCompartidos('visible');
+    if (document.visibilityState === 'visible') {
+      if (!recargando) {
+        recargando = true;
+        recargarDatosCompartidos('visible');
+        setTimeout(() => { recargando = false; }, 1000);
+      }
+    }
   });
 }
 
@@ -1003,9 +1089,14 @@ function seleccionarSeccion(seccionId, opciones = {}) {
   if (seccionId === 'seccion-relevos') {
     aplicarSubvistaRelevos();
   } else {
-    // Asegurar que ninguna subvista de Reemplazos quede visible en otra seccion.
-    setVisibleSeccion(document.getElementById('seccion-dia-detalle'), false);
-    setVisibleSeccion(document.getElementById('seccion-anio-detalle'), false);
+    // Asegurar que ninguna subvista de Reemplazos quede visible en otra seccion,
+    // pero NO ocultar seccion-dia-detalle ni seccion-anio-detalle si son el target.
+    if (seccionId !== 'seccion-dia-detalle') {
+      setVisibleSeccion(document.getElementById('seccion-dia-detalle'), false);
+    }
+    if (seccionId !== 'seccion-anio-detalle') {
+      setVisibleSeccion(document.getElementById('seccion-anio-detalle'), false);
+    }
   }
 
   // 4) Estado activo en la navbar (incluye "Mas opciones").
@@ -1175,15 +1266,36 @@ function renderizarVistaMeses(anio) {
 
     card.addEventListener('click', (e) => {
       const cell = e.target.closest('.mini-calendar__cell[data-date]');
-      if (cell) {
-        if (obtenerRelevosDelDia(cell.dataset.date).length === 0) {
-          mostrarVentanaSinRelevos(cell.dataset.date);
+      if (!cell) return;
+      const fechaISO = cell.dataset.date;
+      const relevosDelDia = obtenerRelevosDelDia(fechaISO);
+
+      if (relevosDelDia.length === 0) {
+        const puedeAgregar = p2EstaFechaEnRango(fechaISO);
+        if (!puedeAgregar) {
+          abrirAlertaGenerica('No hay reemplazos en esta fecha, y es una fecha alejada de la actual, por lo que no podrás agregar un reemplazo.');
           return;
         }
-        appState.nav.mes = mesNum;
-        appState.nav.fecha = cell.dataset.date;
-        cambiarNivel('day-detail');
+        abrirConfirmacionGenerica(
+          'No hay reemplazos en esta fecha. ¿Quieres crear uno?',
+          (confirmado) => {
+            if (confirmado) {
+              try {
+                const { minISO } = p2CalcularRangoFechas();
+                p2AbrirModalRelevo(fechaISO, false, minISO, true);
+              } catch (error) {
+                console.error('Error al abrir modal de reemplazo:', error);
+              }
+            }
+          },
+          { titulo: 'Crear reemplazo', textoConfirmar: 'Crear', textoCancelar: 'Cancelar', claseConfirmar: 'btn--primary' }
+        );
+        return;
       }
+
+      appState.nav.mes = mesNum;
+      appState.nav.fecha = fechaISO;
+      cambiarNivel('day-detail');
     });
 
     // Botón para agregar reemplazo en el mes
@@ -1207,16 +1319,10 @@ function renderizarVistaMeses(anio) {
 function renderizarDetalleAnio(anio) {
   const content = document.getElementById('anio-detalle-content');
   const titleEl = document.getElementById('anio-detalle-title');
-  const btnAddAnioDetalle = document.getElementById('btn-add-relevo-anio-detalle');
   if (!content) return;
 
   if (titleEl) titleEl.textContent = String(anio);
   content.innerHTML = '';
-
-  // Botón de agregar reemplazo en el header del año siempre visible
-  if (btnAddAnioDetalle) {
-    btnAddAnioDetalle.hidden = false;
-  }
 
   const grid = document.createElement('div');
   grid.className = 'anio-detalle-grid';
@@ -1248,7 +1354,6 @@ function renderizarDetalleAnio(anio) {
     card.innerHTML = `
       <header class="month-card__header">
         <h3 class="month-card__title">${MESES_NOMBRE[idx]} ${anio}</h3>
-        <button type="button" class="btn btn--primary btn--sm month-card__add-relevo" data-mes="${mesNum}" data-anio="${anio}" aria-label="Agregar reemplazo en ${MESES_NOMBRE[idx]} ${anio}">+ Agregar reemplazo</button>
       </header>
       <p class="month-card__summary">${relevosMes.length} reemplazo${relevosMes.length === 1 ? '' : 's'} · ${diasConRelevos} día${diasConRelevos === 1 ? '' : 's'} con registros</p>
       <div class="mini-calendar__weekdays">
@@ -1259,27 +1364,37 @@ function renderizarDetalleAnio(anio) {
 
     card.addEventListener('click', (e) => {
       const cell = e.target.closest('.mini-calendar__cell[data-date]');
-      if (cell) {
-        if (obtenerRelevosDelDia(cell.dataset.date).length === 0) {
-          mostrarVentanaSinRelevos(cell.dataset.date);
+      if (!cell) return;
+      const fechaISO = cell.dataset.date;
+      const relevosDelDia = obtenerRelevosDelDia(fechaISO);
+
+      if (relevosDelDia.length === 0) {
+        const puedeAgregar = p2EstaFechaEnRango(fechaISO);
+        if (!puedeAgregar) {
+          abrirAlertaGenerica('No hay reemplazos en esta fecha, y es una fecha alejada de la actual, por lo que no podrás agregar un reemplazo.');
           return;
         }
-        appState.nav.mes = mesNum;
-        appState.nav.fecha = cell.dataset.date;
-        cambiarNivel('day-detail');
+        abrirConfirmacionGenerica(
+          'No hay reemplazos en esta fecha. ¿Quieres crear uno?',
+          (confirmado) => {
+            if (confirmado) {
+              try {
+                const { minISO } = p2CalcularRangoFechas();
+                p2AbrirModalRelevo(fechaISO, false, minISO, true);
+              } catch (error) {
+                console.error('Error al abrir modal de reemplazo:', error);
+              }
+            }
+          },
+          { titulo: 'Crear reemplazo', textoConfirmar: 'Crear', textoCancelar: 'Cancelar', claseConfirmar: 'btn--primary' }
+        );
+        return;
       }
-    });
 
-    // Botón para agregar reemplazo en el mes
-    card.querySelector('.month-card__add-relevo')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      try {
-        const { minISO } = p2CalcularRangoFechas();
-        const fechaDefault = `${anio}-${String(mesNum).padStart(2, '0')}-01`;
-        p2AbrirModalRelevo(fechaDefault, false, minISO);
-      } catch (error) {
-        console.error('Error in year detail month card add button click:', error);
-      }
+      appState.nav.mes = mesNum;
+      appState.nav.fecha = fechaISO;
+      seleccionarSeccion('seccion-dia-detalle');
+      renderizarDetalleDiaNuevaSeccion(fechaISO);
     });
 
     grid.appendChild(card);
@@ -1689,3 +1804,75 @@ function renderizarRelevosRecientes() {
 }
 
 // Buscador multifiltro
+
+// ============================================================
+// INICIALIZACIÓN CENTRALIZADA — ELIMINA ACOPAMIENTO POR ORDEN defer
+// Todas las inicializaciones de módulos se disparan desde aquí
+// en el orden correcto de dependencias, dentro de un solo DOMContentLoaded.
+// ============================================================
+function inicializarApp() {
+  // 1) NÚCLEO (00-nucleo.js)
+  try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
+  try { inicializarModalesConfirmacion(); } catch (e) { console.warn('inicializarModalesConfirmacion failed:', e); }
+  try { inicializarBorradoTotal(); } catch (e) { console.warn('inicializarBorradoTotal failed:', e); }
+  try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar failed:', e); }
+  try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar failed:', e); }
+  try { inicializarSincronizacionAlmacenamiento(); } catch (e) { console.warn('inicializarSincronizacionAlmacenamiento failed:', e); }
+
+  // 2) REEMPLAZOS (10-reemplazos.js)
+  try { integrarFormularioEnSeccionRelevos(); } catch (e) { console.warn('integrarFormularioEnSeccionRelevos failed:', e); }
+  try { inicializarControlAnios(); } catch (e) { console.warn('inicializarControlAnios failed:', e); }
+  try { inicializarBuscador(); } catch (e) { console.warn('inicializarBuscador failed:', e); }
+  try { inicializarDiaDetalle(); } catch (e) { console.warn('inicializarDiaDetalle failed:', e); }
+  try { inicializarAnioDetalle(); } catch (e) { console.warn('inicializarAnioDetalle failed:', e); }
+  try { renderizarVistaAnios(); } catch (e) { console.warn('renderizarVistaAnios failed:', e); }
+  try { renderizarBreadcrumbs(); } catch (e) { console.warn('renderizarBreadcrumbs failed:', e); }
+  try { inicializarParte2AgregarRelevo(); } catch (e) { console.warn('inicializarParte2AgregarRelevo failed:', e); }
+
+  // 3) LOCUTORES (20-locutores.js)
+  try { inicializarParte3Presentadores(); } catch (e) { console.warn('inicializarParte3Presentadores failed:', e); }
+
+  // 4) CANALES (40-canales.js)
+  try { p4InicializarNotasEspeciales(); } catch (e) { console.warn('p4InicializarNotasEspeciales failed:', e); }
+  try { p4cfInicializarCanales(); } catch (e) { console.warn('p4cfInicializarCanales failed:', e); }
+  try { p4cfSincronizarBotonConfigInicial(); } catch (e) { console.warn('p4cfSincronizarBotonConfigInicial failed:', e); }
+  try { p4cfAplicarResaltadoConfigPendiente(); } catch (e) { console.warn('p4cfAplicarResaltadoConfigPendiente failed:', e); }
+  try { p4cfInicializarEventos(); } catch (e) { console.warn('p4cfInicializarEventos failed:', e); }
+  try { inicializarTourAyuda(); } catch (e) { console.warn('inicializarTourAyuda failed:', e); }
+  if (appState.nav.seccion === 'seccion-canales') {
+    try { p4cfRenderCanalesList(); } catch (e) { console.warn('p4cfRenderCanalesList failed:', e); }
+  }
+  try { p4ActualizarMonitores(); } catch (e) { console.warn('p4ActualizarMonitores failed:', e); }
+
+  // 5) RESPALDO (50-respaldo.js)
+  try { admInicializar(); } catch (e) { console.warn('admInicializar failed:', e); }
+
+  // 6) ESTADÍSTICAS (30-estadisticas.js)
+  try { inicializarParte5Estadisticas(); } catch (e) { console.warn('inicializarParte5Estadisticas failed:', e); }
+
+  // 7) UTILIDADES (90-utilidades.js)
+  try { p2InicializarModalSuplente(); } catch (e) { console.warn('p2InicializarModalSuplente failed:', e); }
+  try { p2InicializarModalEditarRelevo(); } catch (e) { console.warn('p2InicializarModalEditarRelevo failed:', e); }
+  try { p90InicializarModalPrograma(); } catch (e) { console.warn('p90InicializarModalPrograma failed:', e); }
+  try { inicializarGuiaBienvenidaRelevos(); } catch (e) { console.warn('inicializarGuiaBienvenidaRelevos failed:', e); }
+  try { iniciarHeaderAnio(); } catch (e) { console.warn('iniciarHeaderAnio failed:', e); }
+  try { inicializarNuevasFuncionalidades(); } catch (e) { console.warn('inicializarNuevasFuncionalidades failed:', e); }
+
+  // 8) ESTADO INICIAL DE NAVEGACIÓN
+  try { refrescarTodo(); } catch (e) { console.warn('refrescarTodo startup failed:', e); }
+  try { seleccionarSeccion('seccion-inicio'); } catch (e) { console.warn('seleccionarSeccion startup failed:', e); }
+  try { cambiarNivel('years'); } catch (e) { console.warn('cambiarNivel startup failed:', e); }
+  try {
+    history.replaceState({ ondaViva: true, nav: obtenerEstadoNavegacion() }, '');
+  } catch (e) { console.warn('history.replaceState startup failed:', e); }
+
+  // Fallback: asegurar navbar inicializada
+  setTimeout(() => {
+    const navbar = document.getElementById('navbar');
+    if (navbar && navbar.dataset.navbarBound !== '1') {
+      try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
+    }
+  }, 0);
+}
+
+document.addEventListener('DOMContentLoaded', inicializarApp);

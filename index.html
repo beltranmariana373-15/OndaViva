@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Reemplazos de la radio — Emisora Digital Juvenil Onda Viva">
   <title>Bitácora de Relevos | Onda Viva</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.gstatic.com/firebasejs; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com; connect-src 'self' https://onda-viva-1a370.firebaseapp.com https://onda-viva-1a370.firestore.googleapis.com https://firestore.googleapis.com https://www.gstatic.com https://firebase.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;">
   <!-- CSS modular por seccion (orden de cascada: base -> componentes -> ... -> misc) -->
   <link rel="stylesheet" href="css/00-base.css">
   <link rel="stylesheet" href="css/10-componentes.css">
@@ -337,7 +338,6 @@
             <p class="anio-detalle-bienvenida__texto">Aca encontraras los reemplazos del año seleccionado, podrás ver y borrar los reemplazos creados antes de 1 mes de la fecha actual, los registros de reemplazos más recientes se podrán editar (NO PODRAS CREAR NUEVOS REEMPLAZOS ANTES DE 1 MES DE LA FECHA ACTUAL)</p>
             <span id="anio-detalle-title" class="anio-detalle-anyo" aria-hidden="true"></span>
           </div>
-          <button type="button" id="btn-add-relevo-anio-detalle" class="btn btn--primary btn--sm" hidden>+ Registrar reemplazo</button>
         </div>
       </header>
       <div id="anio-detalle-content">
@@ -1924,6 +1924,9 @@
           <button type="button" id="btn-exportar-estadisticas-excel" class="btn btn--primary" hidden>
             Exportar a Excel
           </button>
+          <button type="button" id="btn-exportar-grafica-png" class="btn btn--secondary" hidden>
+            Gráfica PNG
+          </button>
         </div>
       </div>
 
@@ -2462,9 +2465,16 @@
     </form>
   </fieldset>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <!-- JS modular por seccion (orden de carga: nucleo -> estadisticas -> reemplazos -> locutores -> canales -> respaldo -> utilidades) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"
+          integrity="sha256-Nn0Lmu8KjAhxcTXGfUvMJqXUpxA+Ioodp8M67bkeKF8="
+          crossorigin="anonymous"
+          defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"
+          integrity="sha256-ua48QvAadxwUVaIoPxr7+tGGb3KMJCgoFrcVwV+NsEA="
+          crossorigin="anonymous"
+          defer></script>
+  <script src="js/chart.umd.min.js" defer></script>
+<!-- JS modular por seccion (orden de carga: nucleo -> estadisticas -> reemplazos -> locutores -> canales -> respaldo -> utilidades) -->
 <script src="js/00-nucleo.js" defer></script>
 <script src="js/30-estadisticas.js" defer></script>
 <script src="js/10-reemplazos.js" defer></script>

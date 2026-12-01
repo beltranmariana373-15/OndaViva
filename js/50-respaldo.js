@@ -470,10 +470,10 @@ function admInicializar() {
   admRenderizarPapelera();
 }
 
-document.addEventListener('DOMContentLoaded', admInicializar);
+// (admInicializar se llama desde inicializarApp en 00-nucleo.js)
 
 
 
 // REGISTRO RÁPIDO DE SUPLENTE NO REGISTRADO
-let p2SuplenteFormActual = null;
+let p90SuplenteFormActual = null;
 
