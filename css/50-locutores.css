@@ -48,8 +48,9 @@
   animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
-.presenter-card--carga-1 { background: var(--color-verde-claro); }
-.presenter-card--carga-2 { background: var(--color-durazno); }
+.presenter-card--carga-0 { background: var(--color-verde-medio); }
+.presenter-card--carga-1 { background: var(--color-amarillo); }
+.presenter-card--carga-2 { background: var(--color-naranja); }
 .presenter-card--carga-3 { background: var(--color-rojo); }
 
 .presenter-legend-box {

@@ -259,9 +259,9 @@
         <p class="form-help">El registro semanal corresponde a la fecha actual. Al terminar la semana, esos datos quedan guardados y pueden consultarse desde la barra de búsqueda o en el calendario según el año.</p>
         <div class="weekly-reliefs__header-actions">
           <select id="weekly-view-select" class="form-control form-control--sm" aria-label="Tipo de vista del registro semanal">
-            <option value="table" selected>Tabla</option>
+            <option value="table">Tabla</option>
             <option value="barras-horizontales">Gráfica: Barras horizontales</option>
-            <option value="pastel">Gráfica: Pastel</option>
+            <option value="pastel" selected>Gráfica: Pastel</option>
             <option value="barras">Gráfica: Barras</option>
           </select>
         </div>
@@ -2464,11 +2464,11 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <!-- JS modular por seccion (orden de carga: nucleo -> reemplazos -> locutores -> estadisticas -> canales -> respaldo -> utilidades) -->
+  <!-- JS modular por seccion (orden de carga: nucleo -> estadisticas -> reemplazos -> locutores -> canales -> respaldo -> utilidades) -->
 <script src="js/00-nucleo.js" defer></script>
+<script src="js/30-estadisticas.js" defer></script>
 <script src="js/10-reemplazos.js" defer></script>
 <script src="js/20-locutores.js" defer></script>
-<script src="js/30-estadisticas.js" defer></script>
 <script src="js/40-canales.js" defer></script>
 <script src="js/50-respaldo.js" defer></script>
 <script src="js/90-utilidades.js" defer></script>

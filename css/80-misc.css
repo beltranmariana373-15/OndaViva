@@ -34,12 +34,17 @@
 
 .live-monitor__time-control .form-control {
   padding: 6px 10px;
-  border-radius: var(--radio);
-  border: 1px solid #B8D4E0;
-  background: #FFFFFF;
-  color: #18222C;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background: var(--color-blanco);
+  color: var(--color-negro);
   font-size: 0.86rem;
   width: 190px;
+  transition: var(--transicion-base);
+}
+
+.live-monitor__time-control .form-control:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .live-status {
@@ -1184,6 +1189,15 @@
   height: auto;
   min-height: 120px;
   padding: 6px;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  transition: var(--transicion-base);
+}
+
+#admin-borrado-detalle select[multiple]:hover {
+  border-color: var(--color-verde-medio);
 }
 
 #admin-borrado-detalle .form-help {
@@ -2393,6 +2407,14 @@
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+}
+
+.weekly-reliefs__table .form-control--status:hover {
+  border-color: var(--color-verde-medio);
 }
 
 /* Observaciones: texto que envuelve sin quedar pegado al select */

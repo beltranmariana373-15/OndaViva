@@ -107,6 +107,16 @@
 .view-switcher .form-control--sm {
   width: auto;
   min-width: 160px;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  padding: 10px 12px;
+  transition: var(--transicion-base);
+}
+
+.view-switcher .form-control--sm:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .table-responsive {
@@ -340,12 +350,17 @@ dialog.modal--wide { max-width: 680px; }
 .form__group input,
 .form__group select {
   padding: 10px 12px;
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   border: 1.5px solid var(--color-borde-control);
   background-color: var(--color-blanco);
   color: var(--color-negro);
   font-size: 0.95rem;
   transition: var(--transicion-base);
+}
+
+.form__group input:hover,
+.form__group select:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .form__group input:focus,
@@ -370,7 +385,7 @@ dialog.modal--wide { max-width: 680px; }
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   border: 1px solid var(--color-borde-control);
   background-color: var(--color-blanco);
   color: var(--color-negro);
@@ -378,6 +393,39 @@ dialog.modal--wide { max-width: 680px; }
   font-size: 0.93rem;
   transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
   box-shadow: var(--shadow-sm);
+}
+
+.form-control:hover {
+  border-color: var(--color-verde-medio);
+}
+
+/* Catch-all: asegura que cualquier <select> sin clase form-control
+   tenga el mismo estilo uniforme (radio semiredondeado + hover verde) */
+select:not([multiple]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  font-family: inherit;
+  font-size: 0.93rem;
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
+}
+
+select:not([multiple]):hover {
+  border-color: var(--color-verde-medio);
+}
+
+select:not([multiple]):focus,
+select:not([multiple]):focus-visible {
+  outline: 2px solid var(--color-borde-enfoque);
+  outline-offset: 2px;
+  border-color: var(--color-borde-enfoque);
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(163, 215, 138, 0.15);
 }
 
 .form-control:focus {
@@ -486,13 +534,18 @@ textarea.form-control {
 .field input,
 .field select {
   padding: 10px 12px;
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   border: 1.5px solid var(--color-borde-control);
   background-color: var(--color-blanco);
   color: var(--color-negro);
   font-size: 0.92rem;
   transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
   box-shadow: var(--shadow-sm);
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .field input:focus,

@@ -796,3 +796,181 @@ function inicializarParte5Estadisticas() {
 }
 
 document.addEventListener('DOMContentLoaded', inicializarParte5Estadisticas);
+
+// ============================================================
+// FUNCIONES DE GRÁFICAS (usadas por 10-reemplazos.js)
+// ============================================================
+
+const P5_COLORES = ['#FF5555', '#FF937E', '#C1E59F', '#A3D78A', '#7FB2FF', '#FFD37E'];
+
+function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor) {
+  const chart = document.getElementById(containerId);
+  if (!chart) return;
+  chart.className = 'hbar-chart';
+
+  const maxAbs = Math.max(
+    1,
+    ...filas.map((f) => Math.abs(Number(f.valor) || 0))
+  );
+
+  chart.innerHTML = filas
+    .map((f) => {
+      const val = Number(f.valor) || 0;
+      const pct = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
+      const textoValor = formatearEtiquetaValor(val);
+      const fecha = f.fecha || '';
+      const btnAdd = fecha
+        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
+        : '';
+      return `
+        <div class="hbar-row" data-value="${val}">
+          <span class="hbar-row__label">${f.etiqueta}</span>
+          <div class="hbar-row__track">
+            <div class="hbar-row__fill" style="width: ${pct}%;"></div>
+          </div>
+          <span class="hbar-row__value">${textoValor} ${btnAdd}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      try {
+        e.stopPropagation();
+        const fechaISO = btn.dataset.date;
+        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
+          const { minISO } = p2CalcularRangoFechas();
+          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+        }
+      } catch (error) {
+        console.error('Error in chart add button click:', error);
+      }
+    });
+  });
+}
+
+function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor) {
+  const chart = document.getElementById(containerId);
+  if (!chart) return;
+  chart.className = 'chart-vertical';
+  const maxAbs = Math.max(1, ...filas.map((f) => Math.abs(Number(f.valor) || 0)));
+  chart.innerHTML = filas
+    .map((f) => {
+      const val = Number(f.valor) || 0;
+      const h = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
+      const fecha = f.fecha || '';
+      const btnAdd = fecha
+        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
+        : '';
+      return `
+        <div class="vbar">
+          <span class="vbar__value">${formatearEtiquetaValor(val)} ${btnAdd}</span>
+          <div class="vbar__col"><div class="vbar__fill" style="height: ${h}%;"></div></div>
+          <span class="vbar__label">${f.etiqueta}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      try {
+        e.stopPropagation();
+        const fechaISO = btn.dataset.date;
+        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
+          const { minISO } = p2CalcularRangoFechas();
+          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+        }
+      } catch (error) {
+        console.error('Error in chart add button click:', error);
+      }
+    });
+  });
+}
+
+function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor) {
+  const chart = document.getElementById(containerId);
+  if (!chart) return;
+  chart.className = 'chart-pie';
+  const total = filas.reduce((s, f) => s + Math.abs(Number(f.valor) || 0), 0) || 1;
+  let acc = 0;
+  const stops = filas
+    .map((f, i) => {
+      const v = Math.abs(Number(f.valor) || 0);
+      const start = (acc / total) * 100;
+      acc += v;
+      const end = (acc / total) * 100;
+      return `${P5_COLORES[i % P5_COLORES.length]} ${start}% ${end}%`;
+    })
+    .join(',');
+  const leyenda = filas
+    .map((f, i) => {
+      const fecha = f.fecha || '';
+      const btnAdd = fecha
+        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
+        : '';
+      return `<li><span class="pie-dot" style="background:${P5_COLORES[i % P5_COLORES.length]}"></span>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
+    })
+    .join('');
+  chart.innerHTML = `<div class="pie" style="background: conic-gradient(${stops})"></div><ul class="pie-legend">${leyenda}</ul>`;
+
+  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      try {
+        e.stopPropagation();
+        const fechaISO = btn.dataset.date;
+        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
+          const { minISO } = p2CalcularRangoFechas();
+          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+        }
+      } catch (error) {
+        console.error('Error in chart add button click:', error);
+      }
+    });
+  });
+}
+
+function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor) {
+  const chart = document.getElementById(containerId);
+  if (!chart) return;
+  chart.className = 'chart-line';
+  const W = 320;
+  const H = 150;
+  const pad = 22;
+  const vals = filas.map((f) => Number(f.valor) || 0);
+  const max = Math.max(1, ...vals.map((v) => Math.abs(v)));
+  const n = vals.length || 1;
+  const puntos = vals
+    .map((v, i) => {
+      const x = pad + (n === 1 ? 0 : (i * (W - pad * 2)) / (n - 1));
+      const y = H - pad - (Math.abs(v) / max) * (H - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  const leyenda = filas
+    .map((f) => {
+      const fecha = f.fecha || '';
+      const btnAdd = fecha
+        ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
+        : '';
+      return `<li>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
+    })
+    .join('');
+  chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="line-svg"><polyline points="${puntos}" fill="none" stroke="var(--color-rojo)" stroke-width="2"/></svg><ul class="line-legend">${leyenda}</ul>`;
+
+  chart.querySelectorAll('.chart-add-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      try {
+        e.stopPropagation();
+        const fechaISO = btn.dataset.date;
+        if (fechaISO && typeof p2AbrirModalRelevo === 'function') {
+          const { minISO } = p2CalcularRangoFechas();
+          p2AbrirModalRelevo(fechaISO, false, minISO, true);
+        }
+      } catch (error) {
+        console.error('Error in chart add button click:', error);
+      }
+    });
+  });
+}

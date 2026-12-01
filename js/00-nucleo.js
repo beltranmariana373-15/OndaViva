@@ -1643,6 +1643,11 @@ function ordenarRelevosDescendente(lista) {
   });
 }
 
+// Ordena los relevos de un día de forma descendente (más reciente primero).
+function obtenerRelevosOrdenados(lista) {
+  return ordenarRelevosDescendente(lista);
+}
+
 // Renderiza solo los 2 relevos más recientes debajo de los años.
 // Los relevos de la semana actual se resaltan con el texto "En esta semana · <día>".
 function renderizarRelevosRecientes() {

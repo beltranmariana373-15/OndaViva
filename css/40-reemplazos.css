@@ -779,6 +779,14 @@
   min-width: 130px;
   padding: 6px 8px;
   font-size: 0.82rem;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+}
+
+.form-control--status:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .relevo-card:hover {
@@ -1073,12 +1081,17 @@
 .relevos-recientes__list .relevo-card__actions select {
   padding: 8px 14px;
   font-size: 13.5px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background-color: #ffffff;
-  color: #1f2937;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
   cursor: pointer;
   min-width: 130px;
+  transition: var(--transicion-base);
+}
+
+.relevos-recientes__list .relevo-card__actions select:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .relevos-recientes__list .relevo-card__actions button {
@@ -1276,12 +1289,17 @@
 .relevos-recientes__list .relevo-card__actions select {
   padding: 8px 14px;
   font-size: 13.5px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background-color: #ffffff;
-  color: #1f2937;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-control);
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
   cursor: pointer;
   min-width: 130px;
+  transition: var(--transicion-base);
+}
+
+.relevos-recientes__list .relevo-card__actions select:hover {
+  border-color: var(--color-verde-medio);
 }
 
 .relevos-recientes__list .relevo-card__actions button {

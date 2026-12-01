@@ -519,8 +519,8 @@ let p2ModoAjenoASemana = false;
 let p2FechaLimiteAjenoASemana = '';
 
 // VISTA DEL REGISTRO SEMANAL
-let p2ModoVista = 'table';
-let p2TipoGrafica = 'barras';
+let p2ModoVista = 'pastel';
+let p2TipoGrafica = 'pastel';
 let p2DatosGraficaSemana = [];
 
 function p2AplicarVistaSemana() {

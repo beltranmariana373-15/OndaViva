@@ -2120,6 +2120,7 @@ function p3RenderizarProgramas() {
   const canalesPorId = new Map((db.channels || []).map((canal) => [canal.id, canal.name]));
   const presentadoresPorId = new Map((db.presentadores || []).map((presentador) => [presentador.id, presentador.nombre]));
   const programas = db.programas || [];
+  const semanaActual = p3ObtenerSemanaReferencia(db);
   grid.replaceChildren();
   if (emptyState) emptyState.hidden = programas.length > 0;
   p3ActualizarCatalogoProgramasPresentadores(db);
@@ -2176,6 +2177,19 @@ function p3RenderizarProgramas() {
     card.querySelector('[data-field="program-guests"]').textContent = invitados || 'Sin invitados registrados';
     card.querySelector('[data-field="program-synopsis-row"]').hidden = !sinopsis;
     card.querySelector('[data-field="program-guests-row"]').hidden = !invitados;
+
+    const relevosHechosPrograma = (db.relevos || []).filter((r) => {
+      if (p3ClaveSemanaISO(r.fecha) !== semanaActual) return false;
+      return (r.programa || '').trim().toLowerCase() === (programa.nombre || '').trim().toLowerCase();
+    }).length;
+
+    card.classList.remove(
+      'presenter-card--carga-0',
+      'presenter-card--carga-1',
+      'presenter-card--carga-2',
+      'presenter-card--carga-3'
+    );
+    card.classList.add(`presenter-card--carga-${Math.min(relevosHechosPrograma, 3)}`);
 
     const toggle = card.querySelector('.program-card__toggle');
     const details = card.querySelector('.program-card__details');
@@ -2326,6 +2340,14 @@ function p3RenderizarPresentadores() {
     if (cubiertosEl) cubiertosEl.textContent = String(metricas.relevosHechos);
     if (relevadoEl) relevadoEl.textContent = String(metricas.vecesRelevado);
     if (horasEl) horasEl.textContent = `${metricas.horasCubiertas.toFixed(1)}h`;
+
+    card.classList.remove(
+      'presenter-card--carga-0',
+      'presenter-card--carga-1',
+      'presenter-card--carga-2',
+      'presenter-card--carga-3'
+    );
+    card.classList.add(`presenter-card--carga-${Math.min(metricas.relevosHechos, 3)}`);
 
     const toggleBtn = card.querySelector('.presenter-card__toggle');
     const details = card.querySelector('.presenter-card__details');
