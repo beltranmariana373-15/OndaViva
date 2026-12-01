@@ -235,6 +235,7 @@
 .navbar__title-group {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .navbar__station {
@@ -500,10 +501,6 @@
     display: none !important;
   }
 
-  .navbar__close {
-    display: none !important;
-  }
-
   .navbar__more-menu {
     position: absolute;
     top: calc(100% + 8px);
@@ -538,32 +535,6 @@
 .navbar-backdrop.is-visible {
   opacity: 1;
   visibility: visible;
-}
-
-/* ---------- Botón cerrar drawer ---------- */
-.navbar__close {
-  display: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radio-sm);
-  border: 1px solid var(--color-borde-suave);
-  background: var(--color-blanco);
-  color: var(--color-negro);
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 10;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.navbar__close:hover {
-  background: var(--color-superficie-suave);
-  border-color: var(--color-verde-medio);
-}
-
-.navbar__close:focus-visible {
-  outline: 2px solid var(--color-verde-medio);
-  outline-offset: 2px;
 }
 
 /* ---------- Drawer móvil (<1024px) ---------- */
@@ -659,14 +630,6 @@
 
   .navbar.is-open .navbar__toggle {
     display: none !important;
-  }
-
-  .navbar.is-open .navbar__close {
-    display: flex;
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 20;
   }
 
   .navbar.is-open .navbar__list {
@@ -781,6 +744,7 @@
     display: flex !important;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 12px 14px;
     border-bottom: 1px solid var(--color-borde-suave);
     background: var(--color-superficie-suave);
@@ -796,6 +760,9 @@
     gap: 12px;
     align-items: center;
     display: flex;
+    min-width: 0;
+    overflow: hidden;
+    margin-right: auto;
   }
 
   .navbar__drawer-header .navbar__station {
@@ -812,13 +779,8 @@
     font-weight: 800;
     color: var(--color-negro);
     white-space: nowrap;
-  }
-
-  .navbar__drawer-header .navbar__close {
-    display: flex !important;
-    position: static;
-    margin-left: 12px;
-    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Etiquetas de sección del drawer */

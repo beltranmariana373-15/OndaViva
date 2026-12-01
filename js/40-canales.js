@@ -2457,25 +2457,44 @@ function p4cfObtenerIntervaloHora(canal, intervalId, cellKey) {
     return intervalo ? { start: intervalo.start, end: intervalo.end } : null;
   }
   const intervalos = p4cfIntervalosDeCanal(canal);
-  const intervalo = intervalos.find((item) => item.cellKey === cellKey);
+  const intervalo = intervalos.find((item) => item.cellKey === cellKey || item.cellKey === intervalId);
   return intervalo ? { start: intervalo.start, end: intervalo.end } : null;
 }
 
 function p4cfVerificarChoquePresentador(db, canalActualId, presentador, diaKey, intervalId, cellKey, programaNuevo, weekKey = '1') {
   if (!presentador) return null;
+  const { bloqueos, simulcasts } = p4cfDetectarChoques(
+    db, canalActualId, presentador, diaKey, intervalId, cellKey, programaNuevo, weekKey
+  );
+  // Prioridad: un choque de presentador con programa distinto manda sobre el simulcast.
+  if (bloqueos.length > 0) {
+    const b = bloqueos[0];
+    return { canal: b.canal, programaExistente: b.programaExistente, mismoPrograma: false, horaInicio: b.horaInicio, horaFin: b.horaFin };
+  }
+  if (simulcasts.length > 0) {
+    const s = simulcasts[0];
+    return { canal: s.canal, programaExistente: s.programa, mismoPrograma: true, horaInicio: s.horaInicio, horaFin: s.horaFin };
+  }
+  return null;
+}
 
-  const canalActual = db.channels.find((c) => c.id === canalActualId);
-  if (!canalActual) return null;
+// Detecta choques en OTROS canales (mismo día y hora superpuesta):
+// - simulcasts: mismo programa (mismo texto, cualquier presentador) -> alerta, se permite
+// - bloqueos: mismo presentador con programa DIFERENTE -> no se permite
+function p4cfDetectarChoques(db, canalActualId, presentador, diaKey, intervalId, cellKey, programaNuevo, weekKey = '1') {
+  const resultado = { bloqueos: [], simulcasts: [] };
+  const canalActual = (db.channels || []).find((c) => c.id === canalActualId);
+  if (!canalActual) return resultado;
 
   const horaIntervalo = p4cfObtenerIntervaloHora(canalActual, intervalId, cellKey);
-  if (!horaIntervalo) return null;
+  if (!horaIntervalo) return resultado;
 
   const inicioNuevo = p4MinutosDesde24h(horaIntervalo.start);
   const finNuevo = p4MinutosDesde24h(horaIntervalo.end);
-  if (inicioNuevo < 0 || finNuevo <= inicioNuevo) return null;
+  if (inicioNuevo < 0 || finNuevo <= inicioNuevo) return resultado;
 
-  const presentadorNormalizado = p4cfNormalizarTexto(presentador);
-  const programaNuevoNormalizado = p4cfNormalizarTexto(programaNuevo);
+  const presentadorNorm = p4cfNormalizarTexto(presentador);
+  const programaNuevoNorm = p4cfNormalizarTexto(programaNuevo);
 
   for (const canal of db.channels || []) {
     if (canal.id === canalActualId) continue;
@@ -2484,38 +2503,44 @@ function p4cfVerificarChoquePresentador(db, canalActualId, presentador, diaKey, 
       if (diaSemana && diaSemana.numero === canal.offWeekday) continue;
     }
 
-    // Para el canal a comparar: si es mensual se usa la misma semana que se
-    // está editando; si es semanal, su única semana canónica es la '1'.
     const weekKeyOtroCanal = canal.modality === 'mensual' ? weekKey : '1';
     const cells = canal.weeks?.[weekKeyOtroCanal]?.cells || {};
     const intervalosCanal = p4cfIntervalosDeCanal(canal);
 
     for (const intervalo of intervalosCanal) {
-      const cellKeyCanal = `${diaKey}-${intervalo.cellKey}`;
-      const celda = cells[cellKeyCanal];
-      if (!celda || !celda.presentador) continue;
+      const celda = cells[`${diaKey}-${intervalo.cellKey}`];
+      if (!celda) continue;
 
-      const presentadorExistente = p4cfNormalizarTexto(celda.presentador);
-      if (presentadorExistente !== presentadorNormalizado) continue;
+      const textoExistente = celda.text || '';
+      const presExistente = celda.presentador || '';
+      const progMatch = Boolean(textoExistente) && p4cfNormalizarTexto(textoExistente) === programaNuevoNorm;
+      const presMatch = Boolean(presExistente) && Boolean(presentadorNorm) && p4cfNormalizarTexto(presExistente) === presentadorNorm;
+      if (!progMatch && !presMatch) continue;
 
       const inicioExistente = p4MinutosDesde24h(intervalo.start);
       const finExistente = p4MinutosDesde24h(intervalo.end);
       if (inicioExistente < 0 || finExistente <= inicioExistente) continue;
+      if (!(inicioNuevo < finExistente && finNuevo > inicioExistente)) continue;
 
-      if (inicioNuevo < finExistente && finNuevo > inicioExistente) {
-        const programaExistente = celda.text || '';
-        const mismoPrograma = p4cfNormalizarTexto(programaExistente) === programaNuevoNormalizado;
-        return {
+      if (progMatch) {
+        resultado.simulcasts.push({
           canal: canal.name,
-          programaExistente,
-          mismoPrograma,
+          programa: textoExistente,
           horaInicio: intervalo.start,
           horaFin: intervalo.end
-        };
+        });
+      } else {
+        resultado.bloqueos.push({
+          canal: canal.name,
+          presentador: presExistente,
+          programaExistente: textoExistente,
+          horaInicio: intervalo.start,
+          horaFin: intervalo.end
+        });
       }
     }
   }
-  return null;
+  return resultado;
 }
 
 function p4cfGuardarCelda(cell) {
@@ -2534,10 +2559,13 @@ function p4cfGuardarCelda(cell) {
   }
   const valor = cell.textContent.trim();
   const presentador = cell.dataset.presentador || '';
-  
-  // Validar choque de presentador en otros canales (mismo día, hora superpuesta)
-  if (presentador) {
-    const choque = p4cfVerificarChoquePresentador(
+  let simulcastCanales = [];
+
+  // Choques en otros canales (mismo día, hora superpuesta):
+  // - mismo presentador con programa distinto -> bloquear
+  // - mismo programa (cualquier presentador) -> alerta de simulcast, se permite
+  if (valor) {
+    const choques = p4cfDetectarChoques(
       db,
       p4cfActiveChannelId,
       presentador,
@@ -2547,26 +2575,23 @@ function p4cfGuardarCelda(cell) {
       valor,
       weekKey
     );
-    if (choque) {
-      if (!choque.mismoPrograma) {
-        // Bloquear: presentador en otro canal a la misma hora con programa DIFERENTE
-        const mensaje = `${presentador} está dando ${choque.programaExistente || valor} en ${choque.canal} a esta misma hora: si es el mismo programa se transmitirá en los 2 canales, de lo contrario no podrás poner al presentador en este horario.`;
-        document.getElementById('conflicto-message').textContent = mensaje;
-        abrirModal('modal-relevo-conflicto');
-        // Restaurar valor original si había uno
-        const celdaOriginal = canal.weeks[weekKey]?.cells[cell.dataset.cellKey];
-        if (celdaOriginal) {
-          cell.textContent = celdaOriginal.text;
-          cell.dataset.presentador = celdaOriginal.presentador || '';
-        } else {
-          cell.textContent = '';
-          cell.dataset.presentador = '';
-        }
-        return;
+    if (choques.bloqueos.length > 0) {
+      const b = choques.bloqueos[0];
+      const mensaje = `${presentador || b.presentador} está dando ${b.programaExistente || valor} en ${b.canal} a esta misma hora. No puedes asignarlo a un programa distinto en este horario.`;
+      document.getElementById('conflicto-message').textContent = mensaje;
+      abrirModal('modal-relevo-conflicto');
+      // Restaurar valor original si había uno
+      const celdaOriginal = canal.weeks[weekKey]?.cells[cell.dataset.cellKey];
+      if (celdaOriginal) {
+        cell.textContent = celdaOriginal.text;
+        cell.dataset.presentador = celdaOriginal.presentador || '';
+      } else {
+        cell.textContent = '';
+        cell.dataset.presentador = '';
       }
-      // Si ES el mismo programa: permitir guardar (se transmitirá en ambos canales)
-      // Continuar con el guardado normal
+      return;
     }
+    simulcastCanales = [...new Set(choques.simulcasts.map((s) => s.canal))];
   }
   
   // Si no hay valor, solo eliminar la celda
@@ -2584,6 +2609,12 @@ function p4cfGuardarCelda(cell) {
     // El programa existe, guardar normalmente
     cell.dataset.saved = 'true';
     _p4cfGuardarCeldaFinal(canal, weekKey, cell, valor, presentador);
+    if (simulcastCanales.length > 0) {
+      const msg = simulcastCanales.length === 1
+        ? `Este programa se está presentando a esta hora en el canal ${simulcastCanales[0]}. Se transmitirá en los dos canales si no decides editarlo.`
+        : `Este programa se está presentando a esta hora en los canales ${simulcastCanales.join(', ')}. Se transmitirá en todos esos canales si no decides editarlo.`;
+      abrirAlertaGenerica(msg, null, { titulo: 'Programa en varios canales' });
+    }
     return;
   }
 

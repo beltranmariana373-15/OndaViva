@@ -2359,3 +2359,199 @@
     max-height: 220px;
   }
 }
+
+/* =====================================================================
+   FIX: Separar el <select> de Estado y la columna Observaciones en la
+   tabla "Reemplazos por día" (.weekly-reliefs__table) en pantallas
+   pequeñas.
+   Causa raíz: `table-layout: fixed` + `min-width: 820px` repartía ~91px
+   por columna, pero el <select> de Estado tiene `min-width: 130px`
+   (.form-control--status en css/40-reemplazos.css), así que desbordaba
+   su celda y se pegaba al texto de Observaciones.
+   Solución estructural: anchos de columna explícitos + select que se
+   ajusta al 100% de su celda (mayor especificidad que .form-control--status).
+   ===================================================================== */
+.weekly-reliefs__table {
+  table-layout: fixed;
+  min-width: 1080px; /* el wrapper .weekly-reliefs__table-wrap hace scroll horizontal */
+}
+
+/* Anchos explícitos por columna (table-layout:fixed respeta el <th> del thead) */
+.weekly-reliefs__table thead th:nth-child(1) { width: 120px; } /* Horario */
+.weekly-reliefs__table thead th:nth-child(7) { width: 160px; } /* Estado */
+.weekly-reliefs__table thead th:nth-child(8) { width: 240px; } /* Observaciones */
+.weekly-reliefs__table thead th:nth-child(9) { width: 150px; } /* Acciones */
+
+/* El <select> de Estado se ajusta a su celda y NUNCA la desborda */
+.weekly-reliefs__table .form-control--status {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Observaciones: texto que envuelve sin quedar pegado al select */
+.weekly-reliefs__table tbody td:nth-child(8) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* =====================================================================
+   Acciones (Editar / Borrar) de la tabla "Reemplazos por día":
+   botones compactos con icono SVG, en horizontal y sin apilar.
+   ===================================================================== */
+.weekly-reliefs__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.weekly-reliefs__btn-icon {
+  gap: 0; /* solo icono */
+  padding: 6px 8px;
+  min-height: 34px;
+  min-width: 34px;
+}
+
+.weekly-reliefs__btn-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* En pantallas pequeñas: mantener horizontal, sin invadir celdas vecinas */
+@media (max-width: 640px) {
+  .weekly-reliefs__actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+}
+
+/* =====================================================================
+   QA: accesibilidad, alineación y pulido (escritorio + móvil)
+   ===================================================================== */
+
+/* --- Botón principal: contraste del texto blanco sobre coral --- */
+.btn--primary {
+  background-color: #E23A3A;
+  border-color: #E23A3A;
+  color: var(--color-blanco);
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.btn--primary:hover {
+  background-color: #C93030;
+  border-color: #C93030;
+  color: var(--color-blanco);
+}
+
+.btn--primary:active {
+  background-color: #B82A2A;
+  border-color: #B82A2A;
+}
+
+.btn--primary:focus-visible {
+  outline: 3px solid var(--color-borde-enfoque);
+  outline-offset: 3px;
+}
+
+/* --- Botón flotante de ayuda (?): separación de bordes y áreas seguras --- */
+.tour-help {
+  right: 24px;
+  bottom: 24px;
+}
+
+.tour-help:active {
+  transform: scale(0.96);
+  background: #E04040;
+}
+
+.tour-help:focus-visible {
+  outline: 3px solid var(--color-borde-enfoque);
+  outline-offset: 3px;
+}
+
+/* --- Botón de menú (hamburguesa) y enlaces: estados táctil y teclado --- */
+.navbar__toggle:hover {
+  background-color: var(--color-superficie-suave);
+  border-color: var(--color-verde-medio);
+}
+
+.navbar__toggle:active {
+  transform: scale(0.96);
+}
+
+.navbar__toggle:focus-visible,
+.navbar__link:focus-visible,
+.navbar__more-link:focus-visible {
+  outline: 3px solid var(--color-borde-enfoque);
+  outline-offset: 2px;
+}
+
+/* --- Tarjeta de ilustración: borde sutil para separar del fondo gris --- */
+.welcome-section__visual {
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* --- Header: alineación vertical consistente en móvil --- */
+@media (max-width: 1023px) {
+  .navbar__container {
+    align-items: center;
+  }
+
+  .navbar__brand,
+  .navbar__title-group {
+    align-items: center;
+  }
+
+  .navbar__title-group {
+    justify-content: center;
+  }
+}
+
+/* --- Móvil: botón flotante con áreas seguras y sin tapar contenido --- */
+@media (max-width: 640px) {
+  .tour-help {
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  .main-content {
+    padding-bottom: 88px; /* evita que el FAB tape contenido al hacer scroll */
+  }
+
+  /* Ritmo vertical del inicio en móviles compactos */
+  .welcome-section {
+    gap: 22px;
+    padding: 20px 16px;
+  }
+
+  .welcome-section__description {
+    margin: 18px 0;
+  }
+
+  .welcome-section__visual img {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 720px) {
+  .welcome-section {
+    gap: 16px;
+    padding: 18px 14px;
+  }
+
+  .welcome-section__title {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .welcome-section__visual img {
+    max-height: 240px;
+  }
+}
