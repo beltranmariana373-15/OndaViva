@@ -48,10 +48,14 @@
   animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
-.presenter-card--carga-0 { background: var(--color-verde-medio); }
-.presenter-card--carga-1 { background: var(--color-amarillo); }
-.presenter-card--carga-2 { background: var(--color-naranja); }
-.presenter-card--carga-3 { background: var(--color-rojo); }
+.presenter-card.presenter-card--carga-0,
+.presenter-card.presenter-card--carga-0:hover { box-shadow: 8px 8px 0 0 var(--color-verde-medio), var(--shadow-sm); }
+.presenter-card.presenter-card--carga-1,
+.presenter-card.presenter-card--carga-1:hover { box-shadow: 8px 8px 0 0 var(--color-amarillo), var(--shadow-sm); }
+.presenter-card.presenter-card--carga-2,
+.presenter-card.presenter-card--carga-2:hover { box-shadow: 8px 8px 0 0 var(--color-naranja), var(--shadow-sm); }
+.presenter-card.presenter-card--carga-3,
+.presenter-card.presenter-card--carga-3:hover { box-shadow: 8px 8px 0 0 var(--color-rojo), var(--shadow-sm); }
 
 .presenter-legend-box {
   margin: 12px 0;
