@@ -2367,6 +2367,7 @@ function p4cfRenderGrilla() {
         if (!intervaloValido) td.classList.add('is-custom-interval-invalid');
         const guardado = cells[cellKey];
         td.textContent = guardado ? guardado.text : '';
+        td.dataset.presentador = guardado?.presentador || '';
       }
       if (locked) td.classList.add('is-locked');
       row.appendChild(td);
@@ -2498,7 +2499,7 @@ function p4cfObtenerIntervaloHora(canal, intervalId, cellKey) {
     return intervalo ? { start: intervalo.start, end: intervalo.end } : null;
   }
   const intervalos = p4cfIntervalosDeCanal(canal);
-  const intervalo = intervalos.find((item) => item.cellKey === cellKey);
+  const intervalo = intervalos.find((item) => item.cellKey === intervalId || item.id === intervalId);
   return intervalo ? { start: intervalo.start, end: intervalo.end } : null;
 }
 
@@ -2574,7 +2575,21 @@ function p4cfGuardarCelda(cell) {
     canal.weeks[weekKey] = { cells: {} };
   }
   const valor = cell.textContent.trim();
-  const presentador = cell.dataset.presentador || '';
+  let presentador = cell.dataset.presentador || '';
+
+  // Si no hay presentador en dataset, intentar inferirlo del programa escrito
+  if (!presentador && valor) {
+    const programaEncontrado = (db.programas || []).find(p =>
+      p3ClaveNombre(p.nombre) === p3ClaveNombre(valor)
+    );
+    if (programaEncontrado) {
+      const pres = (db.presentadores || []).find(p =>
+        p.programas?.some(prog => p3ClaveNombre(prog) === p3ClaveNombre(valor)) ||
+        p3ClaveNombre(p.programa) === p3ClaveNombre(valor)
+      );
+      if (pres) presentador = pres.nombre;
+    }
+  }
   
   // Validar choque de presentador en otros canales (mismo día, hora superpuesta)
   if (presentador) {

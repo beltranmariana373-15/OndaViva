@@ -2117,7 +2117,7 @@ function p2AplicarVistaSemana() {
       : p2TipoGrafica === 'lineas'
         ? p5ConstruirLineas
         : p5ConstruirBarras;
-  fn('weekly-reliefs-chart', filas, fmt);
+  fn('weekly-reliefs-chart', filas, fmt, { filtrarCeros: false, mostrarMensajeVacio: false });
 }
 
 // Rango de fechas permitido

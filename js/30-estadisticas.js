@@ -355,23 +355,11 @@ function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor, opciones 
   
   const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
   
-  // Filtrar filas con valor > 0 si se solicita
-  const filasFiltradas = filtrarCeros 
+// Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros
     ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
     : filas;
-  
-  // Si no hay filas con datos y se debe mostrar mensaje vacío
-  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
-    chart.className = 'hbar-chart hbar-chart--empty';
-    chart.innerHTML = `
-      <div class="hbar-empty">
-        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
-        <p class="hbar-empty__text">No hay relevos</p>
-      </div>
-    `;
-    return;
-  }
-  
+
   chart.className = 'hbar-chart';
   const maxAbs = Math.max(
     1,
@@ -424,23 +412,11 @@ function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor,
   
   const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
   
-  // Filtrar filas con valor > 0 si se solicita
-  const filasFiltradas = filtrarCeros 
+// Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros
     ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
     : filas;
-  
-  // Si no hay filas con datos y se debe mostrar mensaje vacío
-  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
-    chart.className = 'chart-vertical chart-vertical--empty';
-    chart.innerHTML = `
-      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
-        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
-        <p class="hbar-empty__text">No hay relevos</p>
-      </div>
-    `;
-    return;
-  }
-  
+
   const numBars = filasFiltradas.length;
   chart.className = 'chart-vertical' + (numBars > 10 ? ' has-many-bars' : '');
   const maxAbs = Math.max(1, ...filasFiltradas.map((f) => Math.abs(Number(f.valor) || 0)));
@@ -488,23 +464,11 @@ function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor, opciones 
   
   const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
   
-  // Filtrar filas con valor > 0 si se solicita
-  const filasFiltradas = filtrarCeros 
+// Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros
     ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
     : filas;
-  
-  // Si no hay filas con datos y se debe mostrar mensaje vacío
-  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
-    chart.className = 'chart-pie chart-pie--empty';
-    chart.innerHTML = `
-      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
-        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
-        <p class="hbar-empty__text">No hay relevos</p>
-      </div>
-    `;
-    return;
-  }
-  
+
   chart.className = 'chart-pie';
   const total = filasFiltradas.reduce((s, f) => s + Math.abs(Number(f.valor) || 0), 0) || 1;
   let acc = 0;
@@ -554,23 +518,11 @@ function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor, opciones 
   
   const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
   
-  // Filtrar filas con valor > 0 si se solicita
-  const filasFiltradas = filtrarCeros 
+// Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros
     ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
     : filas;
-  
-  // Si no hay filas con datos y se debe mostrar mensaje vacío
-  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
-    chart.className = 'chart-line chart-line--empty';
-    chart.innerHTML = `
-      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
-        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
-        <p class="hbar-empty__text">No hay relevos</p>
-      </div>
-    `;
-    return;
-  }
-  
+
   chart.className = 'chart-line';
   const W = 320;
   const H = 150;
