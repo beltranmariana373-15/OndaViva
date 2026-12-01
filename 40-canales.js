@@ -2490,7 +2490,13 @@ function p4cfNavegarAutocompletado(direccion) {
 }
 
 function p4cfNormalizarTexto(texto) {
-  return (texto || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+  return (texto || '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
 }
 
 function p4cfObtenerIntervaloHora(canal, intervalId, cellKey) {
