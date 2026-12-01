@@ -2233,6 +2233,15 @@ function inicializarParte2AgregarRelevo() {
     guardarYcerrar();
   }
 
+  // Botón "ver todos los reemplazos": muestra todos los relevos en los resultados de búsqueda
+  const btnVerTodos = document.getElementById('btn-ver-todos-relevos');
+  btnVerTodos?.addEventListener('click', () => {
+    ejecutarBusquedaMultifiltro();
+    const box = document.getElementById('search-results-container');
+    if (box) box.hidden = false;
+  });
+
+  try { renderizarRelevosRecientes(); } catch (e) { console.warn('renderizarRelevosRecientes (inicializarParte2) failed:', e); }
 }
 
 document.addEventListener('DOMContentLoaded', inicializarParte2AgregarRelevo);

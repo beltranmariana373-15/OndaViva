@@ -1328,6 +1328,7 @@ function refrescarTodo() {
   p4cfRenderGrilla();
   poblarSelectProgramaFiltro();
   mostrarAlertasPendientesHoyManana();
+  try { renderizarRelevosRecientes(); } catch (e) { console.warn('renderizarRelevosRecientes failed:', e); }
 }
 
 // Sincronizar estado de relevo
@@ -1416,6 +1417,56 @@ function renderizarBreadcrumbs() {
     btn.addEventListener('click', () => {
       cambiarNivel(btn.getAttribute('data-crumb'));
     });
+  });
+}
+
+// Ordena relevos de forma descendente: primero por fecha (más reciente primero),
+// y si dos relevos tienen la misma fecha, por hora de inicio descendente.
+function ordenarRelevosDescendente(lista) {
+  return [...lista].sort((a, b) => {
+    if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
+    return (b.horaInicio || '').localeCompare(a.horaInicio || '');
+  });
+}
+
+// Renderiza solo los 2 relevos más recientes debajo de los años.
+// Los relevos de la semana actual se resaltan con el texto "En esta semana · <día>".
+function renderizarRelevosRecientes() {
+  const contenedor = document.getElementById('relevos-recientes-list');
+  const empty = document.getElementById('relevos-recientes-empty');
+  if (!contenedor) return;
+
+  const relevos = appState.db.relevos || [];
+  const ordenados = ordenarRelevosDescendente(relevos);
+  const recientes = ordenados.slice(0, 2);
+
+  contenedor.replaceChildren();
+
+  if (recientes.length === 0) {
+    contenedor.hidden = true;
+    if (empty) empty.hidden = false;
+    return;
+  }
+  contenedor.hidden = false;
+  if (empty) empty.hidden = true;
+
+  const hoyClave = obtenerClaveSemanaISO(hoyISO());
+
+  recientes.forEach((relevo) => {
+    const card = crearTarjetaRelevo(relevo, null);
+    if (obtenerClaveSemanaISO(relevo.fecha) === hoyClave) {
+      card.classList.add('relevo-reciente--esta-semana');
+      const header = card.querySelector('.relevo-card__header');
+      const fechaEl = card.querySelector('[data-field="fecha"]');
+      const dia = fechaDesdeISO(relevo.fecha).toLocaleDateString('es-ES', {
+        weekday: 'long'
+      });
+      const badge = document.createElement('span');
+      badge.className = 'relevo-reciente__badge';
+      badge.textContent = `En esta semana · ${dia}`;
+      if (header) header.appendChild(badge);
+    }
+    contenedor.appendChild(card);
   });
 }
 

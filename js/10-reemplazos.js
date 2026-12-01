@@ -2149,6 +2149,7 @@ function inicializarParte2AgregarRelevo() {
       estadoSemana.textContent = `Reemplazo guardado correctamente en ${guardado.resumenUbicacion}.`;
       estadoSemana.hidden = false;
     }
+    refrescarTodo();
   }
 
   btnSiguiente?.addEventListener('click', () => {
@@ -2232,6 +2233,81 @@ function inicializarParte2AgregarRelevo() {
     guardarYcerrar();
   }
 
+  // Botón "ver todos los reemplazos": muestra todos los relevos en la sección de reemplazos recientes
+  const btnVerTodos = document.getElementById('btn-ver-todos-relevos');
+
+  function mostrarTodosLosRelevosEnRecientes() {
+    const cont = document.getElementById('relevos-recientes-list');
+    const empty = document.getElementById('relevos-recientes-empty');
+    const seccion = document.getElementById('relevos-recientes');
+
+    if (!cont || !seccion) {
+      const seccionRelevos = document.querySelector('.seccion-relevos, [data-section="seccion-relevos"]') || document.getElementById('seccion-relevos');
+      if (!seccionRelevos) return;
+      const nueva = document.createElement('section');
+      nueva.className = 'relevos-recientes';
+      nueva.id = 'relevos-recientes';
+      nueva.innerHTML = `
+        <header class="relevos-recientes__header">
+          <h3 class="subsection-title">Reemplazos recientes</h3>
+          <button type="button" id="btn-ver-todos-relevos" class="btn btn--primary btn--sm">Ver todos los reemplazos</button>
+        </header>
+        <div id="relevos-recientes-list" class="relevos-recientes__list"></div>
+        <p id="relevos-recientes-empty" class="empty-state" hidden>No hay reemplazos registrados.</p>
+      `;
+      seccionRelevos.appendChild(nueva);
+      setTimeout(mostrarTodosLosRelevosEnRecientes, 50);
+      return;
+    }
+
+    const box = document.getElementById('search-results-container');
+    if (box) box.hidden = true;
+
+    const relevos = (appState.db && appState.db.relevos) || [];
+    const ordenados = [...relevos].sort((a, b) => {
+      if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
+      return (b.horaInicio || '').localeCompare(b.horaInicio || '');
+    });
+
+    cont.replaceChildren();
+
+    if (ordenados.length === 0) {
+      cont.hidden = true;
+      if (empty) empty.hidden = false;
+      seccion.hidden = false;
+      return;
+    }
+
+    cont.hidden = false;
+    if (empty) empty.hidden = true;
+
+    const tpl = document.getElementById('template-relevo-card');
+    ordenados.forEach((rel) => {
+      let card;
+      try {
+        card = typeof crearTarjetaRelevo === 'function'
+          ? crearTarjetaRelevo(rel, tpl)
+          : null;
+      } catch (e) {
+        card = null;
+      }
+      if (!card) {
+        card = document.createElement('div');
+        card.textContent = `${rel.fecha} — ${rel.programa} — ${rel.titular}`;
+        card.style.padding = '12px';
+        card.style.border = '1px solid #e5e7eb';
+        card.style.borderRadius = '8px';
+        card.style.marginBottom = '12px';
+        card.style.background = '#fff';
+      }
+      cont.appendChild(card);
+    });
+
+    seccion.hidden = false;
+  }
+
+  btnVerTodos?.addEventListener('click', mostrarTodosLosRelevosEnRecientes);
+  try { renderizarRelevosRecientes(); } catch (e) { console.warn('renderizarRelevosRecientes (inicializarParte2) failed:', e); }
 }
 
 document.addEventListener('DOMContentLoaded', inicializarParte2AgregarRelevo);
