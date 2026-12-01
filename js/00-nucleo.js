@@ -1036,6 +1036,95 @@ window.addEventListener('popstate', (e) => {
 });
 
 // ============================================================
+// PERSISTENCIA DE NAVEGACION Y SCROLL (recarga/refresh)
+// ============================================================
+const NAV_STORAGE_KEY = 'ondaVivaNavegacion_v1';
+const SCROLL_STORAGE_KEY = 'ondaVivaScroll_v1';
+const NIVELES_VALIDOS = ['years', 'months', 'year-detail', 'day-detail'];
+let restaurandoNavegacion = false;
+let scrollGuardadoTimer = null;
+
+function guardarEstadoNavegacion() {
+  if (restaurandoNavegacion) return;
+  try {
+    localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify(obtenerEstadoNavegacion()));
+  } catch (e) { /* persistencia no disponible */ }
+}
+
+function guardarScroll() {
+  try {
+    const y = window.scrollY || window.pageYOffset || 0;
+    localStorage.setItem(SCROLL_STORAGE_KEY, String(y));
+  } catch (e) { /* persistencia no disponible */ }
+}
+
+function guardarScrollProgramado() {
+  if (restaurandoNavegacion) return;
+  clearTimeout(scrollGuardadoTimer);
+  scrollGuardadoTimer = setTimeout(guardarScroll, 150);
+}
+
+function restaurarScroll() {
+  let y = 0;
+  try { y = parseInt(localStorage.getItem(SCROLL_STORAGE_KEY), 10); } catch (e) { y = 0; }
+  if (!Number.isFinite(y) || y < 0) y = 0;
+  const html = document.documentElement;
+  const prevBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  restaurandoNavegacion = true;
+  try {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  } catch (e) {
+    try { window.scrollTo(0, y); } catch (e2) { /* sin scroll */ }
+  } finally {
+    restaurandoNavegacion = false;
+    requestAnimationFrame(() => { html.style.scrollBehavior = prevBehavior; });
+  }
+}
+
+function inicializarPersistenciaNavegacion() {
+  restaurandoNavegacion = true;
+  let restaurado = false;
+  try {
+    const guardado = JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) || 'null');
+    if (guardado && typeof guardado === 'object') {
+      const seccionesValidas = new Set(
+        Array.from(document.querySelectorAll('.app-section')).map((s) => s.id)
+      );
+      if (seccionesValidas.has(guardado.seccion)) {
+        const estado = {
+          seccion: guardado.seccion,
+          nivel: NIVELES_VALIDOS.includes(guardado.nivel) ? guardado.nivel : 'years',
+          anio: guardado.anio ?? null,
+          mes: guardado.mes ?? null,
+          fecha: guardado.fecha ?? null
+        };
+        aplicarEstadoNavegacion(estado);
+        restaurado = true;
+      }
+    }
+  } catch (e) {
+    console.warn('restaurar navegacion fallo:', e);
+  }
+  if (!restaurado) {
+    try { seleccionarSeccion('seccion-inicio', { sinHistorial: true }); } catch (e) { /* sin inicio */ }
+    try { cambiarNivel('years', { sinHistorial: true }); } catch (e) { /* sin nivel */ }
+  }
+  restaurandoNavegacion = false;
+
+  window.addEventListener('scroll', guardarScrollProgramado, { passive: true });
+  window.addEventListener('pagehide', guardarScroll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') guardarScroll();
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(restaurarScroll));
+  window.addEventListener('load', () => {
+    if (window.scrollY === 0) restaurarScroll();
+  }, { once: true });
+}
+
+// ============================================================
 // NUCLEO DE NAVEGACION — FUENTE UNICA DE VERDAD
 // Solo estas funciones deciden que seccion / subvista se ve.
 // Ningun listener o render de una seccion modifica la visibilidad
@@ -1135,6 +1224,7 @@ function seleccionarSeccion(seccionId, opciones = {}) {
 
   // 6) Historial (pushState) salvo cuando se restaura desde popstate.
   if (!opciones.sinHistorial) registrarEstadoHistorial();
+  guardarEstadoNavegacion();
 }
 
 // Relevos por año
@@ -1693,6 +1783,7 @@ function cambiarNivel(nivel, opciones = {}) {
   }
 
   if (!opciones.sinHistorial) registrarEstadoHistorial();
+  guardarEstadoNavegacion();
 }
 
 function renderizarBreadcrumbs() {
@@ -1853,10 +1944,9 @@ function inicializarApp() {
   try { iniciarHeaderAnio(); } catch (e) { console.warn('iniciarHeaderAnio failed:', e); }
   try { inicializarNuevasFuncionalidades(); } catch (e) { console.warn('inicializarNuevasFuncionalidades failed:', e); }
 
-  // 8) ESTADO INICIAL DE NAVEGACIÓN
+  // 8) ESTADO INICIAL DE NAVEGACIÓN (con restauración persistente)
   try { refrescarTodo(); } catch (e) { console.warn('refrescarTodo startup failed:', e); }
-  try { seleccionarSeccion('seccion-inicio'); } catch (e) { console.warn('seleccionarSeccion startup failed:', e); }
-  try { cambiarNivel('years'); } catch (e) { console.warn('cambiarNivel startup failed:', e); }
+  try { inicializarPersistenciaNavegacion(); } catch (e) { console.warn('inicializarPersistenciaNavegacion failed:', e); }
   try {
     history.replaceState({ ondaViva: true, nav: obtenerEstadoNavegacion() }, '');
   } catch (e) { console.warn('history.replaceState startup failed:', e); }
