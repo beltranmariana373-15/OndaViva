@@ -472,9 +472,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // Fallback: asegurar que la nav este inicializada aunque falle algo antes
   setTimeout(() => {
-    const btns = document.querySelectorAll('[data-section-target]');
-    if (btns.length > 0 && !btns[0].onclick) {
+    const navbar = document.getElementById('navbar');
+    if (navbar && navbar.dataset.navbarBound !== '1') {
       try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
+      try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar fallback failed:', e); }
     }
   }, 100);
 });
@@ -503,7 +504,7 @@ const P2_MESES = [
 const P2_DEFAULT_DB = {
   recorridoCompletado: false,
   anios: [],
-  // PRESENTADORES INICIALES (VAC√çO, SIN SEED)
+  // PRESENTADORES INICIALES (VAC√ùO, SIN SEED)
   presentadores: [],
   relevos: []
 };
@@ -574,7 +575,7 @@ function p2ParsearISO(isoStr) {
   return new Date(y, m - 1, d);
 }
 
-// SUMA MESES CON AJUSTE DE D√çA (EVITA DESBORDE)
+// SUMA MESES CON AJUSTE DE D√ùA (EVITA DESBORDE)
 function p2SumarMeses(fecha, delta) {
   const dia = fecha.getDate();
   const d = new Date(fecha.getFullYear(), fecha.getMonth(), 1);
@@ -584,7 +585,7 @@ function p2SumarMeses(fecha, delta) {
   return d;
 }
 
-// CALCULA RANGO: DESDE 1 MES ATR√ÅS HASTA 2 MESES ADELANTE
+// CALCULA RANGO: DESDE 1 MES ATR√ùS HASTA 2 MESES ADELANTE
 function p2CalcularRangoFechas(fechaBase = new Date()) {
   const base = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), fechaBase.getDate());
 
@@ -2233,37 +2234,39 @@ function inicializarParte2AgregarRelevo() {
     guardarYcerrar();
   }
 
-  // BotÛn "ver todos los reemplazos": muestra todos los relevos en la secciÛn de reemplazos recientes
+  // BotÛn toggle "Ver todos" / "Ver menos" en la secciÛn de reemplazos recientes
   const btnVerTodos = document.getElementById('btn-ver-todos-relevos');
 
-  function mostrarTodosLosRelevosEnRecientes() {
+  function toggleVerTodosRelevos() {
     const cont = document.getElementById('relevos-recientes-list');
     const empty = document.getElementById('relevos-recientes-empty');
-    const seccion = document.getElementById('relevos-recientes');
+    const seccion = document.querySelector('.relevos-recientes');
 
     if (!cont || !seccion) {
-      const seccionRelevos = document.querySelector('.seccion-relevos, [data-section="seccion-relevos"]') || document.getElementById('seccion-relevos');
-      if (!seccionRelevos) return;
-      const nueva = document.createElement('section');
-      nueva.className = 'relevos-recientes';
-      nueva.id = 'relevos-recientes';
-      nueva.innerHTML = `
-        <header class="relevos-recientes__header">
-          <h3 class="subsection-title">Reemplazos recientes</h3>
-          <button type="button" id="btn-ver-todos-relevos" class="btn btn--primary btn--sm">Ver todos los reemplazos</button>
-        </header>
-        <div id="relevos-recientes-list" class="relevos-recientes__list"></div>
-        <p id="relevos-recientes-empty" class="empty-state" hidden>No hay reemplazos registrados.</p>
-      `;
-      seccionRelevos.appendChild(nueva);
-      setTimeout(mostrarTodosLosRelevosEnRecientes, 50);
+      console.warn('[toggle] No se encontrÛ #relevos-recientes-list o #relevos-recientes en el DOM');
       return;
     }
 
+    const modoActual = btnVerTodos.dataset.modo || 'recientes';
+    console.log('[toggle] modoActual:', modoActual);
+
+    if (modoActual === 'todos') {
+      // Volver a mostrar solo los 2 m·s recientes
+      if (typeof renderizarRelevosRecientes === 'function') {
+        renderizarRelevosRecientes();
+      }
+      btnVerTodos.dataset.modo = 'recientes';
+      btnVerTodos.textContent = 'Ver todos los reemplazos';
+      return;
+    }
+
+    // Modo 'recientes': mostrar TODOS los relevos ordenados descendente
     const box = document.getElementById('search-results-container');
     if (box) box.hidden = true;
 
     const relevos = (appState.db && appState.db.relevos) || [];
+    console.log('[toggle] Total relevos en DB:', relevos.length);
+
     const ordenados = [...relevos].sort((a, b) => {
       if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
       return (b.horaInicio || '').localeCompare(b.horaInicio || '');
@@ -2275,6 +2278,8 @@ function inicializarParte2AgregarRelevo() {
       cont.hidden = true;
       if (empty) empty.hidden = false;
       seccion.hidden = false;
+      btnVerTodos.dataset.modo = 'recientes';
+      btnVerTodos.textContent = 'Ver todos los reemplazos';
       return;
     }
 
@@ -2282,6 +2287,7 @@ function inicializarParte2AgregarRelevo() {
     if (empty) empty.hidden = true;
 
     const tpl = document.getElementById('template-relevo-card');
+    let creadas = 0;
     ordenados.forEach((rel) => {
       let card;
       try {
@@ -2289,11 +2295,12 @@ function inicializarParte2AgregarRelevo() {
           ? crearTarjetaRelevo(rel, tpl)
           : null;
       } catch (e) {
+        console.error('[toggle] Error creando tarjeta:', e, rel);
         card = null;
       }
       if (!card) {
         card = document.createElement('div');
-        card.textContent = `${rel.fecha} ó ${rel.programa} ó ${rel.titular}`;
+        card.textContent = rel.fecha + ' ó ' + rel.programa + ' ó ' + rel.titular;
         card.style.padding = '12px';
         card.style.border = '1px solid #e5e7eb';
         card.style.borderRadius = '8px';
@@ -2301,14 +2308,21 @@ function inicializarParte2AgregarRelevo() {
         card.style.background = '#fff';
       }
       cont.appendChild(card);
+      creadas++;
     });
+    console.log('[toggle] Tarjetas creadas:', creadas);
 
+    btnVerTodos.dataset.modo = 'todos';
+    btnVerTodos.textContent = 'Ver menos reemplazos';
     seccion.hidden = false;
   }
 
-  btnVerTodos?.addEventListener('click', mostrarTodosLosRelevosEnRecientes);
+  btnVerTodos?.addEventListener('click', toggleVerTodosRelevos);
   try { renderizarRelevosRecientes(); } catch (e) { console.warn('renderizarRelevosRecientes (inicializarParte2) failed:', e); }
 }
 
 document.addEventListener('DOMContentLoaded', inicializarParte2AgregarRelevo);
+
+
+
 

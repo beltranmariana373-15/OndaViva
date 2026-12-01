@@ -265,89 +265,62 @@ function poblarSelectProgramaFiltro() {
   if ([...sel.options].some((o) => o.value === actual)) sel.value = actual;
 }
 
-// Listar TODOS los reemplazos ordenados del más reciente al más antiguo (Nivel 1)
-function renderizarTodosLosRelevos() {
-  const cont = document.getElementById('todos-relevos-list');
-  const empty = document.getElementById('todos-relevos-empty');
-  const container = document.getElementById('todos-relevos-container');
-  const btnMostrar = document.getElementById('btn-ver-todos-relevos');
-  const btnOcultar = document.getElementById('btn-ocultar-todos-relevos');
 
-  if (!cont) return;
 
-  const relevos = (appState.db && appState.db.relevos) || [];
-  // Ordenar: más reciente primero (fecha desc, luego horaInicio desc)
-  const ordenados = [...relevos].sort((a, b) => {
-    if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
-    return (b.horaInicio || '').localeCompare(a.horaInicio || '');
-  });
-
-  cont.replaceChildren();
-
-  if (ordenados.length === 0) {
-    if (empty) empty.hidden = false;
-    cont.hidden = true;
-    return;
-  }
-  if (empty) empty.hidden = true;
-  cont.hidden = false;
-
-  const tpl = document.getElementById('template-relevo-card');
-  ordenados.forEach((rel) => {
-    const card = crearTarjetaRelevo(rel, tpl);
-    if (card) cont.appendChild(card);
-  });
-
-  // Alternar visibilidad del contenedor
-  container.hidden = false;
-  if (btnMostrar) btnMostrar.hidden = true;
-  if (btnOcultar) btnOcultar.hidden = false;
-}
-
-function ocultarTodosLosRelevos() {
-  const container = document.getElementById('todos-relevos-container');
-  const btnMostrar = document.getElementById('btn-ver-todos-relevos');
-  const btnOcultar = document.getElementById('btn-ocultar-todos-relevos');
-  if (container) container.hidden = true;
-  if (btnMostrar) btnMostrar.hidden = false;
-  if (btnOcultar) btnOcultar.hidden = true;
-}
-
-// Alerta visible: pendientes de hoy y mañana (Nivel 2)
+// Alerta visible: pendientes de hoy y mañana (Nivel 2) — zona horaria local, ordenada
 function mostrarAlertasPendientesHoyManana() {
   const panel = document.getElementById('alertas-pendientes');
   const lista = document.getElementById('lista-pendientes-hoy-manana');
-  const vacio = document.getElementById('pendientes-hoy-manana-vacio');
   if (!panel || !lista) return;
 
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  const manana = new Date(hoy);
-  manana.setDate(manana.getDate() + 1);
-  const hoyStr = hoy.toISOString().split('T')[0];
-  const mananaStr = manana.toISOString().split('T')[0];
+  // Fechas LOCALES YYYY-MM-DD (evita el desfase de toISOString/UTC)
+  const hoyStr = hoyISO();
+  const dManana = fechaDesdeISO(hoyStr);
+  dManana.setDate(dManana.getDate() + 1);
+  const mananaStr = fechaAISO(dManana.getFullYear(), dManana.getMonth() + 1, dManana.getDate());
 
-  const relevos = (appState.db && appState.db.relevos) || [];
-  const pendientes = relevos.filter((rel) => {
-    const f = rel.fecha;
-    if (f !== hoyStr && f !== mananaStr) return false;
-    const e = (rel.estado || '').toLowerCase();
-    return e === 'pendiente' || e === 'sin cubrir';
+  // >>> PUNTO ÚNICO DE CONFIGURACIÓN DE ESTADOS <<<
+  // "Solo pendientes" (recomendado): ['pendiente', 'sin cubrir']
+  // "Todos los estados" (elección actual): ['pendiente', 'sin cubrir', 'cubierto']
+  const ESTADOS_ALERTA = ['pendiente', 'sin cubrir', 'cubierto'];
+
+  const pendientes = (appState.db?.relevos || []).filter((rel) => {
+    if (rel.fecha !== hoyStr && rel.fecha !== mananaStr) return false;
+    return ESTADOS_ALERTA.includes((rel.estado || '').trim().toLowerCase());
   });
 
+  // Orden: primero HOY, luego MAÑANA; dentro de cada día, por hora de inicio
+  const pesoDia = { [hoyStr]: 0, [mananaStr]: 1 };
+  pendientes.sort((a, b) =>
+    (pesoDia[a.fecha] - pesoDia[b.fecha]) || (horaAMinutos(a.horaInicio) - horaAMinutos(b.horaInicio))
+  );
+
   lista.replaceChildren();
-  if (pendientes.length === 0) {
-    panel.hidden = true;
-    if (vacio) vacio.hidden = false;
-    return;
-  }
+  if (pendientes.length === 0) { panel.hidden = true; return; }
   panel.hidden = false;
-  if (vacio) vacio.hidden = true;
 
   pendientes.forEach((rel) => {
     const li = document.createElement('li');
-    const etiqueta = rel.fecha === hoyStr ? 'HOY' : 'MAÑANA';
-    li.textContent = `${etiqueta} · ${rel.fecha} ${rel.horaInicio || ''} - ${rel.programa || 'Sin programa'} (${rel.titular || 'Sin titular'}) · Estado: ${rel.estado}`;
+    li.className = 'alerta-pendientes__item';
+
+    const dia = document.createElement('span');
+    dia.className = 'alerta-pendientes__dia';
+    dia.textContent = rel.fecha === hoyStr ? 'HOY' : 'MAÑANA';
+
+    const dato = document.createElement('span');
+    dato.className = 'alerta-pendientes__dato';
+    dato.textContent = `${rel.fecha} · ${rel.horaInicio || '--:--'}–${rel.horaFin || '--:--'}`;
+
+    const prog = document.createElement('span');
+    prog.className = 'alerta-pendientes__prog';
+    prog.textContent = rel.programa || 'Sin programa';
+
+    const est = document.createElement('span');
+    est.className = 'alerta-pendientes__estado';
+    est.dataset.status = (rel.estado || '').toLowerCase().replace(' ', '-');
+    est.textContent = rel.estado || '';
+
+    li.append(dia, dato, prog, est);
     lista.appendChild(li);
   });
 }
@@ -592,9 +565,7 @@ function restaurarBackupJSON() {
 
 // Inicializar nuevas funcionalidades (event listeners)
 function inicializarNuevasFuncionalidades() {
-  // Todos los relevos
-  document.getElementById('btn-ver-todos-relevos')?.addEventListener('click', renderizarTodosLosRelevos);
-  document.getElementById('btn-ocultar-todos-relevos')?.addEventListener('click', ocultarTodosLosRelevos);
+  // Todos los relevos (gestionado en js/10-reemplazos.js)
   document.getElementById('btn-exportar-todos-csv')?.addEventListener('click', exportarCSV);
 
   // Búsqueda: exportar resultados filtrados

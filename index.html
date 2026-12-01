@@ -91,6 +91,18 @@
   <!-- Contenido principal -->
   <main id="main-content" class="main-content">
 
+    <!-- [00] Alerta global: relevos pendientes de hoy y mañana (Nivel 2) -->
+    <section id="alertas-pendientes" class="alerta-pendientes" role="alert" aria-live="assertive" hidden>
+      <span class="alerta-pendientes__icono" aria-hidden="true">⚠️</span>
+      <div class="alerta-pendientes__cuerpo">
+        <p class="alerta-pendientes__titulo">Reemplazos pendientes de hoy y mañana</p>
+        <ul id="lista-pendientes-hoy-manana" class="alerta-pendientes__lista"></ul>
+        <p id="pendientes-hoy-manana-vacio" class="alerta-pendientes__vacio" hidden>
+          No hay reemplazos pendientes para hoy ni mañana.
+        </p>
+      </div>
+    </section>
+
     <!-- ============================================================
          MAPA DE SECCIONES (cada bloque pertenece a un modulo JS/CSS):
            [00] Nucleo compartido  -> navbar, modales, navegacion, historial
