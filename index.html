@@ -892,7 +892,7 @@
                   <small id="relevo-titular-autofill-help" class="form-help" aria-live="polite"></small>
                 </div>
 
-                <div class="form-group" data-field-group="relevo">
+                <div class="form-group" data-field-group="relevo" style="position: relative;">
                   <label for="relevo-cubridor" class="form-label">Quien cubre <span class="rol-rojo">(reemplazo)</span></label>
                   <input
                     type="text"
@@ -901,12 +901,13 @@
                     class="form-control"
                     data-catalog="presentadores"
                     data-presenter-role="relevo"
-                    list="catalogo-presentadores-relevo"
                     placeholder="Escribe quién cubre"
                     autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="relevo-cubridor-sugerencias"
                   >
-                  <datalist id="catalogo-presentadores-relevo"></datalist>
-                  <small class="form-help">No puede ser el mismo principal. Máximo 3 reemplazos por semana.</small>
+                  <div id="relevo-cubridor-sugerencias" class="autocomplete-list" hidden role="listbox" aria-label="Presentadores disponibles para cubrir"></div>
+                  <small class="form-help">No puede ser el mismo principal. Máximo 3 reemplazos por semana. Escribe 3+ letras para ver sugerencias.</small>
                   <span id="relevo-cubridor-error" class="form-error" role="alert" hidden></span>
                   <small id="relevo-cubridor-autofill-help" class="form-help" aria-live="polite"></small>
                 </div>
@@ -914,6 +915,9 @@
               <p id="relevo-live-conflict" class="live-conflict-notice" role="status" hidden></p>
               <div id="relevo-sugerencia-paso2" class="sugerencia-verde" hidden>
                 <span id="relevo-sugerencia-texto-paso2"></span>
+                <button type="button" id="btn-aplicar-sugerencia-paso2" class="btn btn--success-dark btn--sm">
+                  Aplicar sugerencia
+                </button>
               </div>
             </fieldset>
 

@@ -1064,12 +1064,25 @@ function p2BuscarSugerenciaRelevo(db, datos) {
       const nombreLower = nombre.toLowerCase();
       if (!nombreLower || nombreLower === titularLower || nombreLower === actualRelevoLower) return false;
       if (datos.fecha && p2ContarRelevosSemanales(db, nombre, datos.fecha) >= 3) return false;
-      return !(
+      if (
         datos.fecha
         && datos.horaInicio
         && datos.horaFin
         && p2ExisteChoqueHorario(db, datos.fecha, datos.horaInicio, datos.horaFin, nombre)
-      );
+      ) return false;
+      if (
+        datos.fecha
+        && datos.horaInicio
+        && datos.horaFin
+        && p2VerificarChoqueHorarioSuplente(db, nombre, datos.fecha, datos.horaInicio, datos.horaFin)
+      ) return false;
+      if (
+        datos.fecha
+        && datos.horaInicio
+        && datos.horaFin
+        && p2VerificarSuplenteExistente(db, nombre, datos.fecha, datos.horaInicio, datos.horaFin)
+      ) return false;
+      return true;
     })
     .sort((a, b) => {
       const cargasSemana = p2ContarRelevosSemanales(db, a.nombre, datos.fecha)
@@ -1263,7 +1276,7 @@ function p2MostrarRetroalimentacion(tipo, texto, sugerencia = null) {
 
   if (sugBox && sugText) {
     if (sugerencia) {
-      sugText.textContent = `Quien cubre sugerido: ${sugerencia}`;
+      sugText.textContent = `Sugerencia de relevo: ${sugerencia}`;
       sugBox.hidden = false;
     } else {
       sugText.textContent = '';
@@ -1326,8 +1339,8 @@ function p2ActualizarSugerenciaProactiva() {
   panel.classList.remove('is-success', 'is-error', 'is-warning');
   sugBox.hidden = true;
 
-  if (sugerenciaPanel && sugerenciaTexto) {
-    sugerenciaTexto.textContent = `Quien cubre sugerido: ${sugerencia}`;
+if (sugerenciaPanel && sugerenciaTexto) {
+    sugerenciaTexto.textContent = `Sugerencia de relevo: ${p2SugerenciaActual}`;
     sugerenciaPanel.hidden = false;
   }
 }
@@ -1794,12 +1807,17 @@ function p2MostrarPasoRelevo(paso) {
   const descActiva = document.getElementById(`relevo-paso-desc-${paso}`);
   if (descActiva) descActiva.hidden = false;
 
+  // Calcular y mostrar sugerencia en tiempo real al entrar al paso 2
+  if (paso === 2) {
+    p2ActualizarSugerenciaProactiva();
+  }
+
   // Mostrar sugerencia solo en el paso 2
   const sugerenciaPanel = document.getElementById('relevo-sugerencia-paso2');
   if (sugerenciaPanel) {
     if (paso === 2 && p2SugerenciaActual) {
       const texto = document.getElementById('relevo-sugerencia-texto-paso2');
-      if (texto) texto.textContent = `Quien cubre sugerido: ${p2SugerenciaActual}`;
+      if (texto) texto.textContent = `Sugerencia de relevo: ${p2SugerenciaActual}`;
       sugerenciaPanel.hidden = false;
     } else {
       sugerenciaPanel.hidden = true;
@@ -1924,12 +1942,11 @@ function inicializarParte2AgregarRelevo() {
     control?.addEventListener('change', actualizarCrucesProgramacion);
   });
 
-  selectCanal?.addEventListener('change', () => {
+selectCanal?.addEventListener('change', () => {
     p2ActualizarHorariosPorCanal();
     p2LimpiarErroresCampos();
     p2OcultarRetroalimentacion();
   });
-
 
 
   // FECHA PRIMERO: REINICIA HORAS Y RECARGA FRANJA
@@ -1943,12 +1960,169 @@ function inicializarParte2AgregarRelevo() {
     p2OcultarRetroalimentacion();
   });
 
+  // Actualizar sugerencia en tiempo real cuando cambien campos relevantes en paso 2
+  function p2ActualizarSugerenciaSiPaso2() {
+    if (p2PasoActualRelevo === 2) {
+      p2ActualizarSugerenciaProactiva();
+    }
+  }
+  ['relevo-titular', 'relevo-fecha', 'relevo-hora-inicio', 'relevo-hora-fin'].forEach((id) => {
+    const control = document.getElementById(id);
+    control?.addEventListener('change', p2ActualizarSugerenciaSiPaso2);
+    control?.addEventListener('input', p2ActualizarSugerenciaSiPaso2);
+  });
 
 
   selectHoraInicio?.addEventListener('change', p2AutocompletarDesdeFranja);
-  cubridor?.addEventListener('input', () => p2AutocompletarPresentador(cubridor.value, 'cubridor'));
-  cubridor?.addEventListener('input', p2ActualizarSugerenciaProactiva);
-  cubridor?.addEventListener('change', p2ActualizarSugerenciaProactiva);
+
+  // ===== CUSTOM DROPDOWN PARA "QUIEN CUBRE" =====
+  const cubridorSugerencias = document.getElementById('relevo-cubridor-sugerencias');
+  let cubridorActiveIndex = -1;
+
+  function p2FiltrarPresentadoresCubridor(texto) {
+    const db = p2CargarDB();
+    const titular = (document.getElementById('relevo-titular')?.value || '').trim().toLowerCase();
+    const fecha = document.getElementById('relevo-fecha')?.value || '';
+    const horaInicio = document.getElementById('relevo-hora-inicio')?.value || '';
+    const horaFin = document.getElementById('relevo-hora-fin')?.value || '';
+    const t = (texto || '').trim().toLowerCase();
+
+    if (t.length < 3) return [];
+
+    return (db.presentadores || [])
+      .filter((p) => p.disponible !== false)
+      .filter((p) => {
+        const nombre = (p.nombre || '').trim();
+        const nombreLower = nombre.toLowerCase();
+        if (!nombreLower || nombreLower === titular) return false;
+        if (!nombreLower.includes(t)) return false;
+        if (fecha && p2ContarRelevosSemanales(db, nombre, fecha) >= 3) return false;
+        if (fecha && horaInicio && horaFin && p2ExisteChoqueHorario(db, fecha, horaInicio, horaFin, nombre)) return false;
+        const choquePrograma = p2VerificarChoqueHorarioSuplente(db, nombre, fecha, horaInicio, horaFin);
+        if (choquePrograma) return false;
+        const suplenteExistente = p2VerificarSuplenteExistente(db, nombre, fecha, horaInicio, horaFin);
+        if (suplenteExistente) return false;
+        return true;
+      })
+      .map((p) => p.nombre)
+      .slice(0, 10);
+  }
+
+  function p2MostrarSugerenciasCubridor(nombres) {
+    if (!cubridorSugerencias) return;
+    cubridorSugerencias.innerHTML = '';
+    cubridorActiveIndex = -1;
+
+    if (!nombres.length) {
+      cubridorSugerencias.hidden = true;
+      return;
+    }
+
+    nombres.forEach((nombre, idx) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'autocomplete-list__item';
+      item.dataset.nombre = nombre;
+      item.textContent = nombre;
+      item.setAttribute('role', 'option');
+      item.addEventListener('click', () => {
+        cubridor.value = nombre;
+        cubridorSugerencias.hidden = true;
+        cubridor.focus();
+        p2AutocompletarPresentador(nombre, 'cubridor');
+        p2ActualizarSugerenciaProactiva();
+        p4ActualizarAvisoCrucesRelevo();
+      });
+      cubridorSugerencias.appendChild(item);
+    });
+
+    const cubridor = document.getElementById('relevo-cubridor');
+    if (cubridor) {
+      const rect = cubridor.getBoundingClientRect();
+      cubridorSugerencias.style.position = 'fixed';
+      cubridorSugerencias.style.left = `${rect.left}px`;
+      cubridorSugerencias.style.top = `${rect.bottom + 4}px`;
+      cubridorSugerencias.style.width = `${rect.width}px`;
+      cubridorSugerencias.style.zIndex = '1000';
+    }
+    cubridorSugerencias.hidden = false;
+  }
+
+  function p2OcultarSugerenciasCubridor() {
+    if (cubridorSugerencias) cubridorSugerencias.hidden = true;
+    cubridorActiveIndex = -1;
+  }
+
+  function p2NavegarSugerenciasCubridor(direccion) {
+    if (!cubridorSugerencias || cubridorSugerencias.hidden) return;
+    const items = [...cubridorSugerencias.querySelectorAll('.autocomplete-list__item')];
+    if (!items.length) return;
+    cubridorActiveIndex = (cubridorActiveIndex + direccion + items.length) % items.length;
+    items.forEach((it, i) => it.classList.toggle('is-active', i === cubridorActiveIndex));
+    if (items[cubridorActiveIndex]) items[cubridorActiveIndex].focus();
+  }
+
+  function p2SeleccionarSugerenciaCubridor() {
+    if (!cubridorSugerencias || cubridorSugerencias.hidden) return false;
+    const items = [...cubridorSugerencias.querySelectorAll('.autocomplete-list__item')];
+    if (cubridorActiveIndex >= 0 && items[cubridorActiveIndex]) {
+      const nombre = items[cubridorActiveIndex].dataset.nombre;
+      cubridor.value = nombre;
+      cubridorSugerencias.hidden = true;
+      cubridor.focus();
+      p2AutocompletarPresentador(nombre, 'cubridor');
+      p2ActualizarSugerenciaProactiva();
+      p4ActualizarAvisoCrucesRelevo();
+      return true;
+    }
+    return false;
+  }
+
+  cubridor?.addEventListener('input', (e) => {
+    const texto = e.target.value;
+    p2AutocompletarPresentador(texto, 'cubridor');
+    p2ActualizarSugerenciaProactiva();
+    const nombres = p2FiltrarPresentadoresCubridor(texto);
+    p2MostrarSugerenciasCubridor(nombres);
+  });
+
+  cubridor?.addEventListener('focus', () => {
+    const texto = cubridor.value;
+    if (texto.trim().length >= 3) {
+      const nombres = p2FiltrarPresentadoresCubridor(texto);
+      p2MostrarSugerenciasCubridor(nombres);
+    }
+  });
+
+  cubridor?.addEventListener('blur', (e) => {
+    // Delay para permitir click en sugerencia
+    setTimeout(() => p2OcultarSugerenciasCubridor(), 150);
+  });
+
+  cubridor?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      p2OcultarSugerenciasCubridor();
+      cubridor.blur();
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      p2NavegarSugerenciasCubridor(1);
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      p2NavegarSugerenciasCubridor(-1);
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (p2SeleccionarSugerenciaCubridor()) {
+        e.preventDefault();
+      }
+      return;
+    }
+  });
+
   cubridor?.addEventListener('change', () => {
     const db = p2CargarDB();
     const datos = p2ObtenerDatosFormulario();
@@ -1967,6 +2141,7 @@ function inicializarParte2AgregarRelevo() {
       cubridor.value = '';
     }
   });
+
   form.addEventListener('reset', () => window.setTimeout(p2ReiniciarEstadoAutocompletado, 0));
 
   btnCerrarModal?.addEventListener('click', p2CerrarModalRelevo);
@@ -2000,12 +2175,31 @@ function inicializarParte2AgregarRelevo() {
     if (!p2SugerenciaActual || !selectRelevo) return;
 
     selectRelevo.value = p2SugerenciaActual;
+    p2AutocompletarPresentador(p2SugerenciaActual, 'cubridor');
     if (selectEstado && (!selectEstado.value || selectEstado.value === 'Sin cubrir' || selectEstado.value === 'Pendiente')) {
       selectEstado.value = 'Cubierto';
     }
     p2LimpiarErroresCampos();
     p2OcultarRetroalimentacion();
     p4ActualizarAvisoCrucesRelevo();
+  });
+
+  const btnAplicarSugerenciaPaso2 = document.getElementById('btn-aplicar-sugerencia-paso2');
+  btnAplicarSugerenciaPaso2?.addEventListener('click', () => {
+    const selectRelevo = document.getElementById('relevo-cubridor');
+    const selectEstado = document.getElementById('relevo-estado');
+    if (!p2SugerenciaActual || !selectRelevo) return;
+
+    selectRelevo.value = p2SugerenciaActual;
+    p2AutocompletarPresentador(p2SugerenciaActual, 'cubridor');
+    if (selectEstado && (!selectEstado.value || selectEstado.value === 'Sin cubrir' || selectEstado.value === 'Pendiente')) {
+      selectEstado.value = 'Cubierto';
+    }
+    p2LimpiarErroresCampos();
+    p2OcultarRetroalimentacion();
+    p4ActualizarAvisoCrucesRelevo();
+    const sugerenciaPanel = document.getElementById('relevo-sugerencia-paso2');
+    if (sugerenciaPanel) sugerenciaPanel.hidden = true;
   });
 
   btnLimpiar?.addEventListener('click', () => {

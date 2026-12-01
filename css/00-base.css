@@ -48,6 +48,12 @@
   --color-exito-texto: var(--color-texto-sobre-verde-medio);
   --color-exito-borde: var(--color-verde-medio);
 
+  /* Verde oscuro: botones de éxito con texto blanco, buen contraste */
+  --color-verde-oscuro: #6BA854;
+  --color-verde-oscuro-hover: #5a9648;
+  --color-verde-oscuro-texto: var(--color-blanco);
+  --color-verde-oscuro-borde: #6BA854;
+
   /* Verde claro (#C1E59F): superficies suaves, etiquetas gentiles, fondos de estado positivo */
   --color-exito-suave-bg: var(--color-verde-claro);
   --color-exito-suave-hover: #b0e08f;

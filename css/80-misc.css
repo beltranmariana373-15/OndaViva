@@ -1498,18 +1498,23 @@
 
 /* ---------- Sugerencia verde paso 2 ---------- */
 .sugerencia-verde {
-  background: rgba(163, 215, 138, 0.15);
-  border: 1px solid var(--color-verde-medio);
+  background: var(--color-verde-claro);
+  border: 2px solid var(--color-verde-medio);
   border-radius: var(--radio-md);
-  padding: 12px 16px;
+  padding: 14px 18px;
   margin-top: 16px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--color-negro);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .sugerencia-verde span {
-  color: var(--color-verde-medio);
+  color: var(--color-negro);
   font-weight: 800;
 }
 
