@@ -439,17 +439,18 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     try { integrarFormularioEnSeccionRelevos(); } catch (e) { console.warn('integrarFormularioEnSeccionRelevos failed:', e); }
 
-// FIX: Cerrar modal-agregar-relevo si quedó abierto de sesión anterior
-const dialogRelevo = document.getElementById('modal-agregar-relevo');
-if (dialogRelevo?.open) {
-  dialogRelevo.close();
-  document.getElementById('btn-toggle-relevo-form')?.setAttribute('aria-expanded', 'false');
-}
+    // FIX: Cerrar modal-agregar-relevo si quedó abierto de sesión anterior
+    const dialogRelevo = document.getElementById('modal-agregar-relevo');
+    if (dialogRelevo?.open) {
+      dialogRelevo.close();
+      document.getElementById('btn-toggle-relevo-form')?.setAttribute('aria-expanded', 'false');
+    }
 
-try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
+    try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
     try { inicializarModalesConfirmacion(); } catch (e) { console.warn('inicializarModalesConfirmacion failed:', e); }
     try { inicializarBorradoTotal(); } catch (e) { console.warn('inicializarBorradoTotal failed:', e); }
     try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar failed:', e); }
+    try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar failed:', e); }
     try { inicializarControlAnios(); } catch (e) { console.warn('inicializarControlAnios failed:', e); }
     try { inicializarBuscador(); } catch (e) { console.warn('inicializarBuscador failed:', e); }
     try { inicializarSincronizacionAlmacenamiento(); } catch (e) { console.warn('inicializarSincronizacionAlmacenamiento failed:', e); }
@@ -478,6 +479,19 @@ try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
   }, 100);
 });
 
+// p2RenderizarListadoRelevos: renderiza un listado completo de relevos (alias de renderizarTodosLosRelevos)
+// Se expone en window para compatibilidad global
+function p2RenderizarListadoRelevos() {
+  try {
+    if (typeof renderizarTodosLosRelevos === 'function') {
+      renderizarTodosLosRelevos();
+    }
+  } catch (e) {
+    console.warn('p2RenderizarListadoRelevos failed:', e);
+  }
+}
+window.p2RenderizarListadoRelevos = p2RenderizarListadoRelevos;
+
 // Parte 2: Agregar relevos
 const P2_STORAGE_KEY = 'ondaVivaBitacoraRelevos_v3';
 
@@ -504,7 +518,7 @@ let p2ModoAjenoASemana = false;
 let p2FechaLimiteAjenoASemana = '';
 
 // VISTA DEL REGISTRO SEMANAL
-let p2ModoVista = 'bars';
+let p2ModoVista = 'table';
 let p2TipoGrafica = 'barras';
 let p2DatosGraficaSemana = [];
 
@@ -1560,7 +1574,6 @@ function p2CerrarModalRelevo() {
 function p2RenderizarRelevosSemana() {
   const contenedor = document.getElementById('weekly-reliefs-days');
   const rangoEl = document.getElementById('weekly-reliefs-range');
-  const emptyEl = document.getElementById('weekly-reliefs-empty');
   if (!contenedor) return;
 
   const hoy = new Date();
@@ -1737,22 +1750,6 @@ function p2RenderizarRelevosSemana() {
 
   p2DatosGraficaSemana = conteos;
   p2AplicarVistaSemana();
-
-  if (emptyEl) {
-    emptyEl.hidden = relevos.length > 0;
-    // Botón para agregar reemplazo cuando la semana está vacía
-    const btnAddWeeklyEmpty = document.getElementById('btn-add-relevo-weekly-empty');
-    if (btnAddWeeklyEmpty) {
-      btnAddWeeklyEmpty.onclick = () => {
-        try {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(p2FormatearISO(new Date()), false, minISO);
-        } catch (error) {
-          console.error('Error in weekly empty add button click:', error);
-        }
-      };
-    }
-  }
 }
 
 // Estado y navegación del wizard de relevo

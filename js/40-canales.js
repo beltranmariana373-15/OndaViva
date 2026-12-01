@@ -399,6 +399,7 @@ function p4BuscarCrucesParaBloque(db, propuesto, excluirId = '') {
         if (!p2RangosSeSolapan(propuesto.start, propuesto.end, bloque.start, bloque.end)) return;
         const mismaPersona = bloque.presenter.toLocaleLowerCase() === propuesto.presenter.toLocaleLowerCase();
         if (canal.id !== propuesto.channelId && !mismaPersona) return;
+        const mismoPrograma = bloque.program.toLocaleLowerCase() === (propuesto.program || '').toLocaleLowerCase();
         conflictos.push({
           nombre: bloque.presenter,
           rol: 'presentador oficial',
@@ -407,7 +408,9 @@ function p4BuscarCrucesParaBloque(db, propuesto, excluirId = '') {
           programa: bloque.program,
           fecha,
           inicio: bloque.start,
-          fin: bloque.end
+          fin: bloque.end,
+          mismoPrograma,
+          tipoConflicto: canal.id !== propuesto.channelId ? (mismoPrograma ? 'mismo-programa' : 'programa-diferente') : 'mismo-canal'
         });
       });
     });
@@ -419,6 +422,7 @@ function p4BuscarCrucesParaBloque(db, propuesto, excluirId = '') {
       const titularCoincide = relevo.titular.toLocaleLowerCase() === propuesto.presenter.toLocaleLowerCase();
       const suplenteCoincide = (relevo.relevo || '').toLocaleLowerCase() === propuesto.presenter.toLocaleLowerCase();
       if (canalId !== propuesto.channelId && !titularCoincide && !suplenteCoincide) return;
+      const mismoPrograma = (relevo.programa || '').toLocaleLowerCase() === (propuesto.program || '').toLocaleLowerCase();
       conflictos.push({
         nombre: titularCoincide ? relevo.titular : relevo.relevo,
         rol: suplenteCoincide ? 'reemplazo' : 'presentador oficial',
@@ -427,7 +431,9 @@ function p4BuscarCrucesParaBloque(db, propuesto, excluirId = '') {
         programa: relevo.programa,
         fecha,
         inicio: relevo.horaInicio,
-        fin: relevo.horaFin
+        fin: relevo.horaFin,
+        mismoPrograma,
+        tipoConflicto: canalId !== propuesto.channelId ? (mismoPrograma ? 'mismo-programa' : 'programa-diferente') : 'mismo-canal'
       });
     });
   });
@@ -442,10 +448,26 @@ function p4FormatearAvisoCruces(datos, cruces) {
 }
 
 function p4FormatearAvisoCrucesBloque(asignacion, nombre, cruces) {
-  const detalles = [...new Set(cruces.map((cruce) =>
-    `${cruce.nombre} estará transmitiendo en vivo en ${cruce.canal} como ${cruce.rol} (${cruce.programa}, ${cruce.fecha} ${cruce.inicio}–${cruce.fin}).`
-  ))];
-  return `Advertencia de cruce para ${nombre} en ${p4ObtenerCanal(p4CargarDB(), asignacion.channelId)?.name || 'el canal seleccionado'}:\n${detalles.join('\n')}\nLa emisión afectada podría quedar cancelada o interrumpida. Se recomienda elegir otra persona. ¿Deseas continuar?`;
+  const conflictosBloque = cruces.filter(c => c.tipoConflicto === 'programa-diferente');
+  const conflictosMismoPrograma = cruces.filter(c => c.tipoConflicto === 'mismo-programa');
+  
+  let mensaje = `Advertencia de cruce para ${nombre} en ${p4ObtenerCanal(p4CargarDB(), asignacion.channelId)?.name || 'el canal seleccionado'}:\n`;
+  
+  if (conflictosBloque.length > 0) {
+    const detallesBloque = [...new Set(conflictosBloque.map((cruce) =>
+      `${cruce.nombre} estará transmitiendo en vivo en ${cruce.canal} como ${cruce.rol} (${cruce.programa}, ${cruce.fecha} ${cruce.inicio}–${cruce.fin}).`
+    ))];
+    mensaje += `⛔ CONFLICTO (programa diferente):\n${detallesBloque.join('\n')}\nEl presentador ya tiene OTRO programa en ese horario en otro canal. NO SE PUEDE GUARDAR.\n\n`;
+  }
+  
+  if (conflictosMismoPrograma.length > 0) {
+    const detallesMismo = [...new Set(conflictosMismoPrograma.map((cruce) =>
+      `${cruce.nombre} transmitirá el MISMO programa "${cruce.programa}" en ${cruce.canal} (${cruce.fecha} ${cruce.inicio}–${cruce.fin}).`
+    ))];
+    mensaje += `⚠️ AVISO (mismo programa):\n${detallesMismo.join('\n')}\nEl programa se transmitirá en ambos canales a la misma hora. ¿Deseas continuar?`;
+  }
+  
+  return mensaje;
 }
 
 function p4SincronizarSelectoresFranja(db = p4CargarDB()) {
@@ -680,6 +702,7 @@ function p4CargarAsignacionEnPresentadorForm(presentador) {
 
 function p4ActualizarAvisoCrucesPresentador() {
   const notice = document.getElementById('presentador-live-conflict');
+  const btnGuardar = document.getElementById('btn-guardar-presentador') || document.querySelector('#form-agregar-presentador button[type="submit"]');
   if (!notice) return;
   const resultado = p4LeerAsignacionPresentador();
   const nombre = document.getElementById('presentador-nombre')?.value.trim() || '';
@@ -687,6 +710,8 @@ function p4ActualizarAvisoCrucesPresentador() {
   if (!resultado.valido || !nombre || !programa) {
     notice.hidden = true;
     notice.textContent = '';
+    notice.classList.remove('is-error', 'is-warning');
+    if (btnGuardar) btnGuardar.disabled = false;
     return;
   }
   resultado.asignacion.presenterName = nombre;
@@ -696,10 +721,28 @@ function p4ActualizarAvisoCrucesPresentador() {
     bloque,
     resultado.asignacion.blockId
   );
-  notice.hidden = conflictos.length === 0;
-  notice.textContent = conflictos.length > 0
-    ? p4FormatearAvisoCrucesBloque(resultado.asignacion, nombre, conflictos)
-    : '';
+  
+  const conflictosBloque = conflictos.filter(c => c.tipoConflicto === 'programa-diferente');
+  const conflictosMismoPrograma = conflictos.filter(c => c.tipoConflicto === 'mismo-programa');
+  
+  if (conflictosBloque.length > 0) {
+    notice.hidden = false;
+    notice.classList.remove('is-warning');
+    notice.classList.add('is-error');
+    notice.textContent = p4FormatearAvisoCrucesBloque(resultado.asignacion, nombre, conflictos);
+    if (btnGuardar) btnGuardar.disabled = true;
+  } else if (conflictosMismoPrograma.length > 0) {
+    notice.hidden = false;
+    notice.classList.remove('is-error');
+    notice.classList.add('is-warning');
+    notice.textContent = p4FormatearAvisoCrucesBloque(resultado.asignacion, nombre, conflictos);
+    if (btnGuardar) btnGuardar.disabled = false;
+  } else {
+    notice.hidden = true;
+    notice.textContent = '';
+    notice.classList.remove('is-error', 'is-warning');
+    if (btnGuardar) btnGuardar.disabled = false;
+  }
 }
 
 function p4ObtenerHoraConsulta() {
@@ -1107,11 +1150,14 @@ function p4ActualizarFormularioBloque() {
 
 function p4ActualizarAvisoCrucesBloque() {
   const notice = document.getElementById('p4-block-conflicts');
+  const btnGuardar = document.getElementById('btn-guardar-bloque-mensual') || document.querySelector('#form-monthly-block button[type="submit"]');
   if (!notice) return;
   const resultado = p4LeerBloqueMensualFormulario();
   if (!resultado.valido) {
     notice.hidden = true;
     notice.textContent = '';
+    notice.classList.remove('is-error', 'is-warning');
+    if (btnGuardar) btnGuardar.disabled = false;
     return;
   }
   const bloque = p4CrearBloqueDesdeAsignacion(resultado.asignacion, null, resultado.asignacion.programa);
@@ -1121,10 +1167,28 @@ function p4ActualizarAvisoCrucesBloque() {
     bloque,
     resultado.asignacion.blockId
   );
-  notice.hidden = conflictos.length === 0;
-  notice.textContent = conflictos.length > 0
-    ? p4FormatearAvisoCrucesBloque(resultado.asignacion, resultado.asignacion.presenterName, conflictos)
-    : '';
+  
+  const conflictosBloque = conflictos.filter(c => c.tipoConflicto === 'programa-diferente');
+  const conflictosMismoPrograma = conflictos.filter(c => c.tipoConflicto === 'mismo-programa');
+  
+  if (conflictosBloque.length > 0) {
+    notice.hidden = false;
+    notice.classList.remove('is-warning');
+    notice.classList.add('is-error');
+    notice.textContent = p4FormatearAvisoCrucesBloque(resultado.asignacion, resultado.asignacion.presenterName, conflictos);
+    if (btnGuardar) btnGuardar.disabled = true;
+  } else if (conflictosMismoPrograma.length > 0) {
+    notice.hidden = false;
+    notice.classList.remove('is-error');
+    notice.classList.add('is-warning');
+    notice.textContent = p4FormatearAvisoCrucesBloque(resultado.asignacion, resultado.asignacion.presenterName, conflictos);
+    if (btnGuardar) btnGuardar.disabled = false;
+  } else {
+    notice.hidden = true;
+    notice.textContent = '';
+    notice.classList.remove('is-error', 'is-warning');
+    if (btnGuardar) btnGuardar.disabled = false;
+  }
 }
 
 function p4RenderizarSelectorDiasDesdeFormulario(containerId) {
@@ -1860,6 +1924,7 @@ function p4cfNormalizeChannel(canal) {
 
 function p4cfInicializarCanales() {
   const db = p4cfDb();
+  if (!db) return;
   if (!Array.isArray(db.channels)) db.channels = [];
   db.channels = db.channels.filter((canal) => canal && canal.id !== 'canal-principal');
 
@@ -3061,8 +3126,7 @@ let PASOS_ACTUALES = PASOS_RECORRIDO;
 // RECORRIDO GUIADO (15 PASOS)
 const RECORRIDO_SUPERFICIAL = [
   { titulo: 'Qué es esta página', texto: 'Esta es la Bitácora de Relevos: sirve para ver y organizar quién reemplaza a quién en la emisora.' },
-  { selector: '#navbar-menu', titulo: 'Tres botones principales', texto: 'Arriba tienes tres botones: Reemplazos, Locutores y Programas, y Canales y Horarios.' },
-  { selector: '#btn-more-options', titulo: 'Más opciones', texto: 'Dentro de Más opciones están las secciones secundarias y herramientas adicionales.' },
+  { selector: '#sidebar', titulo: 'Menú lateral', texto: 'A la izquierda tienes el menú de navegación con todas las secciones: Inicio, Reemplazos, Locutores y Programas, Canales y Horarios, Estadísticas y Respaldo y datos.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Pantalla de Reemplazos', texto: 'Aquí revisas los reemplazos y coberturas de la pantalla principal.' },
   { section: 'seccion-relevos', selector: '#btn-toggle-relevo-form', titulo: 'Cargar un reemplazo', texto: 'Con el botón Nuevo reemplazo puedes anotar un reemplazo nuevo paso a paso.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Avisos y mensajes', texto: 'Cuando guardas algo, aparecen avisos o errores en pantalla que te dicen qué pasó.' },
@@ -3083,8 +3147,10 @@ function iniciarTour() {
   appState.tour = { activo: true, paso: 0, modo: 'superficial', seccionProfunda: null };
   const tooltip = document.getElementById('tour-tooltip');
   const highlight = document.getElementById('tour-highlight');
+  const helpBtn = document.getElementById('btn-tour-help');
   if (tooltip) tooltip.hidden = false;
   if (highlight) highlight.style.display = '';
+  helpBtn?.setAttribute('aria-expanded', 'true');
   pintarPasoTour();
 }
 
@@ -3096,15 +3162,21 @@ function terminarTour() {
   }
   const tooltip = document.getElementById('tour-tooltip');
   const highlight = document.getElementById('tour-highlight');
+  const helpBtn = document.getElementById('btn-tour-help');
   if (tooltip) tooltip.hidden = true;
   if (highlight) highlight.style.display = 'none';
+  helpBtn?.setAttribute('aria-expanded', 'false');
 }
 
 function inicializarTourAyuda() {
   document.getElementById('btn-tour-help')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    iniciarTour();
+    if (appState.tour?.activo) {
+      terminarTour();
+    } else {
+      iniciarTour();
+    }
   });
   document.getElementById('btn-tour-prev')?.addEventListener('click', () => {
     if (!appState.tour || appState.tour.paso <= 0) return;

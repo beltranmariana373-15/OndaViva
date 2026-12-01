@@ -696,95 +696,6 @@ function pintarPasoTour() {
   }
 }
 
-// Navbar y navegacion de secciones
-function inicializarNavbar() {
-  const toggleBtn = document.getElementById('btn-menu-toggle');
-  const menu = document.getElementById('navbar-menu');
-  const navbar = document.querySelector('.navbar');
-  const container = document.querySelector('.navbar__container');
-  const nav = document.querySelector('.navbar__nav');
-  if (menu && menu.dataset.navBound === '1') return;
-  const buttons = document.querySelectorAll('[data-section-target]');
-  const brand = document.querySelector('.navbar__brand');
-
-  let actualizandoNavbar = false;
-  const actualizarColapso = () => {
-    if (actualizandoNavbar || !navbar || !container || !nav) return;
-    actualizandoNavbar = true;
-    navbar.classList.remove('navbar--collapsed');
-    void container.offsetWidth;
-    const desborda = container.scrollWidth > container.clientWidth + 1;
-    const nuevo = desborda;
-    if (nuevo) navbar.classList.add('navbar--collapsed');
-    else navbar.classList.remove('navbar--collapsed');
-    if (!nuevo) menu?.classList.remove('is-open');
-    actualizandoNavbar = false;
-  };
-
-  if (typeof ResizeObserver === 'function' && container) {
-    const ro = new ResizeObserver(actualizarColapso);
-    ro.observe(container);
-    ro.observe(nav);
-  }
-  window.addEventListener('resize', actualizarColapso);
-  actualizarColapso();
-  setTimeout(actualizarColapso, 100);
-
-  toggleBtn?.addEventListener('click', () => {
-    const abierto = toggleBtn.getAttribute('aria-expanded') === 'true';
-    toggleBtn.setAttribute('aria-expanded', String(!abierto));
-    menu?.classList.toggle('is-open', !abierto);
-  });
-
-  // MAS OPCIONES
-  const moreBtn = document.getElementById('btn-more-options');
-  const moreMenu = document.getElementById('more-options-menu');
-  const moreItem = moreBtn?.closest('.navbar__item--more');
-  const cerrarMore = () => {
-    if (!moreMenu || moreMenu.hidden) return;
-    moreMenu.hidden = true;
-    moreBtn?.setAttribute('aria-expanded', 'false');
-    moreItem?.classList.remove('is-open');
-  };
-  const alternarMore = () => {
-    if (!moreMenu) return;
-    if (moreMenu.hidden) {
-      moreMenu.hidden = false;
-      moreBtn?.setAttribute('aria-expanded', 'true');
-      moreItem?.classList.add('is-open');
-    } else {
-      cerrarMore();
-    }
-  };
-  moreBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    alternarMore();
-  });
-  document.addEventListener('click', (e) => {
-    if (!moreItem?.contains(e.target)) cerrarMore();
-  });
-
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-section-target');
-      seleccionarSeccion(targetId);
-      cerrarMore();
-      if (menu?.classList.contains('is-open')) {
-        menu.classList.remove('is-open');
-        toggleBtn?.setAttribute('aria-expanded', 'false');
-      }
-    });
-  });
-
-  brand?.addEventListener('click', (e) => {
-    e.preventDefault();
-    seleccionarSeccion('seccion-inicio');
-    cambiarNivel('years');
-  });
-
-  if (menu) menu.dataset.navBound = '1';
-}
-
 // HISTORIAL DE NAVEGACION (boton "Atras" del navegador/celular)
 let restaurandoDesdeHistorial = false;
 let pushHistorialPendiente = null;
@@ -914,15 +825,6 @@ function seleccionarSeccion(seccionId, opciones = {}) {
       btn.removeAttribute('aria-current');
     }
   });
-
-  const moreBtnActivo = document.getElementById('btn-more-options');
-  if (moreBtnActivo) {
-    const activoEnMore = !!document.querySelector('#more-options-menu [data-section-target].is-active');
-    moreBtnActivo.classList.toggle('is-active', activoEnMore);
-    if (activoEnMore) moreBtnActivo.setAttribute('aria-current', 'page');
-    else moreBtnActivo.removeAttribute('aria-current');
-  }
-
   // 5) Render por seccion (aislado: cada bloque solo toca su propia seccion).
   if (seccionId === 'seccion-canales') {
     try { p4cfRenderCanalesList(); } catch (e) { console.warn('p4cfRenderCanalesList failed:', e); }

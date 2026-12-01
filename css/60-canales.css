@@ -6,7 +6,13 @@
   border-top: 4px solid var(--color-negro);
   border-radius: var(--radio-lg);
   padding: 24px;
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+#seccion-franja-horaria.app-section:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .schedule-config-panel {
@@ -15,6 +21,14 @@
   border-radius: var(--radio);
   background-color: var(--color-superficie-suave);
   border: 1.5px solid var(--color-borde-suave);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.schedule-config-panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .fixed-schedule-form { display: flex; flex-direction: column; gap: 18px; }
@@ -23,6 +37,10 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.fixed-schedule-grid.stagger-children .day-slot-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
 .day-slot-card {
@@ -34,7 +52,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .day-slot-card__title {
@@ -48,7 +67,8 @@
 
 .day-slot-card:hover {
   border-color: var(--color-negro);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .official-schedule-panel {
@@ -58,7 +78,14 @@
   background-color: var(--color-superficie-panel);
   border: 1px solid var(--color-borde-suave);
   border-top: 4px solid var(--color-verde-medio);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.official-schedule-panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .official-schedule__header {
@@ -75,6 +102,14 @@
   overflow-x: auto;
   border-radius: var(--radio);
   border: 1.5px solid var(--color-borde-suave);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.table-responsive:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .schedule-table,
@@ -94,7 +129,13 @@
   font-weight: 700;
   padding: 12px 14px;
   border-bottom: 2px solid var(--color-verde-medio);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  transition: background-color var(--transicion-rapida);
 }
 
 .schedule-table tbody th,
@@ -103,7 +144,8 @@
 .stats-table tbody td {
   padding: 11px 14px;
   border-bottom: 1px solid var(--color-borde-suave);
-  transition: var(--transicion-base);
+  transition: background-color var(--transicion-rapida);
+  min-height: 44px;
 }
 
 .schedule-table tbody th,
@@ -121,11 +163,34 @@
   background-color: var(--color-superficie-suave);
 }
 
+/* Primera columna fija (sticky) para scroll horizontal */
+.schedule-table thead th:first-child,
+.stats-table thead th:first-child,
+.schedule-table tbody th[scope="row"],
+.stats-table tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--color-superficie-suave);
+  box-shadow: 2px 0 4px -2px rgba(var(--color-sombra-rgb), 0.25);
+}
+
+.schedule-table tbody th[scope="row"],
+.stats-table tbody th[scope="row"] {
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .canales-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 16px;
   margin-bottom: 20px;
+}
+
+.canales-grid.stagger-children .channel-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
 .channel-card {
@@ -136,8 +201,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: none;
-  transition: var(--transicion-base);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
 }
 
 .channel-card--add {
@@ -152,6 +217,8 @@
   border-style: dashed;
   background-color: var(--color-superficie-suave);
   border-radius: var(--radio);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
 }
 
 .channel-card__add-icon {
@@ -164,7 +231,17 @@
 .channel-card:focus-within {
   border-color: var(--color-negro);
   background: var(--color-superficie-suave);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.channel-card--add:hover,
+.channel-card--add:focus-visible {
+  border-color: var(--color-rojo);
+  background: var(--color-superficie-panel);
+  color: var(--color-rojo);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .channel-card__header {
@@ -221,6 +298,14 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--color-borde-control) transparent;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.franja-grid-container:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .franja-grid-container::-webkit-scrollbar {
@@ -266,6 +351,7 @@
   top: 0;
   z-index: 3;
   min-width: 100px;
+  transition: background-color var(--transicion-rapida);
 }
 
 .franja-table thead th:first-child,
@@ -289,6 +375,7 @@
   left: 0;
   z-index: 2;
   box-shadow: 2px 0 4px -2px rgba(var(--color-sombra-rgb), 0.25);
+  transition: background-color var(--transicion-rapida);
 }
 
 .franja-table td {
@@ -302,6 +389,7 @@
   overflow-wrap: break-word;
     word-break: normal;
   min-width: 100px;
+  transition: background-color var(--transicion-rapida);
 }
 
 .franja-table td[contenteditable]:focus {
@@ -321,13 +409,14 @@
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio);
   background-color: var(--color-blanco);
-  box-shadow: none;
+  box-shadow: var(--shadow-lg);
   font-size: 0.88rem;
   max-height: 220px;
   overflow-y: auto;
   list-style: none;
   padding: 0;
   display: none;
+  animation: dropdownFadeIn var(--duration-fast) var(--ease-out) both;
 }
 
 .autocomplete-list__item {
@@ -355,10 +444,24 @@
   background: var(--color-blanco);
   border-radius: var(--radio);
   cursor: pointer;
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
+}
+.week-selector__btn:hover:not(.is-active) {
+  background-color: var(--color-superficie-suave);
+  border-color: var(--color-borde-control);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 .week-selector__btn.is-active {
   background: var(--color-negro);
   color: var(--color-blanco);
+  border-color: var(--color-negro);
+  box-shadow: var(--shadow-sm);
+}
+.week-selector__btn.is-active:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .p4cf-custom-toolbar {
@@ -372,6 +475,13 @@
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio);
   background: var(--color-superficie-suave);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.p4cf-custom-toolbar:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .p4cf-custom-toolbar[hidden] { display: none; }
@@ -412,9 +522,20 @@
 .p4cf-custom-remove:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .p4cf-grid-empty {
-  padding: 24px !important;
+  padding: 32px 24px !important;
   color: var(--color-texto-muted);
   text-align: center;
+  background-color: var(--color-superficie-panel);
+  border: 1px dashed var(--color-borde-control);
+  border-radius: var(--radio);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.p4cf-grid-empty:hover {
+  border-color: var(--color-rojo);
+  box-shadow: var(--shadow-md);
+  color: var(--color-negro);
 }
 
 .franja-table td.is-custom-interval-invalid {

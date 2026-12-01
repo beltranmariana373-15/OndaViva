@@ -31,6 +31,10 @@ let p3ProgramasTimerRotacion = null;
 let p3TarjetasExpandidas = 0;
 let p3RotacionPausadaPorHover = false;
 let p3ListenersRotacionAgregados = false;
+let p3UltimoIdContador = 0;
+function p3NuevoId(prefijo) {
+  return `${prefijo}-${Date.now()}-${++p3UltimoIdContador}`;
+}
 function p3RotacionEstaPausada() {
   return p3RotacionPausadaPorHover || p3TarjetasExpandidas > 0;
 }
@@ -756,7 +760,7 @@ function p3GuardarPrograma(event) {
       return;
     }
     const nuevoPresentador = {
-      id: `pres-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      id: p3NuevoId('pres'),
       nombre: nombrePresentador,
       programa: nombre,
       programas: [nombre],
@@ -776,7 +780,7 @@ function p3GuardarPrograma(event) {
   if (actual && nombreAnterior !== nombre) p3RenombrarProgramaEnDatos(db, nombreAnterior, nombre);
   const nuevoPrograma = {
     ...(actual || {}),
-    id: actual?.id || `prog-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+    id: actual?.id || p3NuevoId('prog'),
     nombre,
     channelIds: actual?.channelIds || [],
     presenterIds: [...new Set(presentadoresFinales)],
@@ -984,6 +988,17 @@ function p3AgregarOActualizarPresentador({ nombre, programa, franja, franjaHorar
   let actual = db.presentadores.find((item) => item.nombre.trim().toLocaleLowerCase() === nombreFinal.toLocaleLowerCase());
   const programaNombre = programa.trim();
 
+  const aplicarYGuardar = () => {
+    if (actual && asignacion) p4AsignarProgramacion(db, actual, asignacion);
+    p3AsegurarPrograma(db, programaNombre, actual?.id);
+    p3SincronizarProgramasDesdePresentadores(db);
+    p3GuardarDB(db);
+    refrescarTodo();
+    p3RestablecerFormularioPresentador(true);
+    p3MostrarMensaje('success', `Se agregó a ${nombreFinal} con el programa "${programaNombre}".`);
+    return true;
+  };
+
   if (actual) {
     const programas = p3ObtenerProgramasPresentador(actual);
     if (!programas.some((item) => item.toLocaleLowerCase() === programaNombre.toLocaleLowerCase())) {
@@ -994,16 +1009,35 @@ function p3AgregarOActualizarPresentador({ nombre, programa, franja, franjaHorar
             abrirAlertaGenerica('Por favor, usa un nombre diferente para esta persona.');
             return false;
           }
-          if (actual) {
-            const programasActuales = p3ObtenerProgramasPresentador(actual);
-            if (!programasActuales.some((item) => item.toLocaleLowerCase() === programaNombre.toLocaleLowerCase())) {
-          programasActuales.push(programaNombre);
-          actual.programas = programasActuales;
-          actual.programa = programasActuales.join(', ');
+          const programasActuales = p3ObtenerProgramasPresentador(actual);
+          if (!programasActuales.some((item) => item.toLocaleLowerCase() === programaNombre.toLocaleLowerCase())) {
+            programasActuales.push(programaNombre);
+            actual.programas = programasActuales;
+            actual.programa = programasActuales.join(', ');
+          }
+          if (bloque) {
+            bloque.titular = nombreFinal;
+            actual.horarios = Array.isArray(actual.horarios) ? actual.horarios : [];
+            const existeHorario = actual.horarios.some((item) =>
+              item.dia === bloque.dia
+              && item.hora === bloque.hora
+              && item.fin === bloque.fin
+              && (item.programa || '').toLocaleLowerCase() === programaNombre.toLocaleLowerCase()
+            );
+            if (!existeHorario) actual.horarios.push({ ...bloque, programa: programaNombre });
+            actual.franja = [...new Set(actual.horarios.map((item) =>
+              `${item.dia}: ${item.hora}${item.fin ? `-${item.fin}` : ''} · ${item.programa}`
+            ))].join(' | ');
+          } else if (franja) {
+            actual.franja = franja;
+          }
+          if (franjaHorario) actual.franjaHorario = franjaHorario;
+          if (avatar) actual.avatar = p3NormalizarAvatar(avatar);
+          aplicarYGuardar();
         }
-      }
-    });
-  }
+      );
+      return;
+    }
     if (bloque) {
       bloque.titular = nombreFinal;
       actual.horarios = Array.isArray(actual.horarios) ? actual.horarios : [];
@@ -1022,28 +1056,25 @@ function p3AgregarOActualizarPresentador({ nombre, programa, franja, franjaHorar
     }
     if (franjaHorario) actual.franjaHorario = franjaHorario;
     if (avatar) actual.avatar = p3NormalizarAvatar(avatar);
-  } else {
-    actual = {
-      id: `pres-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      nombre: nombreFinal,
-      programa: programaNombre,
-      programas: [programaNombre],
-      franja: franja || '',
-      franjaHorario: franjaHorario || null,
-      horarios: bloque ? [{ ...bloque, programa: programaNombre }] : [],
-      avatar: p3NormalizarAvatar(avatar),
-      disponible: true,
-      esDefecto: false
-    };
-    db.presentadores.push(actual);
-    db.historialPresentadoresBorrado = false;
+    return aplicarYGuardar();
   }
 
-  if (actual && asignacion) p4AsignarProgramacion(db, actual, asignacion);
-  p3AsegurarPrograma(db, programaNombre, actual?.id);
-  p3SincronizarProgramasDesdePresentadores(db);
-  p3GuardarDB(db);
-  refrescarTodo();
+  actual = {
+    id: p3NuevoId('pres'),
+    nombre: nombreFinal,
+    programa: programaNombre,
+    programas: [programaNombre],
+    franja: franja || '',
+    franjaHorario: franjaHorario || null,
+    horarios: bloque ? [{ ...bloque, programa: programaNombre }] : [],
+    avatar: p3NormalizarAvatar(avatar),
+    disponible: true,
+    esDefecto: false
+  };
+  db.presentadores.push(actual);
+  db.historialPresentadoresBorrado = false;
+  return aplicarYGuardar();
+}
   return true;
 }
 
@@ -1305,9 +1336,6 @@ function p3AgregarPresentador(e) {
     avatar: p3LeerAvatarFormulario(),
     asignacion: null
   })) return;
-
-  p3RestablecerFormularioPresentador(true);
-  p3MostrarMensaje('success', `Se agregó a ${nombre} con el programa "${programa}".`);
 }
 
 // Procesar lista presentadores por linea
@@ -1360,7 +1388,7 @@ function p3GuardarLotePresentadores(lista) {
 
     const avatar = { ...P3_AVATAR_DEFAULT };
     const nuevo = {
-      id: `pres-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      id: p3NuevoId('pres'),
       nombre,
       programa,
       programas: [programa],
@@ -1373,6 +1401,7 @@ function p3GuardarLotePresentadores(lista) {
     };
 
     db.presentadores.push(nuevo);
+    p3AsegurarPrograma(db, programa, nuevo.id);
     agregados++;
   });
 
@@ -1848,7 +1877,7 @@ function p3CambiarAccionEliminar() {
 function p3CrearPresentadorDesdeEliminar(db, nombre, programas) {
   const nombres = programas.map((p) => p.nombre);
   const nuevo = {
-    id: `pres-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: p3NuevoId('pres'),
     nombre,
     programa: nombres.join(', '),
     programas: nombres,
@@ -2058,7 +2087,7 @@ function p3AsegurarPrograma(db, nombre, presentadorId) {
     return;
   }
   db.programas.push({
-    id: `prog-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: p3NuevoId('prog'),
     nombre: nombreLimpio,
     channelIds: [],
     presenterIds: presentadorId ? [presentadorId] : [],

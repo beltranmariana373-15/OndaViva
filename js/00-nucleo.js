@@ -526,6 +526,199 @@ function inicializarBorradoTotal() {
   });
 }
 
+// Sidebar / Drawer de la barra de navegación única (navbar como drawer en móvil)
+function inicializarSidebar() {
+  const navbar = document.getElementById('navbar');
+  const navbarMenu = document.getElementById('navbar-menu');
+  const backdrop = document.getElementById('navbar-backdrop');
+  const toggleBtn = document.getElementById('btn-menu-toggle');
+  const closeBtn = document.getElementById('navbar-close');
+
+  if (navbar?.dataset.navbarBound === '1') return;
+
+  // Función para abrir el drawer
+  const abrirDrawer = () => {
+    navbarMenu?.removeAttribute('inert');
+    navbarMenu?.removeAttribute('aria-hidden');
+    backdrop?.removeAttribute('inert');
+    navbar.classList.add('is-open');
+    backdrop.classList.add('is-visible');
+    toggleBtn?.setAttribute('aria-expanded', 'true');
+    closeBtn?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+    // Asegurar que el submenú "Más opciones" arranque cerrado al abrir el drawer
+    const moreBtn = document.querySelector('.navbar__more-toggle');
+    const moreMenu = document.querySelector('.navbar__more-menu');
+    if (moreBtn && moreMenu) {
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreMenu.hidden = true;
+    }
+  };
+
+  // Función para cerrar el drawer
+  const cerrarDrawer = () => {
+    const estabaAbierto = navbar.classList.contains('is-open');
+    const teniaFoco = navbar.contains(document.activeElement);
+    navbar.classList.remove('is-open');
+    backdrop.classList.remove('is-visible');
+    toggleBtn?.setAttribute('aria-expanded', 'false');
+    closeBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (window.innerWidth < 1024) {
+      navbarMenu?.setAttribute('inert', '');
+      navbarMenu?.setAttribute('aria-hidden', 'true');
+      backdrop?.setAttribute('inert', '');
+    }
+    // Resetear estado del dropdown "Más opciones" al cerrar el drawer
+    const moreBtn = document.querySelector('.navbar__more-toggle');
+    const moreMenu = document.querySelector('.navbar__more-menu');
+    if (moreBtn && moreMenu) {
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreMenu.hidden = true;
+    }
+    if (window.innerWidth < 1024) {
+      if (estabaAbierto && teniaFoco) toggleBtn?.focus();
+    }
+  };
+
+  // Toggle del drawer desde el botón de la navbar
+  toggleBtn?.addEventListener('click', () => {
+    const abierto = toggleBtn.getAttribute('aria-expanded') === 'true';
+    if (abierto) {
+      cerrarDrawer();
+    } else {
+      abrirDrawer();
+    }
+  });
+
+  // Cerrar desde el botón de cierre del drawer
+  closeBtn?.addEventListener('click', cerrarDrawer);
+
+  // Cerrar al hacer click en el backdrop
+  backdrop?.addEventListener('click', cerrarDrawer);
+
+  // Cerrar al presionar Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navbar.classList.contains('is-open')) {
+      cerrarDrawer();
+    }
+  });
+
+  // Manejar clicks en enlaces de navegación (navbar)
+  const handleNavClick = (btn) => {
+    const targetId = btn.getAttribute('data-section-target');
+    if (targetId) {
+      seleccionarSeccion(targetId);
+      // Cerrar drawer en móvil después de navegar
+      if (window.innerWidth < 1024) {
+        cerrarDrawer();
+      }
+    }
+  };
+
+  // Delegación de eventos para todos los botones con data-section-target
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-section-target]');
+    if (btn && btn.closest('.navbar')) {
+      handleNavClick(btn);
+    }
+  });
+
+  // Cerrar drawer al redimensionar a escritorio
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth >= 1024 && navbar.classList.contains('is-open')) {
+        cerrarDrawer();
+      }
+    }, 100);
+  });
+
+  // Estado inicial: en móvil el drawer empieza cerrado
+  if (window.innerWidth < 1024) {
+    navbarMenu?.setAttribute('inert', '');
+    navbarMenu?.setAttribute('aria-hidden', 'true');
+    backdrop?.setAttribute('inert', '');
+  }
+
+  navbar.dataset.navbarBound = '1';
+}
+
+// Inicializar navbar: dropdown "Más opciones" y estado activo
+function inicializarNavbar() {
+  // Navbar dropdown "Más opciones" (escritorio)
+  const moreBtn = document.querySelector('.navbar__more-toggle');
+  const moreMenu = document.querySelector('.navbar__more-menu');
+  if (moreBtn && moreMenu && !moreBtn.dataset.navbarBound) {
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isExpanded = moreBtn.getAttribute('aria-expanded') === 'true';
+      moreBtn.setAttribute('aria-expanded', !isExpanded);
+      moreMenu.hidden = isExpanded;
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!moreBtn.contains(e.target) && !moreMenu.contains(e.target)) {
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreMenu.hidden = true;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !moreMenu.hidden) {
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreMenu.hidden = true;
+        moreBtn.focus();
+      }
+    });
+    moreBtn.dataset.navbarBound = '1';
+  }
+
+  // Actualizar estado activo inicial basado en la sección actual
+  actualizarNavActivo(appState.nav.seccion);
+}
+window.inicializarNavbar = inicializarNavbar;
+
+function actualizarNavActivo(seccionId) {
+  // Navbar (única: escritorio + drawer móvil)
+  const navbar = document.getElementById('navbar');
+  if (navbar) {
+    navbar.querySelectorAll('.navbar__link.is-active').forEach((link) => {
+      link.classList.remove('is-active');
+      link.removeAttribute('aria-current');
+    });
+    const activeNavbarLink = navbar.querySelector(`.navbar__link[data-section-target="${seccionId}"]`);
+    if (activeNavbarLink) {
+      activeNavbarLink.classList.add('is-active');
+      activeNavbarLink.setAttribute('aria-current', 'page');
+    }
+  }
+
+  document.querySelectorAll('.navbar__link[data-section-target], .navbar__more-link[data-section-target]').forEach((link) => {
+    const isActive = link.getAttribute('data-section-target') === seccionId;
+    link.classList.toggle('is-active', isActive);
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+
+  const moreBtn = document.querySelector('.navbar__more-toggle');
+  const moreMenu = document.querySelector('.navbar__more-menu');
+  if (moreBtn && moreMenu) {
+    const hasActiveInMore = moreMenu.querySelector('.navbar__more-link.is-active');
+    moreBtn.classList.toggle('is-active', !!hasActiveInMore);
+    if (hasActiveInMore) {
+      moreBtn.setAttribute('aria-current', 'page');
+    } else {
+      moreBtn.removeAttribute('aria-current');
+    }
+  }
+}
+
 // Borrar toda la informacion
 function borrarTodaLaInformacion() {
   if (firebaseListo) {
@@ -696,95 +889,6 @@ function pintarPasoTour() {
   }
 }
 
-// Navbar y navegacion de secciones
-function inicializarNavbar() {
-  const toggleBtn = document.getElementById('btn-menu-toggle');
-  const menu = document.getElementById('navbar-menu');
-  const navbar = document.querySelector('.navbar');
-  const container = document.querySelector('.navbar__container');
-  const nav = document.querySelector('.navbar__nav');
-  if (menu && menu.dataset.navBound === '1') return;
-  const buttons = document.querySelectorAll('[data-section-target]');
-  const brand = document.querySelector('.navbar__brand');
-
-  let actualizandoNavbar = false;
-  const actualizarColapso = () => {
-    if (actualizandoNavbar || !navbar || !container || !nav) return;
-    actualizandoNavbar = true;
-    navbar.classList.remove('navbar--collapsed');
-    void container.offsetWidth;
-    const desborda = container.scrollWidth > container.clientWidth + 1;
-    const nuevo = desborda;
-    if (nuevo) navbar.classList.add('navbar--collapsed');
-    else navbar.classList.remove('navbar--collapsed');
-    if (!nuevo) menu?.classList.remove('is-open');
-    actualizandoNavbar = false;
-  };
-
-  if (typeof ResizeObserver === 'function' && container) {
-    const ro = new ResizeObserver(actualizarColapso);
-    ro.observe(container);
-    ro.observe(nav);
-  }
-  window.addEventListener('resize', actualizarColapso);
-  actualizarColapso();
-  setTimeout(actualizarColapso, 100);
-
-  toggleBtn?.addEventListener('click', () => {
-    const abierto = toggleBtn.getAttribute('aria-expanded') === 'true';
-    toggleBtn.setAttribute('aria-expanded', String(!abierto));
-    menu?.classList.toggle('is-open', !abierto);
-  });
-
-  // MAS OPCIONES
-  const moreBtn = document.getElementById('btn-more-options');
-  const moreMenu = document.getElementById('more-options-menu');
-  const moreItem = moreBtn?.closest('.navbar__item--more');
-  const cerrarMore = () => {
-    if (!moreMenu || moreMenu.hidden) return;
-    moreMenu.hidden = true;
-    moreBtn?.setAttribute('aria-expanded', 'false');
-    moreItem?.classList.remove('is-open');
-  };
-  const alternarMore = () => {
-    if (!moreMenu) return;
-    if (moreMenu.hidden) {
-      moreMenu.hidden = false;
-      moreBtn?.setAttribute('aria-expanded', 'true');
-      moreItem?.classList.add('is-open');
-    } else {
-      cerrarMore();
-    }
-  };
-  moreBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    alternarMore();
-  });
-  document.addEventListener('click', (e) => {
-    if (!moreItem?.contains(e.target)) cerrarMore();
-  });
-
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-section-target');
-      seleccionarSeccion(targetId);
-      cerrarMore();
-      if (menu?.classList.contains('is-open')) {
-        menu.classList.remove('is-open');
-        toggleBtn?.setAttribute('aria-expanded', 'false');
-      }
-    });
-  });
-
-  brand?.addEventListener('click', (e) => {
-    e.preventDefault();
-    seleccionarSeccion('seccion-inicio');
-    cambiarNivel('years');
-  });
-
-  if (menu) menu.dataset.navBound = '1';
-}
-
 // HISTORIAL DE NAVEGACION (boton "Atras" del navegador/celular)
 let restaurandoDesdeHistorial = false;
 let pushHistorialPendiente = null;
@@ -915,13 +1019,8 @@ function seleccionarSeccion(seccionId, opciones = {}) {
     }
   });
 
-  const moreBtnActivo = document.getElementById('btn-more-options');
-  if (moreBtnActivo) {
-    const activoEnMore = !!document.querySelector('#more-options-menu [data-section-target].is-active');
-    moreBtnActivo.classList.toggle('is-active', activoEnMore);
-    if (activoEnMore) moreBtnActivo.setAttribute('aria-current', 'page');
-    else moreBtnActivo.removeAttribute('aria-current');
-  }
+  // 4b) Estado activo en sidebar y navbar
+  actualizarNavActivo(seccionId);
 
   // 5) Render por seccion (aislado: cada bloque solo toca su propia seccion).
   if (seccionId === 'seccion-canales') {
@@ -1196,7 +1295,7 @@ function renderizarDetalleDia(fechaISO) {
 
   list.querySelectorAll('.relevo-card, .empty-state').forEach((el) => el.remove());
 
-  const items = obtenerRelevosDelDia(fechaISO);
+  const items = obtenerRelevosOrdenados(obtenerRelevosDelDia(fechaISO));
   const fecha = fechaDesdeISO(fechaISO);
   const fechaTexto = fecha.toLocaleDateString('es-ES', {
     day: 'numeric',
@@ -1256,7 +1355,7 @@ function renderizarDetalleDiaNuevaSeccion(fechaISO) {
 
   content.innerHTML = '';
 
-  const items = obtenerRelevosDelDia(fechaISO);
+  const items = obtenerRelevosOrdenados(obtenerRelevosDelDia(fechaISO));
   const fecha = fechaDesdeISO(fechaISO);
   const fechaTexto = fecha.toLocaleDateString('es-ES', {
     day: 'numeric',
@@ -1351,6 +1450,20 @@ function crearTarjetaRelevo(relevo, tpl) {
   card.querySelector('[data-field="motivo"]').textContent = relevo.motivo || 'No especificado';
   card.querySelector('[data-field="observaciones"]').textContent = relevo.observaciones || 'Sin observaciones';
 
+  // Resaltado visual: reemplazo de la semana actual
+  const estaSemana = obtenerClaveSemanaISO(relevo.fecha) === obtenerClaveSemanaISO(hoyISO());
+  if (estaSemana) {
+    card.classList.add('relevo-card--esta-semana');
+    const programaInfo = card.querySelector('.relevo-card__program-info');
+    if (programaInfo) {
+      const badge = document.createElement('span');
+      badge.className = 'relevo-card__badge-semana';
+      badge.textContent = 'Esta semana';
+      badge.title = 'Reemplazo de la semana actual';
+      programaInfo.appendChild(badge);
+    }
+  }
+
   const editable = puedeEditarRelevo(relevo.fecha);
 
   const estadoSelect = card.querySelector('[data-action="change-state"]');
@@ -1401,31 +1514,34 @@ function actualizarVistasVisibles() {
 }
 
 function refrescarTodo() {
-  p2SincronizarCatalogos();
-  p3SincronizarSelectoresParte2(p3CargarDB());
-  p3RenderizarPresentadores();
-  p4SincronizarSelectoresFranja(p4CargarDB());
-  p4RenderizarTablaOficial(p4CargarDB());
-  p4RenderizarNotasEspeciales(p4CargarDB());
-  p4cfRenderCanalesList();
-  p4cfSincronizarBotonConfigInicial();
-  p4ActualizarMonitores();
-  p5ActualizarEstadisticas();
-  renderizarVistaAnios();
+  try { p2SincronizarCatalogos(); } catch (e) { console.warn('p2SincronizarCatalogos failed:', e); }
+  try { p3SincronizarSelectoresParte2(p3CargarDB()); } catch (e) { console.warn('p3SincronizarSelectoresParte2 failed:', e); }
+  try { p3RenderizarPresentadores(); } catch (e) { console.warn('p3RenderizarPresentadores failed:', e); }
+  try { p4SincronizarSelectoresFranja(p4CargarDB()); } catch (e) { console.warn('p4SincronizarSelectoresFranja failed:', e); }
+  try { p4RenderizarTablaOficial(p4CargarDB()); } catch (e) { console.warn('p4RenderizarTablaOficial failed:', e); }
+  try { p4RenderizarNotasEspeciales(p4CargarDB()); } catch (e) { console.warn('p4RenderizarNotasEspeciales failed:', e); }
+  try { p4cfRenderCanalesList(); } catch (e) { console.warn('p4cfRenderCanalesList failed:', e); }
+  try { p4cfSincronizarBotonConfigInicial(); } catch (e) { console.warn('p4cfSincronizarBotonConfigInicial failed:', e); }
+  try { p4ActualizarMonitores(); } catch (e) { console.warn('p4ActualizarMonitores failed:', e); }
+  try { p5ActualizarEstadisticas(); } catch (e) { console.warn('p5ActualizarEstadisticas failed:', e); }
+  try { renderizarVistaAnios(); } catch (e) { console.warn('renderizarVistaAnios failed:', e); }
   if (appState.nav.fecha && appState.nav.nivel === 'day-detail') {
-    renderizarDetalleDiaNuevaSeccion(appState.nav.fecha);
+    try { renderizarDetalleDiaNuevaSeccion(appState.nav.fecha); } catch (e) { console.warn('renderizarDetalleDiaNuevaSeccion failed:', e); }
   }
   if (appState.nav.anio && appState.nav.nivel === 'year-detail') {
-    renderizarDetalleAnio(appState.nav.anio);
+    try { renderizarDetalleAnio(appState.nav.anio); } catch (e) { console.warn('renderizarDetalleAnio failed:', e); }
   }
-  p2RenderizarRelevosSemana();
-  const resBox = document.getElementById('search-results-container');
-  if (resBox && !resBox.hidden) ejecutarBusquedaMultifiltro();
-  admRenderizarDetalleBorrado();
-  admRenderizarPapelera();
-  p4cfRenderGrilla();
-  poblarSelectProgramaFiltro();
-  mostrarAlertasPendientesHoyManana();
+  try { p2RenderizarRelevosSemana(); } catch (e) { console.warn('p2RenderizarRelevosSemana failed:', e); }
+  try { p2RenderizarListadoRelevos(); } catch (e) { console.warn('p2RenderizarListadoRelevos failed:', e); }
+  try {
+    const resBox = document.getElementById('search-results-container');
+    if (resBox && !resBox.hidden) ejecutarBusquedaMultifiltro();
+  } catch (e) { console.warn('ejecutarBusquedaMultifiltro failed:', e); }
+  try { admRenderizarDetalleBorrado(); } catch (e) { console.warn('admRenderizarDetalleBorrado failed:', e); }
+  try { admRenderizarPapelera(); } catch (e) { console.warn('admRenderizarPapelera failed:', e); }
+  try { p4cfRenderGrilla(); } catch (e) { console.warn('p4cfRenderGrilla failed:', e); }
+  try { poblarSelectProgramaFiltro(); } catch (e) { console.warn('poblarSelectProgramaFiltro failed:', e); }
+  try { mostrarAlertasPendientesHoyManana(); } catch (e) { console.warn('mostrarAlertasPendientesHoyManana failed:', e); }
 }
 
 // Sincronizar estado de relevo

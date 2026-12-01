@@ -560,9 +560,10 @@ a {
 .chart-vertical {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  min-height: 180px;
+  gap: 8px;
+  min-height: 200px;
   padding-top: 8px;
+  padding-bottom: 40px;
 }
 
 .chart-vertical .vbar {
@@ -571,7 +572,7 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -594,9 +595,24 @@ a {
 
 .chart-vertical .vbar__label,
 .chart-vertical .vbar__value {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-align: center;
   word-break: break-word;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.chart-vertical .vbar__label {
+  writing-mode: horizontal-tb;
+  transform: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  padding: 0 2px;
+}
+
+.chart-vertical.has-many-bars .vbar__label {
+  font-size: 0.65rem;
 }
 
 .chart-pie {
@@ -3955,7 +3971,7 @@ body.presenter-modal-open { overflow: hidden; }
   }
 
   .navbar__list {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
     overflow: visible;
@@ -5249,6 +5265,24 @@ body.presenter-modal-open { overflow: hidden; }
     border: 1px solid #ccc !important;
     padding: 2px 6px !important;
     font-size: 8pt !important;
+  }
+
+  .relevo-card__status[data-status="cubierto"] {
+    background: #A3D78A !important;
+    color: white !important;
+    border-color: #A3D78A !important;
+  }
+
+  .relevo-card__status[data-status="pendiente"] {
+    background: #FFD37E !important;
+    color: black !important;
+    border-color: #FFD37E !important;
+  }
+
+  .relevo-card__status[data-status="sin-cubrir"] {
+    background: #FF5555 !important;
+    color: white !important;
+    border-color: #FF5555 !important;
   }
 
   .relevo-card__details {

@@ -304,7 +304,7 @@
 }
 
 .navbar__more-toggle::after {
-  content: "▾";
+  content: "?";
   margin-left: 6px;
   font-size: 0.7em;
 }

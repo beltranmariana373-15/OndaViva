@@ -577,3 +577,19 @@
   min-width: 0;
 }
 
+/* ---------- Parte 4: Aviso de conflictos de bloque mensual ---------- */
+#p4-block-conflicts[hidden] { display: none; }
+#p4-block-conflicts:not([hidden]) {
+  display: block;
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: var(--radio);
+  background-color: var(--color-alerta-suave);
+  color: var(--color-alerta);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  border: 1px solid var(--color-alerta);
+  border-left: 4px solid var(--color-alerta);
+}
+

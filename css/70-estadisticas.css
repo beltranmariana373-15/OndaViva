@@ -45,6 +45,10 @@
   gap: 16px;
 }
 
+.summary-cards-grid.stagger-children .summary-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .summary-card {
   background-color: var(--color-superficie-panel);
   border: 1.5px solid var(--color-borde-suave);
@@ -54,13 +58,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: none;
-  transition: var(--transicion-base);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
 }
 
 .summary-card:hover {
   border-color: var(--color-verde-medio);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .summary-card--alert { border-top-color: var(--color-alerta); }
@@ -111,6 +116,10 @@
   gap: 8px;
 }
 
+.pending-programs-list.stagger-children .pending-programs-list__item {
+  animation: slideInRight var(--duration-base) var(--ease-out) both;
+}
+
 .pending-programs-list__item {
   padding: 10px 12px;
   border-radius: var(--radio);
@@ -124,6 +133,31 @@
 .pending-programs-list__item:hover {
   border-color: var(--color-borde-control);
   background-color: var(--color-superficie-suave);
+}
+
+/* Estado inline en lista de pendientes de estadísticas */
+.pending-programs-list__item [data-field="estado"] {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radio-sm);
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 0 4px;
+}
+
+.pending-programs-list__item [data-field="estado"][data-status="cubierto"] {
+  background-color: var(--color-verde-medio);
+  color: var(--color-blanco);
+}
+
+.pending-programs-list__item [data-field="estado"][data-status="pendiente"] {
+  background-color: var(--color-alerta);
+  color: var(--color-negro);
+}
+
+.pending-programs-list__item [data-field="estado"][data-status="sin-cubrir"] {
+  background-color: var(--color-rojo);
+  color: var(--color-blanco);
 }
 
 .stats-analytics { margin-top: 28px; }
@@ -166,7 +200,13 @@
   border-radius: var(--radio);
   background-color: var(--color-blanco);
   border: 1.5px solid var(--color-borde-suave);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.metric-block:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .metric-block__header {
@@ -185,28 +225,36 @@
 .hbar-chart {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.hbar-chart.stagger-children .hbar-row {
+  animation: slideInRight var(--duration-base) var(--ease-out) both;
 }
 
 .hbar-row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 96px;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) minmax(80px, 110px);
   align-items: center;
   gap: 12px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: var(--radio);
   background-color: var(--color-superficie-suave);
   border: 1px solid var(--color-borde-suave);
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .hbar-row__label {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--color-negro);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  word-break: break-word;
+  line-height: 1.3;
+  max-width: 100%;
 }
 
 .hbar-row__track {
@@ -216,13 +264,14 @@
   background-color: var(--color-blanco);
   border: 1px solid var(--color-borde-suave);
   overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(var(--color-sombra-rgb), 0.08);
 }
 
 .hbar-row__fill {
   height: 100%;
   border-radius: var(--radio);
   background: var(--color-negro);
-  transition: width 0.35s ease, filter 0.22s ease;
+  transition: width 0.35s ease, filter 0.22s ease, background-color var(--transicion-rapida);
 }
 
 [data-chart="saldo-equidad"] .hbar-row__fill {
@@ -240,8 +289,252 @@
 .hbar-row:hover {
   border-color: var(--color-negro);
   background-color: var(--color-blanco);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateX(2px);
 }
 
 .hbar-row:hover .hbar-row__fill { filter: brightness(1.08); }
+
+/* ---------- Empty State ---------- */
+.hbar-chart--empty,
+.chart-vertical--empty,
+.chart-pie--empty,
+.chart-line--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.hbar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--color-texto-muted);
+  text-align: center;
+}
+
+.hbar-empty__icon {
+  font-size: 3rem;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.hbar-empty__text {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-texto-muted);
+}
+
+/* Override compact weekly view styles from 80-misc.css */
+.hbar-chart .hbar-row__label,
+.hbar-chart .hbar-row__value {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+.hbar-chart .day-name-short,
+.hbar-chart .day-count-short {
+  display: inline !important;
+}
+
+/* ---------- Pie Chart Legend ---------- */
+.chart-pie {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.chart-pie .pie {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.pie-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 180px;
+}
+
+.pie-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--color-negro);
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.pie-dot {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.legend-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.day-name-full {
+  font-weight: 600;
+}
+
+.day-name-short {
+  font-size: 0.72rem;
+  color: var(--color-texto-muted);
+  font-weight: 500;
+}
+
+.legend-value {
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.day-count-full {
+  font-weight: 700;
+}
+
+.day-count-short {
+  font-size: 0.72rem;
+  color: var(--color-texto-muted);
+  font-weight: 500;
+}
+
+/* ---------- Line Chart Legend ---------- */
+.chart-line {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-line .line-svg {
+  width: 100%;
+  height: 160px;
+}
+
+.line-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.line-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.legend-dot {
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+/* Responsive adjustments for narrow views */
+@media (max-width: 640px) {
+  .hbar-row {
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) minmax(70px, 100px);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  
+  .hbar-row__label {
+    font-size: 0.82rem;
+  }
+  
+  .hbar-row__value {
+    font-size: 0.82rem;
+  }
+  
+  .chart-vertical {
+    gap: 6px;
+    padding-bottom: 36px;
+  }
+  
+  .chart-vertical .vbar__col {
+    max-width: 40px;
+    height: 120px;
+  }
+  
+  .chart-vertical .vbar__label {
+    font-size: 0.68rem;
+  }
+  
+  .chart-vertical .vbar__value {
+    font-size: 0.68rem;
+  }
+  
+  .chart-pie .pie {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .pie-legend {
+    min-width: 150px;
+    gap: 6px;
+  }
+  
+  .pie-legend li {
+    font-size: 0.78rem;
+    gap: 8px;
+  }
+}
+
+/* Override compact weekly view styles from 80-misc.css for statistics charts */
+.stats-analytics .chart-vertical .vbar__label,
+.stats-analytics .chart-vertical .vbar__value {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+}
+
+.stats-analytics .chart-vertical .day-name-full,
+.stats-analytics .chart-vertical .day-count-full {
+  display: inline !important;
+}
+
+.stats-analytics .chart-vertical .day-name-short,
+.stats-analytics .chart-vertical .day-count-short {
+  display: inline !important;
+}
+
+@media (max-width: 900px) {
+  .stats-analytics .chart-vertical .vbar__label,
+  .stats-analytics .chart-vertical .vbar__value {
+    font-size: 0.68rem;
+  }
+}
 

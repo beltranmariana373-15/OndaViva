@@ -21,6 +21,16 @@
   background: var(--color-rojo);
 }
 
+@media (max-width: 480px) {
+  .tour-help {
+    width: 40px;
+    height: 40px;
+    right: 12px;
+    bottom: 12px;
+    font-size: 1.15rem;
+  }
+}
+
 .tour-highlight {
   position: fixed;
   border: 3px solid var(--color-rojo);
@@ -261,14 +271,10 @@ dialog.modal {
   width: calc(100% - 32px);
   margin: auto;
   z-index: 80;
+  animation: modalFadeIn var(--duration-base) var(--ease-out) both;
 }
 
 dialog.modal--wide { max-width: 680px; }
-
-dialog.modal::backdrop {
-  background-color: rgba(var(--color-sombra-rgb), 0.45);
-  backdrop-filter: blur(4px);
-}
 
 .modal__content {
   background-color: var(--color-superficie-panel);
@@ -277,7 +283,7 @@ dialog.modal::backdrop {
   border-top: 4px solid var(--color-verde-medio);
   border-radius: var(--radio-lg);
   padding: 28px;
-  box-shadow: 0 24px 60px rgba(var(--color-sombra-rgb), 0.35);
+  box-shadow: var(--shadow-xl);
 }
 
 .modal__content--sm { padding: 22px; }
@@ -370,14 +376,15 @@ dialog.modal::backdrop {
   color: var(--color-negro);
   font-family: inherit;
   font-size: 0.93rem;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .form-control:focus {
   outline: 2px solid var(--color-borde-enfoque);
   outline-offset: 2px;
   border-color: var(--color-borde-enfoque);
-  box-shadow: none;
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(163, 215, 138, 0.15);
 }
 
 .form-control:focus-visible,
@@ -388,7 +395,7 @@ dialog.modal::backdrop {
   outline: 2px solid var(--color-borde-enfoque);
   outline-offset: 2px;
   border-color: var(--color-borde-enfoque);
-  box-shadow: none;
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(163, 215, 138, 0.15);
 }
 
 .form-control:disabled,
@@ -396,12 +403,13 @@ dialog.modal::backdrop {
   background-color: var(--color-superficie-suave);
   color: var(--color-texto-muted);
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .form-control.is-invalid {
   border-color: var(--color-alerta);
   background-color: var(--color-alerta-suave);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm), 0 0 0 3px rgba(255, 85, 85, 0.10);
 }
 
 textarea.form-control {
@@ -483,7 +491,8 @@ textarea.form-control {
   background-color: var(--color-blanco);
   color: var(--color-negro);
   font-size: 0.92rem;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .field input:focus,
@@ -491,7 +500,7 @@ textarea.form-control {
   outline: 2px solid var(--color-borde-enfoque);
   outline-offset: 2px;
   border-color: var(--color-borde-enfoque);
-  box-shadow: none;
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(163, 215, 138, 0.15);
 }
 
 .form-actions {
@@ -529,6 +538,7 @@ textarea.form-control {
   flex-direction: column;
   gap: 10px;
   transition: var(--transicion-base);
+  animation: slideDown var(--duration-base) var(--ease-out) both;
 }
 
 .form-feedback.is-success {
@@ -580,6 +590,7 @@ textarea.form-control {
   background-color: var(--color-blanco);
   border: 1.5px solid var(--color-borde-suave);
   margin-bottom: 18px;
+  animation: slideDown var(--duration-base) var(--ease-out) both;
 }
 
 .alert-box--warning {

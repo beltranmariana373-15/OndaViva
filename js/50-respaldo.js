@@ -270,6 +270,7 @@ function admRenderizarDetalleBorrado() {
   if (!cont) return;
   const tipo = document.getElementById('admin-tipo-borrado')?.value || 'anio';
   const db = appState.db;
+  if (!db) return;
   cont.replaceChildren();
 
   if (tipo === 'anio') {

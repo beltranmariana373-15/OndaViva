@@ -33,6 +33,7 @@
   border-top: 4px solid var(--color-rojo);
   border-radius: var(--radio-lg);
   box-shadow: none;
+  animation: slideUp var(--duration-base) var(--ease-out) both;
 }
 
 .presenters-grid {
@@ -41,6 +42,10 @@
   grid-auto-rows: auto;
   align-items: start;
   gap: 18px;
+}
+
+.presenters-grid.stagger-children .presenter-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
 .presenter-card--carga-1 { background: var(--color-verde-claro); }
@@ -69,13 +74,14 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: none;
-  transition: var(--transicion-base);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
 }
 
 .presenter-card:hover {
   border-color: var(--color-negro);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .presenter-card__header {
@@ -290,7 +296,8 @@
   border-color: var(--color-rojo);
   background: var(--color-superficie-suave);
   color: var(--color-rojo);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .presenter-search {
@@ -336,6 +343,10 @@
   gap: 18px;
 }
 
+.programs-grid.stagger-children .program-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .program-card__details {
   min-width: 0;
 }
@@ -372,11 +383,6 @@
 @keyframes cardRotationEnter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulse-green {
-  0%, 100% { box-shadow: 0 0 0 0 var(--color-verde-medio); }
-  50% { box-shadow: 0 0 0 8px rgba(163, 215, 138, 0.4); }
 }
 
 /* RESALTADO BOTON CONFIG INICIAL */
@@ -418,12 +424,13 @@
   border-top: 5px solid var(--color-negro);
   border-radius: var(--radio-lg);
   background: var(--color-superficie-panel);
-  box-shadow: none;
+  box-shadow: var(--shadow-xl);
 }
 
 .program-modal::backdrop {
   background: rgba(var(--color-sombra-rgb), 0.42);
   backdrop-filter: blur(4px);
+  animation: backdropFadeIn var(--duration-fast) var(--ease-out) both;
 }
 
 .program-modal__header {
@@ -497,11 +504,14 @@
   border-radius: var(--radio-sm);
   background: var(--color-superficie-suave);
   cursor: pointer;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .eliminar-presentador-opcion:hover {
   border-color: var(--color-negro);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .eliminar-presentador-opcion input {
@@ -586,7 +596,7 @@ body.presenter-modal-open { overflow: hidden; }
   border-top: 5px solid var(--color-rojo);
   border-radius: var(--radio-lg);
   background: var(--color-superficie-panel);
-  box-shadow: none;
+  box-shadow: var(--shadow-xl);
 }
 
 .presenter-modal__close {
@@ -632,6 +642,13 @@ body.presenter-modal-open { overflow: hidden; }
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio);
   background: var(--color-blanco);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.presenter-time-group:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .presenter-time-group > legend {
@@ -681,12 +698,7 @@ body.presenter-modal-open { overflow: hidden; }
 
 .presenter-form__mode-btn.is-active { color: var(--color-negro); }
 
-.presenter-form__panel { animation: panelFadeIn 0.18s ease; }
-
-@keyframes panelFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.presenter-form__panel { animation: panelFadeIn var(--duration-fast) var(--ease-out) both; }
 
 .presenter-form__bulk-help {
   margin: 0 0 14px;
@@ -798,6 +810,7 @@ body.presenter-modal-open { overflow: hidden; }
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
+  animation: slideDown var(--duration-base) var(--ease-out) both;
 }
 
 .confirm-box__text {

@@ -695,93 +695,132 @@ function pintarPasoTour() {
   }
 }
 
-// Navbar y navegacion de secciones
-function inicializarNavbar() {
+// Sidebar y navegacion de secciones
+function inicializarSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
   const toggleBtn = document.getElementById('btn-menu-toggle');
-  const menu = document.getElementById('navbar-menu');
-  const navbar = document.querySelector('.navbar');
-  const container = document.querySelector('.navbar__container');
-  const nav = document.querySelector('.navbar__nav');
-  if (menu && menu.dataset.navBound === '1') return;
-  const buttons = document.querySelectorAll('[data-section-target]');
+  const closeBtn = document.getElementById('sidebar-close');
   const brand = document.querySelector('.navbar__brand');
+  const sidebarBrand = document.querySelector('.sidebar__brand');
 
-  let actualizandoNavbar = false;
-  const actualizarColapso = () => {
-    if (actualizandoNavbar || !navbar || !container || !nav) return;
-    actualizandoNavbar = true;
-    navbar.classList.remove('navbar--collapsed');
-    void container.offsetWidth;
-    const desborda = container.scrollWidth > container.clientWidth + 1;
-    const nuevo = desborda;
-    if (nuevo) navbar.classList.add('navbar--collapsed');
-    else navbar.classList.remove('navbar--collapsed');
-    if (!nuevo) menu?.classList.remove('is-open');
-    actualizandoNavbar = false;
+  if (sidebar?.dataset.sidebarBound === '1') return;
+
+  // Función para abrir el sidebar
+  const abrirSidebar = () => {
+    sidebar.classList.add('is-open');
+    backdrop.classList.add('is-visible');
+    toggleBtn?.setAttribute('aria-expanded', 'true');
+    closeBtn?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
   };
 
-  if (typeof ResizeObserver === 'function' && container) {
-    const ro = new ResizeObserver(actualizarColapso);
-    ro.observe(container);
-    ro.observe(nav);
-  }
-  window.addEventListener('resize', actualizarColapso);
-  actualizarColapso();
-  setTimeout(actualizarColapso, 100);
+  // Función para cerrar el sidebar
+  const cerrarSidebar = () => {
+    sidebar.classList.remove('is-open');
+    backdrop.classList.remove('is-visible');
+    toggleBtn?.setAttribute('aria-expanded', 'false');
+    closeBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
 
+  // Toggle del sidebar desde el botón de la navbar
   toggleBtn?.addEventListener('click', () => {
     const abierto = toggleBtn.getAttribute('aria-expanded') === 'true';
-    toggleBtn.setAttribute('aria-expanded', String(!abierto));
-    menu?.classList.toggle('is-open', !abierto);
+    if (abierto) {
+      cerrarSidebar();
+    } else {
+      abrirSidebar();
+    }
   });
 
-  // MAS OPCIONES
-  const moreBtn = document.getElementById('btn-more-options');
-  const moreMenu = document.getElementById('more-options-menu');
-  const moreItem = moreBtn?.closest('.navbar__item--more');
-  const cerrarMore = () => {
-    if (!moreMenu || moreMenu.hidden) return;
-    moreMenu.hidden = true;
-    moreBtn?.setAttribute('aria-expanded', 'false');
-    moreItem?.classList.remove('is-open');
-  };
-  const alternarMore = () => {
-    if (!moreMenu) return;
-    if (moreMenu.hidden) {
-      moreMenu.hidden = false;
-      moreBtn?.setAttribute('aria-expanded', 'true');
-      moreItem?.classList.add('is-open');
-    } else {
-      cerrarMore();
+  // Cerrar desde el botón de cierre del sidebar
+  closeBtn?.addEventListener('click', cerrarSidebar);
+
+  // Cerrar al hacer click en el backdrop
+  backdrop?.addEventListener('click', cerrarSidebar);
+
+  // Cerrar al presionar Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      cerrarSidebar();
+    }
+  });
+
+  // Manejar clicks en enlaces de navegación (tanto navbar como sidebar)
+  const handleNavClick = (btn) => {
+    const targetId = btn.getAttribute('data-section-target');
+    if (targetId) {
+      seleccionarSeccion(targetId);
+      // Cerrar sidebar en móvil después de navegar
+      if (window.innerWidth < 1024) {
+        cerrarSidebar();
+      }
     }
   };
-  moreBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    alternarMore();
-  });
+
+  // Delegación de eventos para todos los botones con data-section-target
   document.addEventListener('click', (e) => {
-    if (!moreItem?.contains(e.target)) cerrarMore();
+    const btn = e.target.closest('[data-section-target]');
+    if (btn && (btn.closest('.sidebar') || btn.closest('.navbar'))) {
+      handleNavClick(btn);
+    }
   });
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-section-target');
-      seleccionarSeccion(targetId);
-      cerrarMore();
-      if (menu?.classList.contains('is-open')) {
-        menu.classList.remove('is-open');
-        toggleBtn?.setAttribute('aria-expanded', 'false');
+  // Cerrar sidebar al redimensionar a escritorio
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth >= 1024 && sidebar.classList.contains('is-open')) {
+        cerrarSidebar();
       }
+    }, 100);
+  });
+
+  // Marcar como inicializado
+  sidebar.dataset.sidebarBound = '1';
+}
+
+// Actualizar estados activos en sidebar y navbar
+function actualizarNavActivo(seccionId) {
+  // Sidebar (móvil)
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar) {
+    sidebar.querySelectorAll('.sidebar__link.is-active').forEach((link) => {
+      link.classList.remove('is-active');
+      link.removeAttribute('aria-current');
     });
+    const activeSidebarLink = sidebar.querySelector(`.sidebar__link[data-section-target="${seccionId}"]`);
+    if (activeSidebarLink) {
+      activeSidebarLink.classList.add('is-active');
+      activeSidebarLink.setAttribute('aria-current', 'page');
+    }
+  }
+
+  // Navbar (escritorio)
+  document.querySelectorAll('.navbar__link[data-section-target], .navbar__more-link[data-section-target]').forEach((link) => {
+    const isActive = link.getAttribute('data-section-target') === seccionId;
+    link.classList.toggle('is-active', isActive);
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
   });
 
-  brand?.addEventListener('click', (e) => {
-    e.preventDefault();
-    seleccionarSeccion('seccion-inicio');
-    cambiarNivel('years');
-  });
-
-  if (menu) menu.dataset.navBound = '1';
+  // Actualizar botón "Más opciones" si hay un elemento activo dentro
+  const moreBtn = document.querySelector('.navbar__more-toggle');
+  const moreMenu = document.querySelector('.navbar__more-menu');
+  if (moreBtn && moreMenu) {
+    const hasActiveInMore = moreMenu.querySelector('.navbar__more-link.is-active');
+    moreBtn.classList.toggle('is-active', !!hasActiveInMore);
+    if (hasActiveInMore) {
+      moreBtn.setAttribute('aria-current', 'page');
+    } else {
+      moreBtn.removeAttribute('aria-current');
+    }
+  }
 }
 
 // HISTORIAL DE NAVEGACION (boton "Atras" del navegador/celular)
@@ -860,19 +899,7 @@ function seleccionarSeccion(seccionId, opciones = {}) {
       btn.setAttribute('aria-current', 'page');
     } else {
       btn.removeAttribute('aria-current');
-    }
-  });
-
-  // MARCAR MAS OPCIONES COMO ACTIVO
-  const moreBtnActivo = document.getElementById('btn-more-options');
-  if (moreBtnActivo) {
-    const activoEnMore = !!document.querySelector('#more-options-menu [data-section-target].is-active');
-    moreBtnActivo.classList.toggle('is-active', activoEnMore);
-    if (activoEnMore) moreBtnActivo.setAttribute('aria-current', 'page');
-    else moreBtnActivo.removeAttribute('aria-current');
-  }
-
-  if (seccionId === 'seccion-canales') {
+    if (seccionId === 'seccion-canales') {
     try { p4cfRenderCanalesList(); } catch (e) { console.warn('p4cfRenderCanalesList failed:', e); }
     p4cfAplicarResaltadoConfigPendiente();
   }
@@ -890,6 +917,9 @@ function seleccionarSeccion(seccionId, opciones = {}) {
   if (seccionId === 'seccion-anio-detalle') {
     ajustarTopHeaderAnio();
   }
+
+  // Actualizar estado activo en sidebar y navbar
+  actualizarNavActivo(seccionId);
 
   if (!opciones.sinHistorial) registrarEstadoHistorial();
 }
@@ -1992,7 +2022,7 @@ if (dialogRelevo?.open) {
 try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
     try { inicializarModalesConfirmacion(); } catch (e) { console.warn('inicializarModalesConfirmacion failed:', e); }
     try { inicializarBorradoTotal(); } catch (e) { console.warn('inicializarBorradoTotal failed:', e); }
-    try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar failed:', e); }
+    try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar failed:', e); }
     try { inicializarControlAnios(); } catch (e) { console.warn('inicializarControlAnios failed:', e); }
     try { inicializarBuscador(); } catch (e) { console.warn('inicializarBuscador failed:', e); }
     try { inicializarSincronizacionAlmacenamiento(); } catch (e) { console.warn('inicializarSincronizacionAlmacenamiento failed:', e); }
@@ -2016,7 +2046,7 @@ try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
   setTimeout(() => {
     const btns = document.querySelectorAll('[data-section-target]');
     if (btns.length > 0 && !btns[0].onclick) {
-      try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
+      try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar fallback failed:', e); }
     }
   }, 100);
 });
@@ -2047,7 +2077,7 @@ let p2ModoAjenoASemana = false;
 let p2FechaLimiteAjenoASemana = '';
 
 // VISTA DEL REGISTRO SEMANAL
-let p2ModoVista = 'bars';
+let p2ModoVista = 'table';
 let p2TipoGrafica = 'barras';
 let p2DatosGraficaSemana = [];
 
@@ -2444,12 +2474,13 @@ function p2RangosSeSolapan(horaInicioA, horaFinA, horaInicioB, horaFinB) {
 }
 
 // Verificar si un suplente tiene choque de horario en algún canal (programa propio)
-function p2VerificarChoqueHorarioSuplente(db, nombreSuplente, fechaISO, horaInicio, horaFin) {
+function p2VerificarChoqueHorarioSuplente(db, nombreSuplente, fechaISO, horaInicio, horaFin, programaRelevo = '') {
   if (!nombreSuplente || !fechaISO || !horaInicio || !horaFin) return null;
   const objetivo = nombreSuplente.trim().toLowerCase();
   const iniA = p2HoraAMinutos(horaInicio);
   const finA = p2HoraAMinutos(horaFin);
   if (iniA < 0 || finA <= iniA) return null;
+  const progRelevoLower = (programaRelevo || '').trim().toLowerCase();
 
   // Buscar en la programación de TODOS los canales (weeks.cells)
   for (const canal of (db.channels || [])) {
@@ -2469,11 +2500,14 @@ function p2VerificarChoqueHorarioSuplente(db, nombreSuplente, fechaISO, horaInic
       const finB = p2HoraAMinutos(intervalo.end);
       if (iniB < 0 || finB <= iniB) continue;
       if (iniA < finB && finA > iniB) {
+        const mismoPrograma = (celda.text || '').trim().toLowerCase() === progRelevoLower;
         return {
           programa: celda.text,
           canal: canal.name,
           inicio: intervalo.start,
-          fin: intervalo.end
+          fin: intervalo.end,
+          mismoPrograma,
+          tipoConflicto: mismoPrograma ? 'mismo-programa' : 'programa-diferente'
         };
       }
     }
@@ -2534,8 +2568,8 @@ function p2ObtenerSugerenciaEquidad(db, datos, excluirNombre = '') {
       const nombre = (p.nombre || '').trim().toLowerCase();
       if (!nombre || nombre === titularLower || nombre === relevoActualLower || nombre === excluirLower) return false;
       // Verificar choque de horario con programa propio
-      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, p.nombre, datos.fecha, datos.horaInicio, datos.horaFin);
-      if (choquePrograma) return false;
+      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, p.nombre, datos.fecha, datos.horaInicio, datos.horaFin, datos.programa);
+      if (choquePrograma && choquePrograma.tipoConflicto === 'programa-diferente') return false;
       // Verificar si ya está asignado como suplente en ese momento
       const choqueSuplente = p2VerificarSuplenteExistente(db, p.nombre, datos.fecha, datos.horaInicio, datos.horaFin);
       if (choqueSuplente) return false;
@@ -3103,7 +3137,6 @@ function p2CerrarModalRelevo() {
 function p2RenderizarRelevosSemana() {
   const contenedor = document.getElementById('weekly-reliefs-days');
   const rangoEl = document.getElementById('weekly-reliefs-range');
-  const emptyEl = document.getElementById('weekly-reliefs-empty');
   if (!contenedor) return;
 
   const hoy = new Date();
@@ -3280,22 +3313,6 @@ function p2RenderizarRelevosSemana() {
 
   p2DatosGraficaSemana = conteos;
   p2AplicarVistaSemana();
-
-  if (emptyEl) {
-    emptyEl.hidden = relevos.length > 0;
-    // Botón para agregar reemplazo cuando la semana está vacía
-    const btnAddWeeklyEmpty = document.getElementById('btn-add-relevo-weekly-empty');
-    if (btnAddWeeklyEmpty) {
-      btnAddWeeklyEmpty.onclick = () => {
-        try {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(p2FormatearISO(new Date()), false, minISO);
-        } catch (error) {
-          console.error('Error in weekly empty add button click:', error);
-        }
-      };
-    }
-  }
 }
 
 // Estado y navegación del wizard de relevo
@@ -3478,12 +3495,16 @@ function inicializarParte2AgregarRelevo() {
     const db = p2CargarDB();
     const datos = p2ObtenerDatosFormulario();
     if (!datos.relevo) return;
-    const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin);
-    if (choquePrograma) {
-      document.getElementById('conflicto-message').textContent = `${datos.relevo} tiene programado el programa ${choquePrograma.programa}, no puedes ponerlo como reemplazo.`;
+    const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin, datos.programa);
+    if (choquePrograma && choquePrograma.tipoConflicto === 'programa-diferente') {
+      document.getElementById('conflicto-message').textContent = `${datos.relevo} tiene programado OTRO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. No puede ser reemplazo.`;
       abrirModal('modal-relevo-conflicto');
       cubridor.value = '';
       return;
+    }
+    if (choquePrograma && choquePrograma.tipoConflicto === 'mismo-programa') {
+      document.getElementById('conflicto-message').textContent = `⚠️ ${datos.relevo} tiene el MISMO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. El programa se transmitirá en ambos canales. ¿Deseas continuar?`;
+      abrirModal('modal-relevo-conflicto');
     }
     const suplenteExistente = p2VerificarSuplenteExistente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin);
     if (suplenteExistente) {
@@ -3541,7 +3562,7 @@ function inicializarParte2AgregarRelevo() {
     p2ActualizarHorariosPorCanal();
   });
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const db = p2CargarDB();
     const datos = p2ObtenerDatosFormulario();
@@ -3599,12 +3620,19 @@ function inicializarParte2AgregarRelevo() {
 
     if (datos.relevo) {
       // 1. Validación: choque de horario del suplente en la programación de canales (programa propio)
-      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin);
-      if (choquePrograma) {
-        const mensaje = `${datos.relevo} tiene programado el programa ${choquePrograma.programa}, no puedes ponerlo como reemplazo.`;
+      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin, datos.programa);
+      if (choquePrograma && choquePrograma.tipoConflicto === 'programa-diferente') {
+        const mensaje = `${datos.relevo} tiene programado OTRO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. No puede ser reemplazo.`;
         document.getElementById('conflicto-message').textContent = mensaje;
         abrirModal('modal-relevo-conflicto');
         return;
+      }
+      if (choquePrograma && choquePrograma.tipoConflicto === 'mismo-programa') {
+        const mensaje = `⚠️ ${datos.relevo} tiene el MISMO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. El programa se transmitirá en ambos canales. ¿Deseas continuar de todas formas?`;
+        const confirmado = await new Promise((resolve) => {
+          abrirConfirmacionGenerica(mensaje, (confirmed) => resolve(confirmed), { titulo: 'Aviso: mismo programa en otro canal', textoConfirmar: 'Continuar', claseConfirmar: 'btn--danger' });
+        });
+        if (!confirmado) return;
       }
 
       // 2. Validación: ya asignado como suplente en ese mismo momento
@@ -3716,15 +3744,22 @@ function inicializarParte2AgregarRelevo() {
     });
   });
 
-  function continuarGuardadoRelevo(datos, form) {
+  async function continuarGuardadoRelevo(datos, form) {
     if (datos.relevo) {
       // 1. Validación: choque de horario del suplente en la programación de canales (programa propio)
-      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin);
-      if (choquePrograma) {
-        const mensaje = `${datos.relevo} tiene programado el programa ${choquePrograma.programa}, no puedes ponerlo como reemplazo.`;
+      const choquePrograma = p2VerificarChoqueHorarioSuplente(db, datos.relevo, datos.fecha, datos.horaInicio, datos.horaFin, datos.programa);
+      if (choquePrograma && choquePrograma.tipoConflicto === 'programa-diferente') {
+        const mensaje = `${datos.relevo} tiene programado OTRO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. No puede ser reemplazo.`;
         document.getElementById('conflicto-message').textContent = mensaje;
         abrirModal('modal-relevo-conflicto');
         return;
+      }
+      if (choquePrograma && choquePrograma.tipoConflicto === 'mismo-programa') {
+        const mensaje = `⚠️ ${datos.relevo} tiene el MISMO programa (${choquePrograma.programa}) en ${choquePrograma.canal} a la misma hora. El programa se transmitirá en ambos canales. ¿Deseas continuar de todas formas?`;
+        const confirmado = await new Promise((resolve) => {
+          abrirConfirmacionGenerica(mensaje, (confirmed) => resolve(confirmed), { titulo: 'Aviso: mismo programa en otro canal', textoConfirmar: 'Continuar', claseConfirmar: 'btn--danger' });
+        });
+        if (!confirmado) return;
       }
 
       // 2. Validación: ya asignado como suplente en ese mismo momento
@@ -10152,8 +10187,7 @@ let PASOS_ACTUALES = PASOS_RECORRIDO;
 // RECORRIDO GUIADO (15 PASOS)
 const RECORRIDO_SUPERFICIAL = [
   { titulo: 'Qué es esta página', texto: 'Esta es la Bitácora de Relevos: sirve para ver y organizar quién reemplaza a quién en la emisora.' },
-  { selector: '#navbar-menu', titulo: 'Tres botones principales', texto: 'Arriba tienes tres botones: Reemplazos, Locutores y Programas, y Canales y Horarios.' },
-  { selector: '#btn-more-options', titulo: 'Más opciones', texto: 'Dentro de Más opciones están las secciones secundarias y herramientas adicionales.' },
+  { selector: '#sidebar', titulo: 'Menú lateral', texto: 'A la izquierda tienes el menú de navegación con todas las secciones: Inicio, Reemplazos, Locutores y Programas, Canales y Horarios, Estadísticas y Respaldo y datos.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Pantalla de Reemplazos', texto: 'Aquí revisas los reemplazos y coberturas de la pantalla principal.' },
   { section: 'seccion-relevos', selector: '#btn-toggle-relevo-form', titulo: 'Cargar un reemplazo', texto: 'Con el botón Nuevo reemplazo puedes anotar un reemplazo nuevo paso a paso.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Avisos y mensajes', texto: 'Cuando guardas algo, aparecen avisos o errores en pantalla que te dicen qué pasó.' },

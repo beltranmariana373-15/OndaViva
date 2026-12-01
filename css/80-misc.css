@@ -7,7 +7,13 @@
   background-color: #EDF7FA;
   color: #18222C;
   border: 1px solid #D0E8F0;
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.live-monitor:hover {
+  box-shadow: var(--shadow-md);
+  border-color: #B8D4E0;
 }
 
 .live-monitor--home { margin-top: 24px; }
@@ -60,11 +66,6 @@
   animation: vivo-pulse 1.5s infinite;
 }
 
-@keyframes vivo-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 85, 85, 0.6); }
-  50% { opacity: 0.85; box-shadow: 0 0 0 4px rgba(255, 85, 85, 0); }
-}
-
 .live-status__count {
   font-size: 0.82rem;
   font-weight: 600;
@@ -110,6 +111,14 @@
   background-color: var(--color-superficie-suave);
   border: 1.5px solid var(--color-borde-suave);
   border-top: 4px solid var(--color-verde-medio);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.special-notes-panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .special-note-form { display: flex; flex-direction: column; gap: 14px; }
@@ -132,6 +141,10 @@
   gap: 16px;
 }
 
+.special-notes-grid.stagger-children .special-note-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .special-note-card {
   background-color: var(--color-blanco);
   border: 1.5px solid var(--color-borde-suave);
@@ -141,14 +154,15 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: none;
-  transition: var(--transicion-base);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
 }
 
 .special-note-card:hover {
   border-color: var(--color-borde-control);
   border-left-color: var(--color-verde-medio);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .special-note-card__header {
@@ -205,6 +219,10 @@
   display: grid;
   gap: 10px;
   margin-top: 14px;
+}
+
+.weekly-reliefs__days.stagger-children .weekly-reliefs__day {
+  animation: slideUp var(--duration-base) var(--ease-out) both;
 }
 
 .weekly-reliefs__day {
@@ -281,6 +299,16 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--color-borde-control) transparent;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--color-borde-suave);
+  box-shadow: var(--shadow-sm);
+  background-color: var(--color-blanco);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.weekly-reliefs__table-wrap:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .weekly-reliefs__table-wrap::-webkit-scrollbar {
@@ -768,6 +796,82 @@
     padding: 16px 14px;
   }
 
+  /* MODALES EN MÓVIL: MEJOR ESPACIADO Y USABILIDAD */
+  dialog.modal,
+  .presenter-modal,
+  .program-modal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    margin: 12px;
+    border-radius: var(--radio-lg);
+  }
+  
+  .modal__content,
+  .modal__content--sm {
+    padding: 20px 16px;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  
+  .modal__header {
+    margin-bottom: 16px;
+  }
+  
+  .modal__header h2,
+  .modal__header h3 {
+    font-size: 1.15rem;
+  }
+  
+  .modal__actions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  
+  .modal__actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  
+  .relevo-form .form-grid--3,
+  .relevo-form .form-grid--2 {
+    grid-template-columns: 1fr;
+  }
+  
+  .wizard-steps {
+    gap: 4px;
+  }
+  
+  .wizard-step {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .wizard-step__label {
+    font-size: 0.65rem;
+  }
+  
+  .wizard-actions {
+    flex-direction: column-reverse;
+  }
+  
+  .wizard-actions .btn {
+    width: 100%;
+  }
+  
+  .relevo-modal__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .relevo-modal__close {
+    align-self: flex-end;
+  }
+
   .schedule-config-panel,
   .official-schedule-panel,
   .special-notes-panel {
@@ -809,6 +913,51 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  
+  /* Deshabilitar transformaciones en hover para prefers-reduced-motion */
+  .btn:hover,
+  .btn-icon:hover,
+  .year-card:hover,
+  .month-card:hover,
+  .day-card:hover,
+  .relevo-card:hover,
+  .presenter-card:hover,
+  .channel-card:hover,
+  .summary-card:hover,
+  .hbar-row:hover,
+  .metric-block:hover,
+  .search-panel:hover,
+  .hierarchy-section:hover,
+  .franja-grid-container:hover,
+  .table-responsive:hover,
+  .official-schedule-panel:hover,
+  .schedule-config-panel:hover,
+  #seccion-franja-horaria.app-section:hover,
+  .day-slot-card:hover,
+  .year-card--add:hover,
+  .channel-card--add:hover,
+  .wizard-step:hover,
+  .special-note-card:hover,
+  .live-monitor:hover,
+  .admin-borrar__todo:hover,
+  .admin-borrar__solo:hover,
+  .p4cf-grid-empty:hover,
+  .mode-option:hover,
+  .presenter-suggestion-chip:hover,
+  .btn--avatar-customize:hover,
+  .chart-add-btn:hover,
+  .week-selector__btn:hover:not(.is-active),
+  .p4cf-custom-remove:hover,
+  .delete-all-panel:hover,
+  .delete-all-feedback:hover,
+  .toast:hover,
+  .navbar__link:hover,
+  .navbar__toggle:hover,
+  .sidebar__link:hover,
+  .sidebar__close:hover,
+  .tour-help:hover {
+    transform: none !important;
+  }
 }
 
 /* ---------- Impresión ---------- */
@@ -840,12 +989,7 @@
 .live-monitor-card__canal-status.is-on-air {
   background: var(--color-verde-medio);
   color: var(--color-negro);
-  animation: vivo-pulse 2s infinite;
-}
-
-@keyframes vivo-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  animation: vivo-pulse-soft 2s infinite;
 }
 
 /* ---------- Elementos adicionales ---------- */
@@ -867,7 +1011,8 @@
   border: 2px solid var(--color-alerta);
   border-radius: var(--radio);
   background: var(--color-negro);
-  box-shadow: none;
+  box-shadow: var(--shadow-lg);
+  animation: slideInUp var(--duration-base) var(--ease-out) both;
 }
 
 .delete-all-panel[hidden],
@@ -880,16 +1025,23 @@
   left: 50%;
   bottom: 24px;
   z-index: 101;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(20px);
   max-width: calc(100% - 32px);
   padding: 12px 16px;
   border: 2px solid var(--color-blanco);
   border-radius: var(--radio);
   background: var(--color-negro);
   color: var(--color-blanco);
-  box-shadow: none;
+  box-shadow: var(--shadow-xl);
   text-align: center;
   font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.delete-all-feedback:not([hidden]) {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* ---------- Botón de ayuda / recorrido en navbar ---------- */
@@ -988,6 +1140,13 @@
   border-radius: var(--radio-lg);
   padding: clamp(16px, 3vw, 24px);
   margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+}
+
+.admin-module:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .admin-borrar {
@@ -1003,6 +1162,15 @@
   border-radius: var(--radio);
   padding: 16px;
   background: var(--color-superficie-suave);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base), transform var(--transicion-rapida);
+}
+
+.admin-borrar__todo:hover,
+.admin-borrar__solo:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
+  transform: translateY(-1px);
 }
 
 .admin-borrar__acciones {
@@ -1050,6 +1218,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 14px;
+}
+
+.papelera-lista.stagger-children .papelera-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
 .papelera-card {
@@ -1137,7 +1309,7 @@
   position: fixed;
   top: 24px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(-10px);
   z-index: 9999;
   background: var(--color-verde-medio);
   color: var(--color-blanco);
@@ -1145,9 +1317,9 @@
   border-radius: var(--radio-lg);
   font-size: 1.1rem;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -1168,6 +1340,7 @@
 
 .toast--visible {
   opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 @media (max-width: 640px) {
@@ -1206,7 +1379,16 @@
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-md);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
+}
+
+.wizard-step:hover:not(:disabled) {
+  background: var(--color-superficie-panel);
+  border-color: var(--color-rojo);
+  color: var(--color-rojo);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .wizard-step:disabled {
@@ -1218,6 +1400,12 @@
   color: var(--color-blanco);
   background: var(--color-rojo);
   border-color: var(--color-rojo);
+  box-shadow: 0 2px 4px rgba(255, 85, 85, 0.3);
+}
+
+.wizard-step--active:hover:not(:disabled) {
+  box-shadow: 0 4px 8px rgba(255, 85, 85, 0.4);
+  transform: translateY(-1px);
 }
 
 .wizard-step__number {
@@ -1228,6 +1416,7 @@
   height: 24px;
   font-size: 0.85rem;
   border-radius: 50%;
+  transition: var(--transicion-rapida);
 }
 
 .wizard-step--active .wizard-step__number {
@@ -1240,6 +1429,7 @@
 
 .wizard-panel {
   display: none;
+  animation: panelFadeIn var(--duration-fast) var(--ease-out) both;
 }
 
 .wizard-panel--active {
@@ -1569,6 +1759,10 @@
   gap: 16px;
 }
 
+#todos-relevos-list.stagger-children .relevo-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 /* ============================================================
    ESTILOS DE IMPRESIÓN — Reporte mensual / PDF
    ============================================================ */
@@ -1699,6 +1893,24 @@
     font-size: 8pt !important;
   }
 
+  .relevo-card__status[data-status="cubierto"] {
+    background: #A3D78A !important;
+    color: white !important;
+    border-color: #A3D78A !important;
+  }
+
+  .relevo-card__status[data-status="pendiente"] {
+    background: #FFD37E !important;
+    color: black !important;
+    border-color: #FFD37E !important;
+  }
+
+  .relevo-card__status[data-status="sin-cubrir"] {
+    background: #FF5555 !important;
+    color: white !important;
+    border-color: #FF5555 !important;
+  }
+
   .relevo-card__details {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1761,4 +1973,389 @@
   /* Saltos de página controlados */
   .app-section { page-break-before: auto; }
   .app-section:first-of-type { page-break-before: avoid; }
+}
+
+/* ============================================================
+   UI REFRESH — SECCIÓN REEMPLAZOS (solo estilos, sin lógica)
+   Acentos de marca con intención, mejor jerarquía y estados.
+   No modifica padding responsive previo (se respeta el de 80-misc).
+   ============================================================ */
+
+/* ---------- Búsqueda rápida ---------- */
+.search-panel {
+  border-top: 4px solid var(--color-verde-medio);
+}
+.search-panel:hover {
+  border-top-color: var(--color-verde-medio);
+}
+
+.search-panel__title {
+  border-radius: var(--radio-sm);
+  transition: color var(--transicion-base);
+}
+.search-panel__title:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.search-panel__subtitle {
+  color: var(--color-texto-muted);
+}
+
+.mode-option {
+  transition: border-color var(--transicion-base),
+    background-color var(--transicion-base),
+    box-shadow var(--transicion-base);
+}
+.mode-option:hover {
+  border-color: var(--color-durazno);
+  background-color: var(--color-advertencia-suave);
+}
+.mode-option:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.mode-option:has(input:checked) {
+  border-color: var(--color-verde-medio);
+  background-color: var(--color-exito-suave);
+  box-shadow: inset 0 0 0 1px var(--color-verde-medio);
+}
+.mode-option input[type="radio"] { accent-color: var(--color-verde-medio); }
+
+/* ---------- Agregar un Reemplazo ---------- */
+.relevo-creation__header {
+  position: relative;
+  background: var(--color-exito-suave);
+  border: 1px solid var(--color-borde-suave);
+  border-left: 5px solid var(--color-verde-medio);
+  overflow: hidden;
+}
+.relevo-creation__heading {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+}
+.relevo-creation__heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-verde-medio);
+}
+
+/* ---------- Encabezado "Reemplazos de esta semana" ---------- */
+.weekly-reliefs__header .subsection-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.weekly-reliefs__header .subsection-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-verde-medio);
+}
+
+/* ---------- Contenedor semanal ---------- */
+.weekly-reliefs {
+  border-left: 5px solid var(--color-verde-medio);
+}
+
+/* ---------- Tarjetas por día (Lunes a Domingo) ---------- */
+.weekly-reliefs__days {
+  gap: 12px;
+}
+.weekly-reliefs__day {
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base),
+    border-color var(--transicion-base),
+    transform var(--transicion-base);
+}
+.weekly-reliefs__day:hover {
+  border-color: var(--color-dia, var(--color-borde-control));
+  box-shadow: var(--shadow-md);
+}
+.weekly-reliefs__day-header {
+  padding: 10px 12px;
+  background: var(--color-superficie-suave);
+}
+.weekly-reliefs__day-toggle {
+  border-radius: var(--radio);
+  transition: background-color var(--transicion-base);
+}
+.weekly-reliefs__day-toggle:hover,
+.weekly-reliefs__day-toggle[aria-expanded="true"] {
+  background: var(--color-exito-suave);
+}
+.weekly-reliefs__day-toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.weekly-reliefs__day-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.weekly-reliefs__day-name::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-dia, var(--color-negro));
+}
+.weekly-reliefs__day-count {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-dia, var(--color-borde-control));
+  background: var(--color-blanco);
+  color: var(--color-texto);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.weekly-reliefs__add {
+  border: 1.5px solid var(--color-borde-control);
+  background: var(--color-blanco);
+  color: var(--color-rojo);
+  transition: background-color var(--transicion-base),
+    color var(--transicion-base),
+    border-color var(--transicion-base),
+    transform var(--transicion-base);
+}
+.weekly-reliefs__add:hover {
+  border-color: var(--color-verde-medio);
+  background: var(--color-verde-medio);
+  color: var(--color-negro);
+  transform: translateY(-1px);
+}
+.weekly-reliefs__add:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Ajustes responsive de los nuevos componentes ---------- */
+@media (max-width: 640px) {
+  .search-form__group {
+    grid-template-columns: 1fr;
+  }
+  .weekly-reliefs__day-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .weekly-reliefs__day-toggle {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .weekly-reliefs__day-count {
+    margin-left: 0;
+  }
+}
+
+/* ============================================================
+   FIX RESPONSIVE v2 — "Reemplazos de esta semana" (Lunes a Domingo)
+   Fuerza tarjetas a una columna legible y cabecera en grilla
+   determinista (nombre/fecha/contador + botón "+"). Solo estilos.
+   ============================================================ */
+.weekly-reliefs {
+  min-width: 0;
+}
+.weekly-reliefs__days {
+  grid-template-columns: minmax(0, 1fr) !important;
+  min-width: 0 !important;
+}
+.weekly-reliefs__day {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.weekly-reliefs__day-header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0 !important;
+}
+.weekly-reliefs__day-header > * {
+  min-width: 0;
+}
+.weekly-reliefs__day-toggle {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 4px 12px;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.weekly-reliefs__day-name,
+.weekly-reliefs__day-date,
+.weekly-reliefs__day-count {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  min-width: 0 !important;
+}
+.weekly-reliefs__day-name,
+.weekly-reliefs__day-date {
+  flex: 0 0 auto;
+}
+.weekly-reliefs__day-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.weekly-reliefs__add {
+  flex: 0 0 42px !important;
+  justify-self: end;
+}
+
+@media (max-width: 480px) {
+  .weekly-reliefs__day-header {
+    gap: 6px 8px;
+  }
+  .weekly-reliefs__day-toggle {
+    gap: 2px 8px;
+  }
+  .weekly-reliefs__day-count {
+    margin-left: 0 !important;
+  }
+  .weekly-reliefs__day-name {
+    font-size: 0.92rem;
+  }
+}
+
+/* ============================================================
+   VISTA COMPACTA SEMANAL — gráfica + tarjetas (solo ≤900px)
+   Inicial del día (L, M, X, J, V, S, D) y contador corto ("N r").
+   En pantallas amplias se conservan nombres y "X reemplazos".
+   Solo estilos; no altera datos ni lógica.
+   ============================================================ */
+
+/* Evita que las etiquetas/valores de la gráfica se partan letra por letra */
+.chart-vertical .vbar__label,
+.chart-vertical .vbar__value {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  min-width: 0;
+}
+.chart-vertical .vbar__value {
+  justify-content: center;
+}
+.chart-vertical .vbar__label,
+.hbar-row__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-name-short,
+.day-count-short {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .day-name-full,
+  .day-count-full {
+    display: none;
+  }
+  .day-name-short,
+  .day-count-short {
+    display: inline;
+  }
+  .weekly-reliefs__day-name {
+    gap: 6px;
+  }
+  .weekly-reliefs__day-count {
+    white-space: nowrap;
+    padding: 3px 8px;
+  }
+  .chart-vertical {
+    gap: 6px;
+  }
+  .chart-vertical .vbar__label,
+  .chart-vertical .vbar__value {
+    font-size: 0.7rem;
+  }
+}
+
+/* ============================================================
+   AUTOCOMPLETADO "Quien cubre (reemplazo)" — sugerencias
+   Lista compacta con scroll interno, datos de respaldo y estados.
+   ============================================================ */
+.form-group[data-field-group="relevo"] {
+  position: relative;
+}
+.relevo-cubridor-sugerencias {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 60;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--color-blanco);
+  border: 1.5px solid var(--color-borde-control);
+  border-radius: var(--radio);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  margin-top: 4px;
+}
+.relevo-cubridor-sugerencias__ayuda {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  color: var(--color-texto-muted);
+}
+.relevo-cubridor-sugerencias__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radio-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background var(--transicion-rapida);
+}
+.relevo-cubridor-sugerencias__item:hover,
+.relevo-cubridor-sugerencias__item.is-active {
+  background: var(--color-exito-suave);
+}
+.relevo-cubridor-sugerencias__nombre {
+  font-weight: 700;
+  color: var(--color-negro);
+}
+.relevo-cubridor-sugerencias__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.relevo-cubridor-sugerencias__dato {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-superficie-suave);
+  border: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-muted);
+  white-space: nowrap;
+}
+.relevo-cubridor-sugerencias__dato--ok {
+  background: var(--color-exito-suave-bg);
+  border-color: var(--color-verde-medio);
+  color: var(--color-negro);
+}
+.relevo-cubridor-sugerencias__dato--alerta {
+  background: var(--color-advertencia-suave);
+  border-color: var(--color-durazno);
+  color: var(--color-negro);
+}
+@media (max-width: 480px) {
+  .relevo-cubridor-sugerencias {
+    max-height: 220px;
+  }
 }

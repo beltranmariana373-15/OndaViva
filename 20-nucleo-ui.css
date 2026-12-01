@@ -107,9 +107,10 @@
 .chart-vertical {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  min-height: 180px;
+  gap: 8px;
+  min-height: 200px;
   padding-top: 8px;
+  padding-bottom: 40px;
 }
 
 .chart-vertical .vbar {
@@ -118,7 +119,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -141,9 +142,24 @@
 
 .chart-vertical .vbar__label,
 .chart-vertical .vbar__value {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-align: center;
   word-break: break-word;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.chart-vertical .vbar__label {
+  writing-mode: horizontal-tb;
+  transform: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  padding: 0 2px;
+}
+
+.chart-vertical.has-many-bars .vbar__label {
+  font-size: 0.65rem;
 }
 
 .chart-pie {

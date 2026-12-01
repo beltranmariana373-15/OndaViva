@@ -6,49 +6,70 @@
   <meta name="description" content="Reemplazos de la radio — Emisora Digital Juvenil Onda Viva">
   <title>Bitácora de Relevos | Onda Viva</title>
   <!-- CSS modular por seccion (orden de cascada: base -> componentes -> ... -> misc) -->
-  <link rel="stylesheet" href="00-base.css">
-  <link rel="stylesheet" href="10-componentes.css">
-  <link rel="stylesheet" href="20-nucleo-ui.css">
-  <link rel="stylesheet" href="30-secciones.css">
-  <link rel="stylesheet" href="40-reemplazos.css">
-  <link rel="stylesheet" href="50-locutores.css">
-  <link rel="stylesheet" href="60-canales.css">
-  <link rel="stylesheet" href="70-estadisticas.css">
-  <link rel="stylesheet" href="80-misc.css">
+  <link rel="stylesheet" href="css/00-base.css">
+  <link rel="stylesheet" href="css/10-componentes.css">
+  <link rel="stylesheet" href="css/20-nucleo-ui.css">
+  <link rel="stylesheet" href="css/30-secciones.css">
+  <link rel="stylesheet" href="css/40-reemplazos.css">
+  <link rel="stylesheet" href="css/50-locutores.css">
+  <link rel="stylesheet" href="css/60-canales.css">
+  <link rel="stylesheet" href="css/70-estadisticas.css">
+  <link rel="stylesheet" href="css/80-misc.css">
   <link rel="icon" href="favicon.png" type="image/png">
 </head>
 <body>
 
   <!-- Barra de navegación principal -->
-  <header class="navbar">
+  <header class="navbar" id="navbar">
     <div class="navbar__container">
-      <a href="#" class="navbar__brand">
+      <a href="#" class="navbar__brand navbar__brand--desktop" data-section-target="seccion-inicio">
         <span class="navbar__logo"><img src="favicon.png" alt="Logo Onda Viva" loading="eager"></span>
         <span class="navbar__title-group">
           <span class="navbar__station">Onda Viva</span>
           <span class="navbar__app-name">Bitácora de Relevos</span>
         </span>
       </a>
-      <button type="button" id="btn-menu-toggle" class="navbar__toggle" aria-expanded="false" aria-controls="navbar-menu" aria-label="Abrir menú">
+      <button type="button" id="btn-menu-toggle" class="navbar__toggle" aria-expanded="false" aria-controls="navbar" aria-label="Abrir menú">
         <span class="navbar__hamburger"></span>
       </button>
       <nav id="navbar-menu" class="navbar__nav" aria-label="Secciones principales">
-         <ul class="navbar__list">
-           <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-relevos">Reemplazos</button></li>
-           <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-presentadores">Locutores y Programas</button></li>
-          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-canales">Canales y Horarios</button></li>
-          <li class="navbar__item navbar__item--more">
-            <button type="button" id="btn-more-options" class="navbar__link navbar__more-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="more-options-menu">Más opciones</button>
+        <!-- Encabezado del drawer lateral (sólo móvil) -->
+        <div class="navbar__drawer-header navbar__drawer-only">
+          <a href="#" class="navbar__brand navbar__brand--drawer" data-section-target="seccion-inicio">
+            <span class="navbar__logo"><img src="favicon.png" alt="Logo Onda Viva" loading="eager"></span>
+            <span class="navbar__title-group">
+              <span class="navbar__station">Onda Viva</span>
+              <span class="navbar__app-name">Bitácora de Relevos</span>
+            </span>
+          </a>
+          <button type="button" id="navbar-close" class="navbar__close" aria-label="Cerrar menú">×</button>
+        </div>
+        <span class="navbar__section-label navbar__drawer-only">PRINCIPAL</span>
+        <ul class="navbar__list">
+          <li class="navbar__item"><button type="button" class="navbar__link is-active" data-section-target="seccion-inicio" aria-current="page"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>Inicio</span></button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-relevos"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span><span>Reemplazos</span></button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-presentadores"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>Locutores y Programas</span></button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link" data-section-target="seccion-canales"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></span><span>Canales y Horarios</span></button></li>
+          <li class="navbar__item navbar__item--more navbar__desktop-only">
+            <button type="button" id="btn-more-options" class="navbar__link navbar__more-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="more-options-menu"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span><span>Más opciones</span><span class="navbar__dropdown-arrow">▾</span></button>
             <ul class="navbar__more-menu" id="more-options-menu" hidden>
-              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-inicio">Inicio</button></li>
-              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-estadisticas">Estadísticas</button></li>
-              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-administracion">Respaldo y datos</button></li>
+              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-estadisticas"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span><span>Estadísticas</span></button></li>
+              <li class="navbar__more-item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-administracion"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83l.06.06a1.65 1.65 0 0 0 0 2.32l-.06.06a2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82l-.06.06a2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82 .33l.06.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 0-2.83z"></path></svg></span><span>Respaldo y datos</span></button></li>
             </ul>
           </li>
+        </ul>
+        <hr class="sidebar__separator navbar__drawer-only">
+        <span class="navbar__section-label navbar__drawer-only">MÁS OPCIONES</span>
+        <ul class="navbar__list navbar__drawer-only">
+          <li class="navbar__item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-estadisticas"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span><span>Estadísticas</span></button></li>
+          <li class="navbar__item"><button type="button" class="navbar__link navbar__more-link" data-section-target="seccion-administracion"><span class="navbar__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83l.06.06a1.65 1.65 0 0 0 0 2.32l-.06.06a2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82l-.06.06a2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82 .33l.06.06a2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 0-2.83z"></path></svg></span><span>Respaldo y datos</span></button></li>
         </ul>
       </nav>
     </div>
   </header>
+
+  <!-- Backdrop oscuro para el drawer móvil de la navbar -->
+  <div class="navbar-backdrop" id="navbar-backdrop"></div>
 
   <!-- BOTON DE AYUDA Y RECORRIDO GUIADO -->
   <button type="button" id="btn-tour-help" class="tour-help" aria-label="Abrir guía de ayuda">?</button>
@@ -219,10 +240,10 @@
         <p class="form-help">El registro semanal corresponde a la fecha actual. Al terminar la semana, esos datos quedan guardados y pueden consultarse desde la barra de búsqueda o en el calendario según el año.</p>
         <div class="weekly-reliefs__header-actions">
           <select id="weekly-view-select" class="form-control form-control--sm" aria-label="Tipo de vista del registro semanal">
-            <option value="table">Tabla</option>
+            <option value="table" selected>Tabla</option>
             <option value="barras-horizontales">Gráfica: Barras horizontales</option>
             <option value="pastel">Gráfica: Pastel</option>
-            <option value="barras" selected>Gráfica: Barras</option>
+            <option value="barras">Gráfica: Barras</option>
           </select>
         </div>
       </header>
@@ -230,9 +251,6 @@
         <p id="weekly-reliefs-range" class="form-help"></p>
         <div id="weekly-reliefs-days" class="weekly-reliefs__days"></div>
         <div id="weekly-reliefs-chart" class="hbar-chart" hidden></div>
-        <div id="weekly-reliefs-empty" class="empty-state" hidden>
-          <p>No hay reemplazos registrados esta semana.</p>
-        </div>
       </section>
 
       <!-- Navegacion Ano Mes Dia -->
@@ -1051,289 +1069,7 @@
       <p id="presentadores-feedback-message" class="form-feedback__message"></p>
     </div>
 
-    <!-- Modal agregar presentador -->
-    <div id="presenter-form-backdrop" class="presenter-modal-backdrop" hidden aria-hidden="true"></div>
-    <fieldset id="presenter-form-panel" class="form-fieldset presenter-modal" data-module="agregar-presentador" role="dialog" aria-modal="true" aria-labelledby="presenter-form-legend" hidden>
-      <legend id="presenter-form-legend" class="form-fieldset__legend">Agregar presentador y programa</legend>
-      <button type="button" id="btn-close-presenter-form" class="presenter-modal__close" aria-label="Cerrar formulario">×</button>
-
-      <form id="form-agregar-presentador" class="presenter-form" novalidate>
-        <input type="hidden" id="presentador-block-id" value="">
-
-        <!-- Opcion anadir varios presentadores -->
-        <div class="presenter-form__modes" role="tablist" aria-label="Modo de ingreso de presentadores">
-          <button type="button" role="tab" id="tab-individual" class="presenter-form__mode-btn is-active" aria-selected="true" aria-controls="panel-individual">Registro individual</button>
-          <button type="button" role="tab" id="tab-bulk" class="presenter-form__mode-btn" aria-selected="false" aria-controls="panel-bulk">Añadir varios presentadores a la vez</button>
-        </div>
-
-        <!-- Panel Registro individual -->
-        <div id="panel-individual" role="tabpanel" aria-labelledby="tab-individual" class="presenter-form__panel is-active">
-          <div class="form-grid form-grid--2">
-            <div class="form-group" data-field-group="nombre">
-              <label for="presentador-nombre" class="form-label">Nombre del presentador <span aria-hidden="true">*</span></label>
-              <input
-                type="text"
-                id="presentador-nombre"
-                name="nombre"
-                class="form-control"
-                placeholder="Ej. Pepito"
-                required
-              >
-              <span id="presentador-nombre-error" class="form-error" role="alert" hidden></span>
-            </div>
-
-            <div class="form-group" data-field-group="programa">
-              <label for="presentador-programa" class="form-label">Programa asociado <span aria-hidden="true">*</span></label>
-              <input
-                type="text"
-                id="presentador-programa"
-                name="programa"
-                class="form-control"
-                list="catalogo-programas-presentadores"
-                placeholder="Ej. Riendo con Pepito"
-                required
-              >
-              <datalist id="catalogo-programas-presentadores"></datalist>
-              <small class="form-help">Escribe un programa existente o uno nuevo. Si el programa no existe, se crea automáticamente y queda vinculado a este presentador.</small>
-              <span id="presentador-programa-error" class="form-error" role="alert" hidden></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel Carga rapida por lineas -->
-        <div id="panel-bulk" role="tabpanel" aria-labelledby="tab-bulk" class="presenter-form__panel" hidden>
-          <p class="presenter-form__bulk-help" id="bulk-help-text">
-            Es simple: solo pon el nombre del presentador, un guion (-) y el canal que presenta, baja de línea y pon otro.<br>
-            Ejemplo:<br>
-            <code>Maria - Cantando feliz</code><br>
-            <code>Pepe - Mañanas soleadas</code><br>
-            Los programas nuevos se crean automáticamente y se vinculan al presentador.
-          </p>
-          <div class="form-group">
-            <label for="presentadores-bulk-input" class="form-label">Lista de presentadores <span aria-hidden="true">*</span></label>
-            <textarea
-              id="presentadores-bulk-input"
-              name="presentadoresBulk"
-              class="form-control"
-              rows="8"
-              placeholder="Escribe un presentador por línea: Nombre - Programa"
-              required
-            ></textarea>
-            <span id="presentadores-bulk-error" class="form-error" role="alert" hidden></span>
-            <p id="bulk-preview" class="form-help" aria-live="polite" hidden></p>
-          </div>
-        </div>
-
-        <fieldset class="presenter-programming-fieldset" hidden>
-          <legend class="form-label">Canal y días de programación <span aria-hidden="true">*</span></legend>
-          <div class="form-grid form-grid--2">
-            <div class="form-group">
-              <label for="presentador-canal" class="form-label">Canal</label>
-              <select id="presentador-canal" class="form-control" required></select>
-            </div>
-            <div class="form-group">
-              <label for="presentador-mes" class="form-label">Mes</label>
-              <input type="month" id="presentador-mes" class="form-control" required>
-            </div>
-          </div>
-          <div class="form-grid form-grid--2">
-            <div class="form-group">
-              <label for="presentador-patron" class="form-label">Patrón</label>
-              <select id="presentador-patron" class="form-control" required>
-                <option value="all-active">Todos los días activos del canal</option>
-                <option value="weekday">Todos los días de la semana elegida</option>
-                <option value="first-weekday">Primer día de la semana elegida del mes</option>
-                <option value="dates">Elegir días del calendario</option>
-              </select>
-            </div>
-            <div class="form-group" id="presentador-dia-semana-wrap" hidden>
-              <label for="presentador-dia-semana" class="form-label">Día de la semana</label>
-              <select id="presentador-dia-semana" class="form-control">
-                <option value="1">Lunes</option>
-                <option value="2">Martes</option>
-                <option value="3">Miércoles</option>
-                <option value="4">Jueves</option>
-                <option value="5">Viernes</option>
-                <option value="6">Sábado</option>
-                <option value="0">Domingo</option>
-              </select>
-            </div>
-          </div>
-          <p id="presentador-dia-sin-programacion" class="form-help"></p>
-          <div id="presentador-calendario-dias" class="calendar-day-picker" aria-label="Selecciona días de programación"></div>
-          <p id="presentador-schedule-error" class="form-error" role="alert" hidden></p>
-          <p id="presentador-live-conflict" class="live-conflict-notice" role="status" hidden></p>
-        </fieldset>
-
-        <button type="button" id="btn-toggle-avatar-editor" class="btn btn--secondary btn--avatar-customize" aria-expanded="false" aria-controls="avatar-editor">
-          Personalizar avatar
-        </button>
-
-        <fieldset class="presenter-time-fieldset" hidden aria-describedby="presentador-franja-error">
-          <legend class="form-label">Horario de transmisión obligatorio <span aria-hidden="true">*</span></legend>
-          <div class="presenter-time-grid">
-            <fieldset class="presenter-time-group">
-              <legend>Hora de inicio</legend>
-              <div class="presenter-time-inputs">
-                <label>
-                  <span>Hora</span>
-                  <input type="number" id="presentador-inicio-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
-                </label>
-                <label>
-                  <span>Minutos</span>
-                  <input type="number" id="presentador-inicio-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
-                </label>
-                <label>
-                  <span>Periodo</span>
-                  <select id="presentador-inicio-periodo" class="form-control" required>
-                    <option value="">AM / PM</option>
-                    <option value="AM">AM</option>
-                    <option value="PM">PM</option>
-                  </select>
-                </label>
-              </div>
-            </fieldset>
-            <fieldset class="presenter-time-group">
-              <legend>Hora de fin</legend>
-              <div class="presenter-time-inputs">
-                <label>
-                  <span>Hora</span>
-                  <input type="number" id="presentador-fin-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
-                </label>
-                <label>
-                  <span>Minutos</span>
-                  <input type="number" id="presentador-fin-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
-                </label>
-                <label>
-                  <span>Periodo</span>
-                  <select id="presentador-fin-periodo" class="form-control" required>
-                    <option value="">AM / PM</option>
-                    <option value="AM">AM</option>
-                    <option value="PM">PM</option>
-                  </select>
-                </label>
-              </div>
-            </fieldset>
-          </div>
-          <span id="presentador-franja-error" class="form-error" role="alert" hidden></span>
-        </fieldset>
-
-        <!-- Editor avatar SVG -->
-        <section id="avatar-editor" class="avatar-editor" aria-labelledby="avatar-editor-title" hidden>
-          <div class="avatar-editor__preview-panel">
-            <h3 id="avatar-editor-title" class="subsection-title">Avatar del presentador</h3>
-            <div id="avatar-preview" class="avatar-editor__preview" aria-live="polite"></div>
-            <button type="button" id="btn-avatar-random" class="btn btn--secondary">
-              Aleatorio
-            </button>
-          </div>
-          <div class="avatar-editor__controls">
-            <div class="avatar-editor__style-controls">
-              <div class="form-group">
-                <label for="avatar-estilo" class="form-label">Estilo</label>
-                <select id="avatar-estilo" class="form-control">
-                  <option value="personalizado">Personalizable</option>
-                  <option value="monocromatico" selected>Neutro monocromático</option>
-                </select>
-              </div>
-              <div class="form-group" data-avatar-neutral-color hidden>
-                <label for="avatar-color-neutro" class="form-label">Color único</label>
-                <select id="avatar-color-neutro" class="form-control">
-                  <option value="#633600">Marrón</option>
-                  <option value="#29231D">Carbón</option>
-                  <option value="#C65A13">Naranja</option>
-                  <option value="#FF7E7E">Coral</option>
-                </select>
-              </div>
-            </div>
-            <div class="avatar-editor__appearance-controls">
-              <div class="form-group">
-                <label for="avatar-fondo" class="form-label">Fondo</label>
-                <select id="avatar-fondo" class="form-control">
-                  <option value="crema">Crema claro</option>
-                  <option value="amarillo">Amarillo cálido</option>
-                  <option value="melocoton">Naranja melocotón</option>
-                  <option value="coral">Coral rosado</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-piel" class="form-label">Tono de piel</label>
-                <select id="avatar-piel" class="form-control">
-                  <option value="clara">Claro</option>
-                  <option value="dorado" selected>Dorado</option>
-                  <option value="canela">Canela</option>
-                  <option value="profundo">Profundo</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-ojos" class="form-label">Ojos</label>
-                <select id="avatar-ojos" class="form-control">
-                  <option value="clasicos">Clásicos</option>
-                  <option value="alegres">Alegres</option>
-                  <option value="grandes">Grandes</option>
-                  <option value="lentes">Con lentes</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-expresion" class="form-label">Expresión</label>
-                <select id="avatar-expresion" class="form-control">
-                  <option value="sonrisa">Sonrisa</option>
-                  <option value="carcajada">Carcajada</option>
-                  <option value="neutral">Neutral</option>
-                  <option value="asombro">Asombro</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-cabello" class="form-label">Cabello</label>
-                <select id="avatar-cabello" class="form-control">
-                  <option value="corto">Corto</option>
-                  <option value="ondas">Ondas</option>
-                  <option value="recogido">Recogido</option>
-                  <option value="flequillo">Flequillo urbano</option>
-                  <option value="largo">Largo</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-color-cabello" class="form-label">Color de cabello</label>
-                <select id="avatar-color-cabello" class="form-control">
-                  <option value="#633600">Castaño oscuro</option>
-                  <option value="#29231D">Negro</option>
-                  <option value="#B84F08">Cobrizo</option>
-                  <option value="#D9A441">Rubio cálido</option>
-                  <option value="#C65A13">Naranja</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="avatar-accesorio" class="form-label">Accesorio de radio</label>
-                <select id="avatar-accesorio" class="form-control">
-                  <option value="ninguno">Ninguno</option>
-                  <option value="audifonos" selected>Audífonos de cabina</option>
-                  <option value="gorra">Gorra</option>
-                  <option value="microfono">Diadema con micrófono</option>
-                </select>
-              </div>
-            </div>
-            <fieldset class="avatar-editor__adornments">
-              <legend>Detalles adicionales</legend>
-              <label class="avatar-editor__check">
-                <input type="checkbox" id="avatar-mono-rosa">
-                <span>Moño rosa</span>
-              </label>
-              <label class="avatar-editor__check">
-                <input type="checkbox" id="avatar-aretes">
-                <span>Aretes</span>
-              </label>
-            </fieldset>
-          </div>
-        </section>
-
-        <div class="form-actions">
-          <button type="submit" id="btn-agregar-presentador" class="btn btn--primary">
-            Agregar presentador
-          </button>
-        </div>
-      </form>
-    </fieldset>
+    <!-- Modal agregar presentador (movido al nivel de body para centrado correcto) -->
 
     <!-- Accion borrar historial -->
     <div class="presenters-toolbar">
@@ -2503,18 +2239,303 @@
 
   <!-- Notificación flotante de éxito -->
   <div id="toast-guardado" class="toast" role="status" aria-live="polite" hidden>
-    <div class="toast__icon">✔</div>
+    <div class="toast__icon">⌔</div>
     <div class="toast__mensaje">Información guardada con éxito</div>
   </div>
+
+  <!-- Modal agregar presentador (al nivel de body para centrado correcto respecto al viewport) -->
+  <div id="presenter-form-backdrop" class="presenter-modal-backdrop" hidden aria-hidden="true"></div>
+  <fieldset id="presenter-form-panel" class="form-fieldset presenter-modal" data-module="agregar-presentador" role="dialog" aria-modal="true" aria-labelledby="presenter-form-legend" hidden>
+    <legend id="presenter-form-legend" class="form-fieldset__legend">Agregar presentador y programa</legend>
+    <button type="button" id="btn-close-presenter-form" class="presenter-modal__close" aria-label="Cerrar formulario">×</button>
+
+    <form id="form-agregar-presentador" class="presenter-form" novalidate>
+      <input type="hidden" id="presentador-block-id" value="">
+
+      <!-- Opcion anadir varios presentadores -->
+      <div class="presenter-form__modes" role="tablist" aria-label="Modo de ingreso de presentadores">
+        <button type="button" role="tab" id="tab-individual" class="presenter-form__mode-btn is-active" aria-selected="true" aria-controls="panel-individual">Registro individual</button>
+        <button type="button" role="tab" id="tab-bulk" class="presenter-form__mode-btn" aria-selected="false" aria-controls="panel-bulk">Añadir varios presentadores a la vez</button>
+      </div>
+
+      <!-- Panel Registro individual -->
+      <div id="panel-individual" role="tabpanel" aria-labelledby="tab-individual" class="presenter-form__panel is-active">
+        <div class="form-grid form-grid--2">
+          <div class="form-group" data-field-group="nombre">
+            <label for="presentador-nombre" class="form-label">Nombre del presentador <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="presentador-nombre"
+              name="nombre"
+              class="form-control"
+              placeholder="Ej. Pepito"
+              required
+            >
+            <span id="presentador-nombre-error" class="form-error" role="alert" hidden></span>
+          </div>
+
+          <div class="form-group" data-field-group="programa">
+            <label for="presentador-programa" class="form-label">Programa asociado <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="presentador-programa"
+              name="programa"
+              class="form-control"
+              list="catalogo-programas-presentadores"
+              placeholder="Ej. Riendo con Pepito"
+              required
+            >
+            <datalist id="catalogo-programas-presentadores"></datalist>
+            <small class="form-help">Escribe un programa existente o uno nuevo. Si el programa no existe, se crea automáticamente y queda vinculado a este presentador.</small>
+            <span id="presentador-programa-error" class="form-error" role="alert" hidden></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Carga rapida por lineas -->
+      <div id="panel-bulk" role="tabpanel" aria-labelledby="tab-bulk" class="presenter-form__panel" hidden>
+        <p class="presenter-form__bulk-help" id="bulk-help-text">
+          Es simple: solo pon el nombre del presentador, un guion (-) y el canal que presenta, baja de línea y pon otro.<br>
+          Ejemplo:<br>
+          <code>Maria - Cantando feliz</code><br>
+          <code>Pepe - Mañanas soleadas</code><br>
+          Los programas nuevos se crean automáticamente y se vinculan al presentador.
+        </p>
+        <div class="form-group">
+          <label for="presentadores-bulk-input" class="form-label">Lista de presentadores <span aria-hidden="true">*</span></label>
+          <textarea
+            id="presentadores-bulk-input"
+            name="presentadoresBulk"
+            class="form-control"
+            rows="8"
+            placeholder="Escribe un presentador por línea: Nombre - Programa"
+            required
+          ></textarea>
+          <span id="presentadores-bulk-error" class="form-error" role="alert" hidden></span>
+          <p id="bulk-preview" class="form-help" aria-live="polite" hidden></p>
+        </div>
+      </div>
+
+      <fieldset class="presenter-programming-fieldset" hidden>
+        <legend class="form-label">Canal y días de programación <span aria-hidden="true">*</span></legend>
+        <div class="form-grid form-grid--2">
+          <div class="form-group">
+            <label for="presentador-canal" class="form-label">Canal</label>
+            <select id="presentador-canal" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="presentador-mes" class="form-label">Mes</label>
+            <input type="month" id="presentador-mes" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-grid form-grid--2">
+          <div class="form-group">
+            <label for="presentador-patron" class="form-label">Patrón</label>
+            <select id="presentador-patron" class="form-control" required>
+              <option value="all-active">Todos los días activos del canal</option>
+              <option value="weekday">Todos los días de la semana elegida</option>
+              <option value="first-weekday">Primer día de la semana elegida del mes</option>
+              <option value="dates">Elegir días del calendario</option>
+            </select>
+          </div>
+          <div class="form-group" id="presentador-dia-semana-wrap" hidden>
+            <label for="presentador-dia-semana" class="form-label">Día de la semana</label>
+            <select id="presentador-dia-semana" class="form-control">
+              <option value="1">Lunes</option>
+              <option value="2">Martes</option>
+              <option value="3">Miércoles</option>
+              <option value="4">Jueves</option>
+              <option value="5">Viernes</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </div>
+        </div>
+        <p id="presentador-dia-sin-programacion" class="form-help"></p>
+        <div id="presentador-calendario-dias" class="calendar-day-picker" aria-label="Selecciona días de programación"></div>
+        <p id="presentador-schedule-error" class="form-error" role="alert" hidden></p>
+        <p id="presentador-live-conflict" class="live-conflict-notice" role="status" hidden></p>
+      </fieldset>
+
+      <button type="button" id="btn-toggle-avatar-editor" class="btn btn--secondary btn--avatar-customize" aria-expanded="false" aria-controls="avatar-editor">
+        Personalizar avatar
+      </button>
+
+      <fieldset class="presenter-time-fieldset" hidden aria-describedby="presentador-franja-error">
+        <legend class="form-label">Horario de transmisión obligatorio <span aria-hidden="true">*</span></legend>
+        <div class="presenter-time-grid">
+          <fieldset class="presenter-time-group">
+            <legend>Hora de inicio</legend>
+            <div class="presenter-time-inputs">
+              <label>
+                <span>Hora</span>
+                <input type="number" id="presentador-inicio-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
+              </label>
+              <label>
+                <span>Minutos</span>
+                <input type="number" id="presentador-inicio-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
+              </label>
+              <label>
+                <span>Periodo</span>
+                <select id="presentador-inicio-periodo" class="form-control" required>
+                  <option value="">AM / PM</option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="presenter-time-group">
+            <legend>Hora de fin</legend>
+            <div class="presenter-time-inputs">
+              <label>
+                <span>Hora</span>
+                <input type="number" id="presentador-fin-hora" class="form-control" min="1" max="12" step="1" inputmode="numeric" placeholder="1–12" required>
+              </label>
+              <label>
+                <span>Minutos</span>
+                <input type="number" id="presentador-fin-minuto" class="form-control" min="0" max="59" step="1" inputmode="numeric" placeholder="00" required>
+              </label>
+              <label>
+                <span>Periodo</span>
+                <select id="presentador-fin-periodo" class="form-control" required>
+                  <option value="">AM / PM</option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <span id="presentador-franja-error" class="form-error" role="alert" hidden></span>
+      </fieldset>
+
+      <!-- Editor avatar SVG -->
+      <section id="avatar-editor" class="avatar-editor" aria-labelledby="avatar-editor-title" hidden>
+        <div class="avatar-editor__preview-panel">
+          <h3 id="avatar-editor-title" class="subsection-title">Avatar del presentador</h3>
+          <div id="avatar-preview" class="avatar-editor__preview" aria-live="polite"></div>
+          <button type="button" id="btn-avatar-random" class="btn btn--secondary">
+            Aleatorio
+          </button>
+        </div>
+        <div class="avatar-editor__controls">
+          <div class="avatar-editor__style-controls">
+            <div class="form-group">
+              <label for="avatar-estilo" class="form-label">Estilo</label>
+              <select id="avatar-estilo" class="form-control">
+                <option value="personalizado">Personalizable</option>
+                <option value="monocromatico" selected>Neutro monocromático</option>
+              </select>
+            </div>
+            <div class="form-group" data-avatar-neutral-color hidden>
+              <label for="avatar-color-neutro" class="form-label">Color único</label>
+              <select id="avatar-color-neutro" class="form-control">
+                <option value="#633600">Marrón</option>
+                <option value="#29231D">Carbón</option>
+                <option value="#C65A13">Naranja</option>
+                <option value="#FF7E7E">Coral</option>
+              </select>
+            </div>
+          </div>
+          <div class="avatar-editor__appearance-controls">
+            <div class="form-group">
+              <label for="avatar-fondo" class="form-label">Fondo</label>
+              <select id="avatar-fondo" class="form-control">
+                <option value="crema">Crema claro</option>
+                <option value="amarillo">Amarillo cálido</option>
+                <option value="melocoton">Naranja melocotón</option>
+                <option value="coral">Coral rosado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-piel" class="form-label">Tono de piel</label>
+              <select id="avatar-piel" class="form-control">
+                <option value="clara">Claro</option>
+                <option value="dorado" selected>Dorado</option>
+                <option value="canela">Canela</option>
+                <option value="profundo">Profundo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-ojos" class="form-label">Ojos</label>
+              <select id="avatar-ojos" class="form-control">
+                <option value="clasicos">Clásicos</option>
+                <option value="alegres">Alegres</option>
+                <option value="grandes">Grandes</option>
+                <option value="lentes">Con lentes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-expresion" class="form-label">Expresión</label>
+              <select id="avatar-expresion" class="form-control">
+                <option value="sonrisa">Sonrisa</option>
+                <option value="carcajada">Carcajada</option>
+                <option value="neutral">Neutral</option>
+                <option value="asombro">Asombro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-cabello" class="form-label">Cabello</label>
+              <select id="avatar-cabello" class="form-control">
+                <option value="corto">Corto</option>
+                <option value="ondas">Ondas</option>
+                <option value="recogido">Recogido</option>
+                <option value="flequillo">Flequillo urbano</option>
+                <option value="largo">Largo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-color-cabello" class="form-label">Color de cabello</label>
+              <select id="avatar-color-cabello" class="form-control">
+                <option value="#633600">Castaño oscuro</option>
+                <option value="#29231D">Negro</option>
+                <option value="#B84F08">Cobrizo</option>
+                <option value="#D9A441">Rubio cálido</option>
+                <option value="#C65A13">Naranja</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="avatar-accesorio" class="form-label">Accesorio de radio</label>
+              <select id="avatar-accesorio" class="form-control">
+                <option value="ninguno">Ninguno</option>
+                <option value="audifonos" selected>Audífonos de cabina</option>
+                <option value="gorra">Gorra</option>
+                <option value="microfono">Diadema con micrófono</option>
+              </select>
+            </div>
+          </div>
+          <fieldset class="avatar-editor__adornments">
+            <legend>Detalles adicionales</legend>
+            <label class="avatar-editor__check">
+              <input type="checkbox" id="avatar-mono-rosa">
+              <span>Moño rosa</span>
+            </label>
+            <label class="avatar-editor__check">
+              <input type="checkbox" id="avatar-aretes">
+              <span>Aretes</span>
+            </label>
+          </fieldset>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" id="btn-agregar-presentador" class="btn btn--primary">
+          Agregar presentador
+        </button>
+      </div>
+    </form>
+  </fieldset>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <!-- JS modular por seccion (orden de carga: nucleo -> reemplazos -> locutores -> estadisticas -> canales -> respaldo -> utilidades) -->
-<script src="/00-nucleo.js" defer></script>
-<script src="10-reemplazos.js" defer></script>
-<script src="20-locutores.js" defer></script>
-<script src="30-estadisticas.js" defer></script>
-<script src="40-canales.js" defer></script>
-<script src="50-respaldo.js" defer></script>
-<script src="90-utilidades.js" defer></script>
+<script src="js/00-nucleo.js" defer></script>
+<script src="js/10-reemplazos.js" defer></script>
+<script src="js/20-locutores.js" defer></script>
+<script src="js/30-estadisticas.js" defer></script>
+<script src="js/40-canales.js" defer></script>
+<script src="js/50-respaldo.js" defer></script>
+<script src="js/90-utilidades.js" defer></script>
 </body>
 </html>

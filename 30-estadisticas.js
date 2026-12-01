@@ -1,4 +1,4 @@
-// [MODULO 30] ESTADISTICAS (p5): metricas, graficas, exportacion Excel/PDF, impresiÃ³n
+// [MODULO 30] ESTADISTICAS (p5): metricas, graficas, exportacion Excel/PDF, impresión
 function p5CargarDB() {
   if (typeof appState !== 'undefined' && appState.db) {
     const normalized = p5NormalizarDB(appState.db);
@@ -287,10 +287,12 @@ function p5RenderizarInformacionGeneral(resumen) {
   resumen.pendientesDetalle.forEach((item) => {
     const li = document.createElement('li');
     li.className = 'pending-programs-list__item';
+    const estadoValido = p2ObtenerEstadoValido(item.estado) || 'Pendiente';
+    const statusKey = estadoValido.toLocaleLowerCase().replace(' ', '-');
     li.innerHTML = `
       <strong>${item.programa || 'Programa sin nombre'}</strong> —
       <span data-field="fecha">${item.fecha}</span> ·
-      <span data-field="estado">${item.estado}</span> ·
+      <span data-field="estado" data-status="${statusKey}">${estadoValido}</span> ·
       Principal: ${item.titular || 'No asignado'}
     `;
     listaPend.appendChild(li);

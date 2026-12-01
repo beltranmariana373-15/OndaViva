@@ -1105,26 +1105,132 @@ function p4ActualizarFormularioBloque() {
   p4ActualizarAvisoCrucesBloque();
 }
 
+function p4BuscarConflictosProgramaPresentador(db, propuesto, excluirId = '') {
+  if (!propuesto?.start || !propuesto?.end || !propuesto?.channelId) return [];
+  const fechas = p4FechasBloque(db, propuesto);
+  const inicio = p4MinutosDesde24h(propuesto.start);
+  const fin = p4MinutosDesde24h(propuesto.end);
+  if (inicio < 0 || fin <= inicio) return [];
+  const programaNormalizado = p4NormalizarTextoParaComparar(propuesto.programa || '');
+  const presentadorNormalizado = p4NormalizarTextoParaComparar(propuesto.presenterName || '');
+  if (!programaNormalizado && !presentadorNormalizado) return [];
+  const conflictos = [];
+
+  fechas.forEach((fecha) => {
+    (db.channels || []).forEach((canal) => {
+      const mensual = p4ObtenerHorarioMensual(db, canal.id, fecha.slice(0, 7), false);
+      (mensual?.blocks || []).forEach((bloque) => {
+        if (bloque.id === excluirId || !p4BloqueAplicaFecha(bloque, fecha, mensual.offWeekday)) return;
+        if (!p2RangosSeSolapan(propuesto.start, propuesto.end, bloque.start, bloque.end)) return;
+
+        const bloqueProgramaNormalizado = p4NormalizarTextoParaComparar(bloque.program);
+        const bloquePresentadorNormalizado = p4NormalizarTextoParaComparar(bloque.presenter);
+
+        // 1) Mismo programa en OTRO canal a la misma hora (cruce horario)
+        if (
+          programaNormalizado
+          && canal.id !== propuesto.channelId
+          && bloqueProgramaNormalizado === programaNormalizado
+        ) {
+          conflictos.push({
+            tipo: 'programa',
+            nombre: bloque.presenter,
+            programa: bloque.program,
+            canal: canal.name,
+            canalId: canal.id,
+            fecha,
+            inicio: bloque.start,
+            fin: bloque.end
+          });
+        }
+        // 2) Mismo presentador en OTRO canal con programa DISTINTO (o sin programa definido) a la misma hora
+        if (
+          presentadorNormalizado
+          && canal.id !== propuesto.channelId
+          && bloquePresentadorNormalizado === presentadorNormalizado
+          && (!programaNormalizado || bloqueProgramaNormalizado !== programaNormalizado)
+        ) {
+          conflictos.push({
+            tipo: 'presentador',
+            nombre: bloque.presenter,
+            programa: bloque.program,
+            canal: canal.name,
+            canalId: canal.id,
+            fecha,
+            inicio: bloque.start,
+            fin: bloque.end
+          });
+        }
+      });
+    });
+  });
+  return conflictos;
+}
+
+function p4FormatearAvisoProgramaPresentador(conflictos) {
+  if (conflictos.length === 0) return '';
+  const porTipo = {};
+  conflictos.forEach((c) => {
+    if (!porTipo[c.tipo]) porTipo[c.tipo] = [];
+    porTipo[c.tipo].push(c);
+  });
+  const lineas = [];
+  if (porTipo.programa) {
+    lineas.push('El programa ya se transmite en otro canal a esta misma hora:');
+    porTipo.programa.forEach((c) => {
+      lineas.push(`• "${c.programa}" en ${c.canal} (${c.fecha} ${c.inicio}–${c.fin}).`);
+    });
+  }
+  if (porTipo.presentador) {
+    lineas.push('El presentador ya está asignado a otro programa distinto en otro canal a esta misma hora:');
+    porTipo.presentador.forEach((c) => {
+      lineas.push(`• ${c.nombre} da "${c.programa}" en ${c.canal} (${c.fecha} ${c.inicio}–${c.fin}).`);
+    });
+  }
+  lineas.push('Se recomienda elegir otro horario o presentador antes de guardar.');
+  return `Advertencia de programación:\n${lineas.join('\n')}`;
+}
+
 function p4ActualizarAvisoCrucesBloque() {
   const notice = document.getElementById('p4-block-conflicts');
   if (!notice) return;
   const resultado = p4LeerBloqueMensualFormulario();
-  if (!resultado.valido) {
+  const a = resultado.asignacion;
+
+  // Solo se requieren datos mínimos para detectar cruces: canal, mes y horas válidas.
+  // Programa y presentador son opcionales para la advertencia en tiempo real.
+  const hayMinimo = a && a.start && a.end && a.channelId && /^\d{4}-\d{2}$/.test(a.month);
+  if (!hayMinimo) {
     notice.hidden = true;
     notice.textContent = '';
     return;
   }
-  const bloque = p4CrearBloqueDesdeAsignacion(resultado.asignacion, null, resultado.asignacion.programa);
+
+  const db = p4CargarDB();
+  const bloque = p4CrearBloqueDesdeAsignacion(a, null, a.programa || '');
   bloque.source = 'channels';
-  const conflictos = p4BuscarCrucesParaBloque(
-    p4CargarDB(),
-    bloque,
-    resultado.asignacion.blockId
-  );
-  notice.hidden = conflictos.length === 0;
-  notice.textContent = conflictos.length > 0
-    ? p4FormatearAvisoCrucesBloque(resultado.asignacion, resultado.asignacion.presenterName, conflictos)
-    : '';
+
+  // Cruces en el MISMO canal (solapamiento de horario / presentador repetido)
+  const crucesHorario = p4BuscarCrucesParaBloque(db, bloque, a.blockId);
+  const crucesMismoCanal = crucesHorario.filter((cruce) => cruce.canalId === a.channelId);
+
+  // Cruces en OTROS canales: mismo programa, o mismo presentador con programa distinto (o sin programa definido)
+  const crucesProgramaPresenter = p4BuscarConflictosProgramaPresentador(db, a, a.blockId);
+
+  const todos = [...crucesMismoCanal, ...crucesProgramaPresenter];
+  notice.hidden = todos.length === 0;
+  if (todos.length > 0) {
+    const partes = [];
+    if (crucesProgramaPresenter.length > 0) {
+      partes.push(p4FormatearAvisoProgramaPresentador(crucesProgramaPresenter));
+    }
+    if (crucesMismoCanal.length > 0) {
+      partes.push(p4FormatearAvisoCrucesBloque(resultado.asignacion, resultado.asignacion.presenterName, crucesMismoCanal));
+    }
+    notice.textContent = partes.join('\n\n');
+  } else {
+    notice.textContent = '';
+  }
 }
 
 function p4RenderizarSelectorDiasDesdeFormulario(containerId) {
@@ -3061,8 +3167,7 @@ let PASOS_ACTUALES = PASOS_RECORRIDO;
 // RECORRIDO GUIADO (15 PASOS)
 const RECORRIDO_SUPERFICIAL = [
   { titulo: 'Qué es esta página', texto: 'Esta es la Bitácora de Relevos: sirve para ver y organizar quién reemplaza a quién en la emisora.' },
-  { selector: '#navbar-menu', titulo: 'Tres botones principales', texto: 'Arriba tienes tres botones: Reemplazos, Locutores y Programas, y Canales y Horarios.' },
-  { selector: '#btn-more-options', titulo: 'Más opciones', texto: 'Dentro de Más opciones están las secciones secundarias y herramientas adicionales.' },
+  { selector: '#sidebar', titulo: 'Menú lateral', texto: 'A la izquierda tienes el menú de navegación con todas las secciones: Inicio, Reemplazos, Locutores y Programas, Canales y Horarios, Estadísticas y Respaldo y datos.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Pantalla de Reemplazos', texto: 'Aquí revisas los reemplazos y coberturas de la pantalla principal.' },
   { section: 'seccion-relevos', selector: '#btn-toggle-relevo-form', titulo: 'Cargar un reemplazo', texto: 'Con el botón Nuevo reemplazo puedes anotar un reemplazo nuevo paso a paso.' },
   { section: 'seccion-relevos', selector: '#seccion-relevos', titulo: 'Avisos y mensajes', texto: 'Cuando guardas algo, aparecen avisos o errores en pantalla que te dicen qué pasó.' },

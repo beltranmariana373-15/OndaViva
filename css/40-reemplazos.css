@@ -7,7 +7,14 @@
   border-radius: var(--radio-lg);
   padding: 20px;
   margin-bottom: 28px;
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.search-panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .search-panel__header { margin-bottom: 14px; }
@@ -117,6 +124,16 @@
   gap: 8px;
 }
 
+.relevos-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.relevos-detail-list.stagger-children .relevo-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .btn-group {
   display: inline-flex;
   gap: 10px;
@@ -127,6 +144,32 @@
 .btn-group--tight {
   gap: 8px;
 }
+
+/* Mode options improvements */
+.mode-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--color-borde-suave);
+  background-color: var(--color-superficie-suave);
+  color: var(--color-negro);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-option:hover {
+  border-color: var(--color-rojo);
+  background-color: rgba(255, 85, 85, 0.08);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.mode-option input[type="radio"] { accent-color: var(--color-rojo); }
 
 /* ---------- Jerarquía (años, meses, días) ---------- */
 #hierarchy-header {
@@ -157,7 +200,14 @@
   border: 1.5px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
   padding: 22px;
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transicion-base), border-color var(--transicion-base);
+  animation: slideUp var(--duration-base) var(--ease-out) both;
+}
+
+.hierarchy-section:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-borde-control);
 }
 
 .hierarchy-section__header { margin-bottom: 14px; }
@@ -226,6 +276,10 @@
   gap: 16px;
 }
 
+.years-grid.stagger-children .year-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .year-card {
   position: relative;
   background-color: var(--color-superficie-panel);
@@ -234,7 +288,8 @@
   overflow: hidden;
   min-height: 132px;
   display: flex;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .year-card__select {
@@ -283,11 +338,18 @@
   justify-content: center;
   cursor: pointer;
   opacity: 0;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), transform var(--transicion-rapida), box-shadow var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .year-card:hover .year-card__delete,
 .year-card:focus-within .year-card__delete { opacity: 1; }
+
+.year-card:hover {
+  border-color: var(--color-negro);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
 
 .year-card--add {
   border-style: dashed;
@@ -300,6 +362,15 @@
   color: var(--color-rojo);
   cursor: pointer;
   border-radius: var(--radio);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.year-card--add:hover {
+  border-color: var(--color-negro);
+  background-color: var(--color-superficie-panel);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .year-card__plus { font-size: 2rem; font-weight: 800; line-height: 1; }
@@ -309,6 +380,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 18px;
+}
+
+.months-grid.stagger-children .month-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
 }
 
 .month-card {
@@ -321,7 +396,8 @@
   flex-direction: column;
   gap: 10px;
   cursor: pointer;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .month-card__header {
@@ -347,6 +423,12 @@
 .month-card__open {
   margin-top: auto;
   width: 100%;
+}
+
+.month-card:hover {
+  border-color: var(--color-negro);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .mini-calendar__weekdays,
@@ -397,6 +479,10 @@
   gap: 14px;
 }
 
+.days-grid.stagger-children .day-card {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
 .day-card {
   background-color: var(--color-superficie-panel);
   border: 1.5px solid var(--color-borde-suave);
@@ -406,7 +492,8 @@
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .day-card.has-relevo {
@@ -436,7 +523,8 @@
 
 .day-card:hover {
   border-color: var(--color-negro);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 /* ---------- Weekly Reliefs Header ---------- */
@@ -588,7 +676,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: var(--transicion-base);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), transform var(--transicion-rapida), border-color var(--transicion-rapida);
+  box-shadow: var(--shadow-sm);
 }
 
 .relevo-card__header {
@@ -633,6 +722,24 @@
   white-space: nowrap;
 }
 
+/* Estado específico: Cubierto = verde (ya salió al aire) */
+.relevo-card__status[data-status="cubierto"] {
+  background-color: var(--color-verde-medio);
+  color: var(--color-blanco);
+}
+
+/* Estado específico: Pendiente = amarillo/naranja (aún no se ha hecho) */
+.relevo-card__status[data-status="pendiente"] {
+  background-color: var(--color-alerta);
+  color: var(--color-negro);
+}
+
+/* Estado específico: Sin cubrir = rojo (no salió al aire) */
+.relevo-card__status[data-status="sin-cubrir"] {
+  background-color: var(--color-rojo);
+  color: var(--color-blanco);
+}
+
 .relevo-card__details {
   margin: 0;
   display: grid;
@@ -673,16 +780,67 @@
 
 .relevo-card:hover {
   border-color: var(--color-negro);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .empty-state {
   margin: 14px 0;
-  padding: 18px;
+  padding: 24px 20px;
   border-radius: var(--radio);
-  background-color: var(--color-superficie-suave);
+  background-color: var(--color-superficie-panel);
   color: var(--color-texto-muted);
-  border: 1px dashed var(--color-borde-suave);
+  border: 1px dashed var(--color-borde-control);
   text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transicion-base), box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.empty-state:hover {
+  border-color: var(--color-rojo);
+  box-shadow: var(--shadow-md);
+  color: var(--color-negro);
+}
+
+/* ---------- Listado de reemplazos (más recientes primero) ---------- */
+.relevo-list-section {
+  margin-top: 28px;
+}
+
+.relevo-list__controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  align-items: center;
+}
+
+/* Resaltado visual: reemplazo de la semana actual */
+.relevo-card--esta-semana {
+  border-top: 4px solid var(--color-verde-medio);
+  border-color: var(--color-verde-medio);
+  background-color: rgba(193, 229, 159, 0.10);
+}
+
+.relevo-card--esta-semana .relevo-card__date {
+  color: #2f5d15;
+  font-weight: 800;
+}
+
+.relevo-card__badge-semana {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radio-sm);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--color-verde-medio);
+  color: var(--color-negro);
+  border: 1px solid #5aab3a;
+  white-space: nowrap;
+  margin-left: auto;
 }
 

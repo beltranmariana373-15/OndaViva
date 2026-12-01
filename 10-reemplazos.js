@@ -283,6 +283,12 @@ function editarRelevo(relevoId) {
       form.addEventListener('submit', onSubmit);
       return;
     }
+    const crucePrograma = cruces.find((item) => item.mismoPrograma);
+    if (crucePrograma) {
+      abrirAlertaGenerica(`No se puede guardar: ya existe el programa "${crucePrograma.relevo.programa}" el ${crucePrograma.relevo.fecha} en el horario ${crucePrograma.relevo.horaInicio}–${crucePrograma.relevo.horaFin} (se cruza con ${editado.horaInicio}–${editado.horaFin}).`);
+      form.addEventListener('submit', onSubmit);
+      return;
+    }
     if (cruces.length > 0) {
       const resumenCruces = cruces.map(({ relevo: item, mismoPrograma }) =>
         `${item.horaInicio}-${item.horaFin} · ${item.programa}${mismoPrograma ? ' (mismo programa)' : ''}`
@@ -449,7 +455,7 @@ if (dialogRelevo?.open) {
 try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
     try { inicializarModalesConfirmacion(); } catch (e) { console.warn('inicializarModalesConfirmacion failed:', e); }
     try { inicializarBorradoTotal(); } catch (e) { console.warn('inicializarBorradoTotal failed:', e); }
-    try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar failed:', e); }
+    try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar failed:', e); }
     try { inicializarControlAnios(); } catch (e) { console.warn('inicializarControlAnios failed:', e); }
     try { inicializarBuscador(); } catch (e) { console.warn('inicializarBuscador failed:', e); }
     try { inicializarSincronizacionAlmacenamiento(); } catch (e) { console.warn('inicializarSincronizacionAlmacenamiento failed:', e); }
@@ -473,7 +479,7 @@ try { cargarDB(); } catch (e) { console.warn('cargarDB failed:', e); }
   setTimeout(() => {
     const btns = document.querySelectorAll('[data-section-target]');
     if (btns.length > 0 && !btns[0].onclick) {
-      try { inicializarNavbar(); } catch (e) { console.warn('inicializarNavbar fallback failed:', e); }
+      try { inicializarSidebar(); } catch (e) { console.warn('inicializarSidebar fallback failed:', e); }
     }
   }, 100);
 });
@@ -504,7 +510,7 @@ let p2ModoAjenoASemana = false;
 let p2FechaLimiteAjenoASemana = '';
 
 // VISTA DEL REGISTRO SEMANAL
-let p2ModoVista = 'bars';
+let p2ModoVista = 'table';
 let p2TipoGrafica = 'barras';
 let p2DatosGraficaSemana = [];
 
@@ -535,7 +541,7 @@ function p2AplicarVistaSemana() {
   }
   if (!esGrafica || !chart) return;
 
-  const filas = p2DatosGraficaSemana || [];
+  let filas = p2DatosGraficaSemana || [];
   const fmt = (v) => `${v} reemplazo${Number(v) === 1 ? '' : 's'}`;
   const fn = p2TipoGrafica === 'barras'
     ? p5ConstruirBarrasVerticales
@@ -544,6 +550,7 @@ function p2AplicarVistaSemana() {
       : p2TipoGrafica === 'lineas'
         ? p5ConstruirLineas
         : p5ConstruirBarras;
+
   fn('weekly-reliefs-chart', filas, fmt);
 }
 
@@ -1560,7 +1567,6 @@ function p2CerrarModalRelevo() {
 function p2RenderizarRelevosSemana() {
   const contenedor = document.getElementById('weekly-reliefs-days');
   const rangoEl = document.getElementById('weekly-reliefs-range');
-  const emptyEl = document.getElementById('weekly-reliefs-empty');
   if (!contenedor) return;
 
   const hoy = new Date();
@@ -1737,22 +1743,6 @@ function p2RenderizarRelevosSemana() {
 
   p2DatosGraficaSemana = conteos;
   p2AplicarVistaSemana();
-
-  if (emptyEl) {
-    emptyEl.hidden = relevos.length > 0;
-    // Botón para agregar reemplazo cuando la semana está vacía
-    const btnAddWeeklyEmpty = document.getElementById('btn-add-relevo-weekly-empty');
-    if (btnAddWeeklyEmpty) {
-      btnAddWeeklyEmpty.onclick = () => {
-        try {
-          const { minISO } = p2CalcularRangoFechas();
-          p2AbrirModalRelevo(p2FormatearISO(new Date()), false, minISO);
-        } catch (error) {
-          console.error('Error in weekly empty add button click:', error);
-        }
-      };
-    }
-  }
 }
 
 // Estado y navegación del wizard de relevo
@@ -2031,6 +2021,14 @@ function inicializarParte2AgregarRelevo() {
       p2MostrarRetroalimentacion(
         'error',
         `No se puede guardar: el mismo presentador ya tiene un reemplazo el ${cruceMismaPersona.relevo.fecha}, ${cruceMismaPersona.relevo.horaInicio}–${cruceMismaPersona.relevo.horaFin} (${cruceMismaPersona.relevo.programa}).`
+      );
+      return;
+    }
+    const cruceMismoPrograma = crucesHorario.find((cruce) => cruce.mismoPrograma);
+    if (cruceMismoPrograma) {
+      p2MostrarRetroalimentacion(
+        'error',
+        `No se puede guardar: ya existe el programa "${cruceMismoPrograma.relevo.programa}" el ${cruceMismoPrograma.relevo.fecha} en el horario ${cruceMismoPrograma.relevo.horaInicio}–${cruceMismoPrograma.relevo.horaFin} (se cruza con ${datos.horaInicio}–${datos.horaFin}).`
       );
       return;
     }

@@ -1,0 +1,389 @@
+/* [MODULO 15] SIDEBAR: barra lateral / drawer de navegación (solo móvil) */
+/* ============================================================
+   Onda Viva — Bitácora de Relevos
+   Sidebar blanco con iconos, secciones, indicador activo
+   Solo visible en móvil (< 1024px). En escritorio usa navbar horizontal.
+   ============================================================ */
+
+/* ---------- Variables del Sidebar (tema claro) ---------- */
+:root {
+  --sidebar-width: 280px;
+  --sidebar-header-height: 64px;
+  --sidebar-transition: 200ms ease-out;
+  --sidebar-zindex: 1000;
+  --sidebar-backdrop-zindex: 999;
+
+  /* Colores del sidebar CLARO */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-bg-elevated: #F7F7F7;
+  --sidebar-border: #E0E0E0;
+  --sidebar-text: #000000;
+  --sidebar-text-muted: #666666;
+  --sidebar-accent: var(--color-rojo);
+  --sidebar-accent-hover: #E04040;
+  --sidebar-green: var(--color-verde-medio);
+  --sidebar-green-hover: #8fc772;
+  --sidebar-active-bg: rgba(163, 215, 138, 0.15);
+  --sidebar-active-border: var(--color-verde-medio);
+  --sidebar-hover-bg: rgba(0, 0, 0, 0.04);
+  --sidebar-separator: rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Backdrop / Overlay (Móvil) ---------- */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: var(--sidebar-backdrop-zindex);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sidebar-transition), visibility var(--sidebar-transition);
+}
+
+.sidebar-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-backdrop {
+    transition: none;
+  }
+}
+
+/* ---------- Sidebar Principal (por defecto OCULTO en escritorio) ---------- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  max-width: 85vw;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  z-index: var(--sidebar-zindex);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform var(--sidebar-transition), box-shadow var(--sidebar-transition);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+}
+
+.sidebar.is-open {
+  transform: translateX(0);
+}
+
+.sidebar.is-open ~ .sidebar-backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}
+
+/* ---------- ESCRITORIO (≥1024px): OCULTAR sidebar y backdrop, MOSTRAR navbar horizontal ---------- */
+@media (min-width: 1024px) {
+  .sidebar,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .navbar {
+    left: 0;
+    width: 100%;
+  }
+
+  /* Navbar horizontal completa en escritorio */
+  .navbar__nav {
+    display: flex !important;
+  }
+
+  .navbar__list {
+    display: flex !important;
+    gap: 8px;
+  }
+
+  .navbar__toggle {
+    display: none !important;
+  }
+}
+
+/* ---------- MÓVIL (<1024px): OCULTAR navbar horizontal, MOSTRAR hamburguesa ---------- */
+@media (max-width: 1023px) {
+  .navbar__nav {
+    display: none !important;
+  }
+
+  .navbar__toggle {
+    display: flex !important;
+  }
+}
+
+/* ---------- Header del Sidebar ---------- */
+.sidebar__header {
+  height: var(--sidebar-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--sidebar-border);
+  background: var(--sidebar-bg-elevated);
+  flex-shrink: 0;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  min-width: 0;
+}
+
+.sidebar__logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radio-sm);
+}
+
+.sidebar__title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebar__station {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sidebar-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__app-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sidebar-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio-sm);
+  border: 1px solid var(--sidebar-border);
+  background: transparent;
+  color: var(--sidebar-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--sidebar-transition), color var(--sidebar-transition), border-color var(--sidebar-transition);
+}
+
+.sidebar__close:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+  border-color: var(--sidebar-accent);
+}
+
+.sidebar__close:focus-visible {
+  outline: 2px solid var(--sidebar-green);
+  outline-offset: 2px;
+}
+
+/* ---------- Navegación del Sidebar ---------- */
+.sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar__section-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--sidebar-text-muted);
+  padding: 8px 12px 4px;
+  pointer-events: none;
+}
+
+.sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar__item {
+  position: relative;
+}
+
+.sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sidebar-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sidebar-transition), color var(--sidebar-transition), border-color var(--sidebar-transition);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar__link:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+  border-color: var(--sidebar-border);
+}
+
+.sidebar__link:focus-visible {
+  outline: 2px solid var(--sidebar-green);
+  outline-offset: 2px;
+}
+
+/* Iconos del sidebar */
+.sidebar__icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sidebar-text-muted);
+  transition: color var(--sidebar-transition);
+}
+
+.sidebar__link:hover .sidebar__icon,
+.sidebar__link.is-active .sidebar__icon {
+  color: var(--sidebar-green);
+}
+
+.sidebar__link.is-active {
+  background: var(--sidebar-active-bg);
+  border-color: var(--sidebar-active-border);
+  color: var(--sidebar-text);
+}
+
+.sidebar__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--sidebar-green);
+  border-radius: 0 var(--radio) var(--radio) 0;
+}
+
+/* Separadores entre secciones */
+.sidebar__separator {
+  height: 1px;
+  background: var(--sidebar-separator);
+  margin: 8px 12px;
+  border-radius: 1px;
+}
+
+/* ---------- Footer del Sidebar ---------- */
+.sidebar__footer {
+  padding: 16px 12px;
+  border-top: 1px solid var(--sidebar-border);
+  background: var(--sidebar-bg-elevated);
+  flex-shrink: 0;
+}
+
+.sidebar__version {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--sidebar-text-muted);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Iconos SVG inline ---------- */
+.sidebar__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Estados de carga ---------- */
+.sidebar.loading .sidebar__link {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* ---------- Scrollbar personalizada ---------- */
+.sidebar__nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background: var(--sidebar-border);
+  border-radius: 3px;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background: var(--sidebar-text-muted);
+}

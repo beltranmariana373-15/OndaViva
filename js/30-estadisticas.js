@@ -1,4 +1,4 @@
-// [MODULO 30] ESTADISTICAS (p5): metricas, graficas, exportacion Excel/PDF, impresiÃ³n
+// [MODULO 30] ESTADISTICAS (p5): metricas, graficas, exportacion Excel/PDF, impresión
 function p5CargarDB() {
   if (typeof appState !== 'undefined' && appState.db) {
     const normalized = p5NormalizarDB(appState.db);
@@ -349,32 +349,52 @@ function p5RenderizarTablas(resumen) {
   }
 }
 
-function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor) {
+function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor, opciones = {}) {
   const chart = document.getElementById(containerId);
   if (!chart) return;
+  
+  const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
+  
+  // Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros 
+    ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
+    : filas;
+  
+  // Si no hay filas con datos y se debe mostrar mensaje vacío
+  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
+    chart.className = 'hbar-chart hbar-chart--empty';
+    chart.innerHTML = `
+      <div class="hbar-empty">
+        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
+        <p class="hbar-empty__text">No hay relevos</p>
+      </div>
+    `;
+    return;
+  }
+  
   chart.className = 'hbar-chart';
-
   const maxAbs = Math.max(
     1,
-    ...filas.map((f) => Math.abs(Number(f.valor) || 0))
+    ...filasFiltradas.map((f) => Math.abs(Number(f.valor) || 0))
   );
 
-  chart.innerHTML = filas
-    .map((f) => {
+  chart.innerHTML = filasFiltradas
+    .map((f, i) => {
       const val = Number(f.valor) || 0;
       const pct = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
       const textoValor = formatearEtiquetaValor(val);
       const fecha = f.fecha || '';
+      const corto = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][i] || f.etiqueta.charAt(0);
       const btnAdd = fecha
         ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
         : '';
       return `
         <div class="hbar-row" data-value="${val}">
-          <span class="hbar-row__label">${f.etiqueta}</span>
+          <span class="hbar-row__label"><span class="day-name-full">${f.etiqueta}</span><span class="day-name-short">${corto}</span></span>
           <div class="hbar-row__track">
             <div class="hbar-row__fill" style="width: ${pct}%;"></div>
           </div>
-          <span class="hbar-row__value">${textoValor} ${btnAdd}</span>
+          <span class="hbar-row__value"><span class="day-count-full">${textoValor}</span><span class="day-count-short">${val} r</span> ${btnAdd}</span>
         </div>
       `;
     })
@@ -398,24 +418,46 @@ function p5ConstruirBarras(containerId, filas, formatearEtiquetaValor) {
 }
 
 // BARRAS VERTICALES
-function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor) {
+function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor, opciones = {}) {
   const chart = document.getElementById(containerId);
   if (!chart) return;
-  chart.className = 'chart-vertical';
-  const maxAbs = Math.max(1, ...filas.map((f) => Math.abs(Number(f.valor) || 0)));
-  chart.innerHTML = filas
-    .map((f) => {
+  
+  const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
+  
+  // Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros 
+    ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
+    : filas;
+  
+  // Si no hay filas con datos y se debe mostrar mensaje vacío
+  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
+    chart.className = 'chart-vertical chart-vertical--empty';
+    chart.innerHTML = `
+      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
+        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
+        <p class="hbar-empty__text">No hay relevos</p>
+      </div>
+    `;
+    return;
+  }
+  
+  const numBars = filasFiltradas.length;
+  chart.className = 'chart-vertical' + (numBars > 10 ? ' has-many-bars' : '');
+  const maxAbs = Math.max(1, ...filasFiltradas.map((f) => Math.abs(Number(f.valor) || 0)));
+  chart.innerHTML = filasFiltradas
+    .map((f, i) => {
       const val = Number(f.valor) || 0;
       const h = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
       const fecha = f.fecha || '';
+      const corto = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][i] || f.etiqueta.charAt(0);
       const btnAdd = fecha
         ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
         : '';
       return `
         <div class="vbar">
-          <span class="vbar__value">${formatearEtiquetaValor(val)} ${btnAdd}</span>
+          <span class="vbar__value"><span class="day-count-full">${formatearEtiquetaValor(val)}</span><span class="day-count-short">${val} r</span> ${btnAdd}</span>
           <div class="vbar__col"><div class="vbar__fill" style="height: ${h}%;"></div></div>
-          <span class="vbar__label">${f.etiqueta}</span>
+          <span class="vbar__label"><span class="day-name-full">${f.etiqueta}</span><span class="day-name-short">${corto}</span></span>
         </div>
       `;
     })
@@ -440,13 +482,33 @@ function p5ConstruirBarrasVerticales(containerId, filas, formatearEtiquetaValor)
 
 // PASTEL
 const P5_COLORES = ['#FF5555', '#FF937E', '#C1E59F', '#A3D78A', '#7FB2FF', '#FFD37E'];
-function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor) {
+function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor, opciones = {}) {
   const chart = document.getElementById(containerId);
   if (!chart) return;
+  
+  const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
+  
+  // Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros 
+    ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
+    : filas;
+  
+  // Si no hay filas con datos y se debe mostrar mensaje vacío
+  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
+    chart.className = 'chart-pie chart-pie--empty';
+    chart.innerHTML = `
+      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
+        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
+        <p class="hbar-empty__text">No hay relevos</p>
+      </div>
+    `;
+    return;
+  }
+  
   chart.className = 'chart-pie';
-  const total = filas.reduce((s, f) => s + Math.abs(Number(f.valor) || 0), 0) || 1;
+  const total = filasFiltradas.reduce((s, f) => s + Math.abs(Number(f.valor) || 0), 0) || 1;
   let acc = 0;
-  const stops = filas
+  const stops = filasFiltradas
     .map((f, i) => {
       const v = Math.abs(Number(f.valor) || 0);
       const start = (acc / total) * 100;
@@ -455,13 +517,15 @@ function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor) {
       return `${P5_COLORES[i % P5_COLORES.length]} ${start}% ${end}%`;
     })
     .join(',');
-  const leyenda = filas
+  const leyenda = filasFiltradas
     .map((f, i) => {
       const fecha = f.fecha || '';
       const btnAdd = fecha
         ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
         : '';
-      return `<li><span class="pie-dot" style="background:${P5_COLORES[i % P5_COLORES.length]}"></span>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
+      const corto = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][i] || f.etiqueta.charAt(0);
+      const valorPie = Number(f.valor) || 0;
+      return `<li><span class="pie-dot" style="background:${P5_COLORES[i % P5_COLORES.length]}"></span><span class="legend-label"><span class="day-name-full">${f.etiqueta}</span><span class="day-name-short">${corto}</span></span>: <span class="legend-value day-count-full">${formatearEtiquetaValor(valorPie)}</span><span class="legend-value day-count-short">${valorPie} r</span> ${btnAdd}</li>`;
     })
     .join('');
   chart.innerHTML = `<div class="pie" style="background: conic-gradient(${stops})"></div><ul class="pie-legend">${leyenda}</ul>`;
@@ -484,14 +548,34 @@ function p5ConstruirPastel(containerId, filas, formatearEtiquetaValor) {
 }
 
 // LINEAS
-function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor) {
+function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor, opciones = {}) {
   const chart = document.getElementById(containerId);
   if (!chart) return;
+  
+  const { filtrarCeros = true, mostrarMensajeVacio = true } = opciones;
+  
+  // Filtrar filas con valor > 0 si se solicita
+  const filasFiltradas = filtrarCeros 
+    ? filas.filter(f => Math.abs(Number(f.valor) || 0) > 0)
+    : filas;
+  
+  // Si no hay filas con datos y se debe mostrar mensaje vacío
+  if (filasFiltradas.length === 0 && mostrarMensajeVacio) {
+    chart.className = 'chart-line chart-line--empty';
+    chart.innerHTML = `
+      <div class="hbar-empty" style="width: 100%; text-align: center; padding: 40px 20px;">
+        <span class="hbar-empty__icon" aria-hidden="true">📋</span>
+        <p class="hbar-empty__text">No hay relevos</p>
+      </div>
+    `;
+    return;
+  }
+  
   chart.className = 'chart-line';
   const W = 320;
   const H = 150;
   const pad = 22;
-  const vals = filas.map((f) => Number(f.valor) || 0);
+  const vals = filasFiltradas.map((f) => Number(f.valor) || 0);
   const max = Math.max(1, ...vals.map((v) => Math.abs(v)));
   const n = vals.length || 1;
   const puntos = vals
@@ -501,13 +585,14 @@ function p5ConstruirLineas(containerId, filas, formatearEtiquetaValor) {
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
-  const leyenda = filas
-    .map((f) => {
+  const leyenda = filasFiltradas
+    .map((f, i) => {
       const fecha = f.fecha || '';
       const btnAdd = fecha
         ? `<button type="button" class="chart-add-btn" data-action="add-relief" data-date="${fecha}" aria-label="Agregar reemplazo para ${f.etiqueta}">+</button>`
         : '';
-      return `<li>${f.etiqueta}: ${formatearEtiquetaValor(Number(f.valor) || 0)} ${btnAdd}</li>`;
+      const corto = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][i] || f.etiqueta.charAt(0);
+      return `<li><span class="legend-dot" style="background:var(--color-rojo)"></span><span class="legend-label"><span class="day-name-full">${f.etiqueta}</span><span class="day-name-short">${corto}</span></span>: <span class="legend-value day-count-full">${formatearEtiquetaValor(Number(f.valor) || 0)}</span> ${btnAdd}</li>`;
     })
     .join('');
   chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="line-svg"><polyline points="${puntos}" fill="none" stroke="var(--color-rojo)" stroke-width="2"/></svg><ul class="line-legend">${leyenda}</ul>`;
@@ -540,9 +625,12 @@ function p5RenderizarGraficas(resumen) {
         ? p5ConstruirLineas
         : p5ConstruirBarras;
 
-  fn('chart-horas-presentador', resumen.presentadores.map((p) => ({ etiqueta: p.nombre, valor: p.horasCubiertas })), (v) => `${Number(v).toFixed(1)}h`);
-  fn('chart-relevos-semana', resumen.semanas.map((s) => ({ etiqueta: s.etiqueta, valor: s.total })), (v) => `${v} reemplazo${Number(v) === 1 ? '' : 's'}`);
-  fn('chart-saldo-equidad', resumen.presentadores.map((p) => ({ etiqueta: p.nombre, valor: p.saldoNeto })), (v) => (Number(v) > 0 ? `+${v}` : String(v)));
+  // Horas cubiertas por presentador: filtrar ceros
+  fn('chart-horas-presentador', resumen.presentadores.map((p) => ({ etiqueta: p.nombre, valor: p.horasCubiertas })), (v) => `${Number(v).toFixed(1)}h`, { filtrarCeros: true, mostrarMensajeVacio: true });
+  // Relevos por semana: NO filtrar ceros (mostrar todas las semanas)
+  fn('chart-relevos-semana', resumen.semanas.map((s) => ({ etiqueta: s.etiqueta, valor: s.total })), (v) => `${v} reemplazo${Number(v) === 1 ? '' : 's'}`, { filtrarCeros: false, mostrarMensajeVacio: false });
+  // Saldo de equidad: filtrar ceros
+  fn('chart-saldo-equidad', resumen.presentadores.map((p) => ({ etiqueta: p.nombre, valor: p.saldoNeto })), (v) => (Number(v) > 0 ? `+${v}` : String(v)), { filtrarCeros: true, mostrarMensajeVacio: true });
 }
 
 function p5RenderizarGraficasBarras(resumen) {
