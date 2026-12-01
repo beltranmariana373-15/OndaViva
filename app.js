@@ -496,13 +496,6 @@ function inicializarBorradoTotal() {
     return target.closest('input, textarea, select, [contenteditable="true"]') !== null;
   };
 
-  document.addEventListener('keydown', (event) => {
-    if (!event.ctrlKey || event.metaKey || event.key.toLowerCase() !== 'e') return;
-    if (estaEditando(event.target)) return;
-    event.preventDefault();
-    if (panel) panel.hidden = !panel.hidden;
-  });
-
   btnClose?.addEventListener('click', () => {
     if (panel) panel.hidden = true;
   });
