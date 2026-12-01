@@ -706,7 +706,7 @@ function inicializarSidebar() {
   // Delegación de eventos para todos los botones con data-section-target
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-section-target]');
-    if (btn && btn.closest('.navbar')) {
+    if (btn) {
       handleNavClick(btn);
     }
   });
